@@ -1,0 +1,39 @@
+// 
+// Page-title
+// 
+
+@import '/src/assets/scss/custom/fonts/uicons';
+
+@font-face {
+  font-family: 'aptos' !important;
+  src: url('/src/assets/fonts/aptos-semibold.ttf');
+}
+
+@font-face {
+  font-family: 'aptos-black';
+  src: url('/src/assets/fonts/aptos-black.ttf');
+}
+
+@font-face {
+  font-family: 'aptos-normal';
+  src: url('/src/assets/fonts/aptos.ttf');
+}
+
+.page-title-box {
+    padding-bottom: $grid-gutter-width;
+    font-family: aptos !important;
+
+    .breadcrumb {
+        background-color: transparent;
+        padding: 0;
+    }
+
+    h4 {
+        // text-transform: uppercase;
+        font-weight: 600;
+        font-size: 20px !important;
+        margin: 0 0 11px !important;  
+        font-family: aptos !important;     
+        color: #ffffff !important; 
+    }
+}

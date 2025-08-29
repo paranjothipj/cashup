@@ -1,0 +1,66 @@
+<div class="toast" style="min-width: 400px" *ngIf="data.token == 1">
+  <div class="toast-content" style="line-height: 50px;">
+    <div class="toast-Right">
+              <div class="icon">
+            
+       <span style='font-size:20px;color:#fff; line-height: 3;'>&#10004;</span>
+      </div>
+    </div>
+     <div class="toast-left">
+     <div class="message"> 
+      <i class="bx bx-upload font-size-16 align-middle me-2"></i>
+        <span>{{data.message}}</span>
+     </div>
+     <div class="bar-class">
+     <div class="progress-bar"></div>
+     </div>
+     
+
+      </div>
+    </div>
+
+  </div>
+
+  <div class="toast" style="min-width: max-content" *ngIf="data.token == 2">
+    <div class="toast-content">
+      <div class="toast-Right-warn">
+                <div class="icon" style="background-color:  #f60404;">
+                 <i class="material-icons" style="font-size:16px ; color : #fff;line-height: 4;">warning</i>
+        </div>
+      </div>
+       <div class="toast-left-warn">
+       <div class="message-warn"> 
+        <i class="bx bx-upload font-size-16 align-middle me-2"></i>
+          <span style="font-weight: 500;">{{data.message}}</span>
+       </div>
+       <!-- <div>
+        <span>Click here to download the error file </span>
+        </div> -->
+       <div class="bar-class-warn">
+       <div style="background-color: #f60404;" class="progress-bar"></div>
+       </div>
+       
+  
+        </div>
+      </div>
+  
+    </div>
+
+    <div class="toast" style="min-width: 500px" *ngIf="data.token == 3">
+      <div class="toast-content" style="line-height: 25px;">
+        <div class="toast-Right">
+            <div class="icon">                
+              <span style='font-size:20px;color:#fff; line-height: 3;'>&#10004;</span>
+            </div>
+        </div>
+        <div class="toast-left">
+          <div class="message"> 
+            <i class="bx bx-upload font-size-16 align-middle me-2"></i>
+            <span>{{data.message}}</span>
+          </div>
+          <div class="bar-class">
+            <div class="progress-bar"></div>
+          </div>
+        </div>
+      </div>    
+    </div>

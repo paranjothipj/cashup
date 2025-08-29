@@ -1,0 +1,1554 @@
+<div class="tab-container">
+    <mat-tab-group dynamicHeight class="matTabGroup" #tabGroup (selectedTabChange)="onTabChange($event)">
+        <mat-tab *ngIf="CanShowSingles" label="singles">
+            <ng-template matTabLabel>
+                Singles
+                <div class="tooltip-container">
+                    <img class="tab-icon" style="height: 15px; width: 15px; margin-left: 5px;"
+                        src="assets/uicons/info_blue.svg" alt="Info" />
+                    <span class="tooltip-text" style="margin-left: -90px;">Promos for singles</span>
+                </div>
+            </ng-template>
+            <ng-template matTabContent>
+                <div class="container-fluid mt-2" style="border: 1px solid #e9ebef; border-radius: 8px;">
+                    <div class="row" style="display: flex; justify-content: space-between;">
+                        <div class="col-12" style="display: flex; justify-content: end;">
+                            <div class="row" style="padding-top: 12px;">
+                                <div class="col" style="grid-column: 20px;">
+                                    <div class="d-flex" style="gap: 20px;">
+                                        <button *ngIf="showSignOffButton('S')"
+                                            [disabled]="isSignedOff === 1 || hasInvalidMRP('singles')" mat-raised-button
+                                            (click)="promoSignOffTemplatePopup()" class="btn btn-primary" type="button"
+                                            style="background-color: #1F36C7;"
+                                            matTooltip="All items must have a valid MRP to sign off.">
+                                            Sign Off
+                                        </button>
+                                        <button *ngIf="showNextButton('S')" style="gap: 20px;" mat-raised-button
+                                            (click)="nextAction()" class="btn btn-primary" type="button"
+                                            style="background-color: #1F36C7;">
+                                            Next
+                                        </button>
+                                        <button
+                                            [disabled]="isSignedOff === 1 || !CanCreateSingles || singlesResponseData.length === 0"
+                                            mat-raised-button
+                                            class="delete btn btn-primary d-flex align-items-center justify-content-between pl-3"
+                                            type="button" style="padding-left: 15px; background-color: #1F36C7;"
+                                            (click)="promoDeleteTemplatePopup()"
+                                            matTooltip="This will delete all the promos in this section">Delete
+                                            <img style="margin-left: 10px; height: 15px; width: 15px; margin-top: 2px;"
+                                                src="assets/uicons/info_white.svg" />
+                                        </button>
+                                    </div>
+                                </div>
+                                <div class="col" style="display: flex; justify-content: right;">
+                                    <img src="assets/images/reset-filter.svg" alt="Reset Filter Icon" class="btn "
+                                        [style.pointer-events]="isFilterActive['singles'] ? 'auto' : 'auto'"
+                                        [style.opacity]="isFilterActive['singles'] ? '1' : '0.5'"
+                                        (click)="applyFilter('singles',[])" matTooltip="Reset Filters">
+                                    <img matTooltip="Download the File"
+                                        [class.disabled]="!CanCreateSingles || !showUploadButton"
+                                        src="assets/uicons/download_1.svg" (click)="DownloadTemplate('singles')"
+                                        style="height:40px; width: 50px; padding-top: 2px; border: none;"
+                                        class="btn " />
+                                    <img matTooltip="Upload the File"
+                                        [class.disabled]="!CanCreateSingles || isSignedOff==1 || !showUploadButton"
+                                        src="assets/uicons/upload_1.svg" (click)="uploadModal(tabType)"
+                                        style="height:40px; width: 50px; padding-top: 2px; border: none;"
+                                        class="btn " />
+                                    <img matTooltip="Download Report" src="/assets/uicons/export_report.svg"
+                                        (click)="exportToCsv('singles')"
+                                        style="height:40px; width: 50px; padding-top: 2px; border: none;"
+                                        class="btn " />
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="main-div" [hidden]="singlesDataSource.data.length == 0">
+                        <div class="table-container">
+                            <div class="fixed-columns">
+                                <table mat-table [dataSource]="singlesDataSource" class="mat-elevation-z8" matSort>
+                                    <ng-container *ngFor="let column of singlesFixedColumns"
+                                        [matColumnDef]="column.key">
+                                        <th [matTooltip]="column.displayName"
+                                            class="general-column-width sticky-header resize-header"
+                                            [style.width.px]="columnWidths[column.key]" mat-header-cell
+                                            *matHeaderCellDef>
+                                            <div class="header-container">
+                                                <span>{{ column.displayName }}</span>
+                                                <div
+                                                    style="position: relative; display: flex; align-items: center; margin-left: 10px;">
+                                                    <img [src]="getFilterCount(column.key) === 0 ? 'assets/images/drop-down.svg' : 'assets/images/table-filter.svg'"
+                                                        [matMenuTriggerFor]="menu"
+                                                        (click)="$event.stopPropagation();onMenuOpen()" [ngStyle]="getFilterCount(column.key) === 0 
+               ? {'margin-right': '10px'} 
+               : {'width': '15px', 'height': '15px', 'cursor': 'pointer', 'margin-right': '10px'}">
+
+                                                    <div (click)="$event.stopPropagation();onResizeToggle($event,column.key)"
+                                                        matTooltip="Click to expand" matTooltipPosition="above"
+                                                        style="width: 3px; height: 15px; background-color:#0000004f;margin: 10px;">
+                                                    </div>
+                                                    <div mat-sort-header matTooltip="sort" matTooltipPosition="above"></div>
+                                                </div>
+                                                <mat-menu #menu="matMenu" [overlapTrigger]="false"
+                                                    class="mat-menu-custom" (closed)="onMenuClose()">
+                                                    <div class="sticky-search">
+                                                        <input id="{{column.key}}_search" type="text"
+                                                            placeholder="Search" class="searchBox" matInput
+                                                            [(ngModel)]="searchTerms[column.key]"
+                                                            (input)="onInputChange($event.target.value, column.key)"
+                                                            (click)="$event.stopPropagation()" required
+                                                            (keydown)="$event.stopPropagation()" />
+                                                    </div>
+                                                    <cdk-virtual-scroll-viewport *ngIf="showMatMenu" itemSize="1"
+                                                        class="lazy-menu">
+                                                        <ng-container
+                                                            *cdkVirtualFor="let option of getFilteredOptions('singles',column.key)">
+                                                            <button mat-menu-item
+                                                                (click)="$event.stopPropagation(); toggleSelection(option,column.key,'singles')">
+                                                                <mat-checkbox [checked]="isSelected(option,column.key)"
+                                                                    color="primary">{{
+                                                                    option }}
+                                                                </mat-checkbox>
+                                                            </button>
+                                                        </ng-container>
+                                                    </cdk-virtual-scroll-viewport>
+
+                                                    <div class="sticky-apply">
+                                                        <button id="apply-{{column.key}}" class="btn btn-primary"
+                                                            [disabled]="!isApplyButtonEnabled(column.key)"
+                                                            (click)="applySelectedOptions(column.key, menu,'singles')">
+                                                            Apply
+                                                        </button>
+                                                    </div>
+                                                </mat-menu>
+                                            </div>
+                                        </th>
+                                        <td class="general-column-width"
+                                            [ngClass]="{'truncate': isTextTruncated(element[column.key], columnWidths[column.key])}"
+                                            [style.width.px]="columnWidths[column.key]" mat-cell
+                                            *matCellDef="let element; let rowIndex = index"
+                                            [matTooltip]="element[column.key]">
+                                            <ng-container
+                                                *ngIf="column.key === 'mrp' && isSignedOff === 0; else otherColumns">
+                                                <ng-container
+                                                    *ngIf="element.is_mrp_edit === 1 && element.isEditing && CanCreateSingles else displayMRP">
+                                                    <input autocomplete="off" (keydown)="checkKeycode($event)" matInput
+                                                        type="number" [value]="element[column.key]" id="rowIndex"
+                                                        (blur)="updateMRP(element, $event.target.value, 'singles')"
+                                                        placeholder="Enter MRP" min="0" class="mrp-input" />
+                                                </ng-container>
+                                                <ng-template #displayMRP>
+                                                    {{ element[column.key] }}
+                                                    <i *ngIf="element.is_mrp_edit === 1 && !element.isEditing"
+                                                        class="fas fa-pencil-alt"
+                                                        style="font-size: 12px; cursor: pointer;"
+                                                        (click)="editMRP(element)">
+                                                    </i>
+                                                </ng-template>
+                                            </ng-container>
+                                            <ng-template #otherColumns>
+                                                {{ removeUnderscores(element[column.key]) }}
+                                            </ng-template>
+                                        </td>
+                                    </ng-container>
+                                    <tr mat-header-row *matHeaderRowDef="singlesFixedColumnsKeys;"></tr>
+                                    <tr mat-row *matRowDef="let row; columns: singlesFixedColumnsKeys;"></tr>
+                                </table>
+                            </div>
+                            <div class="scrollable-columns">
+                                <div class="scrollable-content">
+                                    <table mat-table [dataSource]="singlesDataSource" class="mat-elevation-z8" matSort>
+                                        <ng-container *ngFor="let column of singlesScrollableColumns"
+                                            [matColumnDef]="column.key">
+                                            <th [matTooltip]="column.displayName"
+                                                class="general-column-width sticky-header resize-header"
+                                                [style.width.px]="columnWidths[column.key]" mat-header-cell
+                                                *matHeaderCellDef>
+                                                <ng-container
+                                                    *ngIf="column.key === 'ld_promo_discount'; else defaultHeader">
+                                                    {{ column.displayName }}
+                                                    <img style="height: 12px; width: 12px;margin-left: 5px;"
+                                                        src="assets/uicons/info_blue.svg"
+                                                        matTooltip="Applicable for Amazon" matTooltipPosition="above" />
+                                                    <div
+                                                        style="position: relative; display: inline-flex; align-items: center; margin-left: 10px;">
+                                                        <img [src]="getFilterCount(column.key) === 0 ? 'assets/images/drop-down.svg' : 'assets/images/table-filter.svg'"
+                                                            [matMenuTriggerFor]="menu"
+                                                            (click)="$event.stopPropagation();onMenuOpen()" [ngStyle]="getFilterCount(column.key) === 0 
+               ? {'margin-right': '10px'} 
+               : {'width': '15px', 'height': '15px', 'cursor': 'pointer', 'margin-right': '10px'}">
+
+                                                        <div (click)="$event.stopPropagation();onResizeToggle($event,column.key)"
+                                                            matTooltip="Click to expand" matTooltipPosition="above"
+                                                            style="width: 3px; height: 15px; background-color:#0000004f;margin: 10px;">
+                                                        </div>
+                                                        <div mat-sort-header matTooltip="sort" matTooltipPosition="above"></div>
+                                                    </div>
+                                                    <mat-menu #menu="matMenu" [overlapTrigger]="false"
+                                                        class="mat-menu-custom" (closed)="onMenuClose()">
+                                                        <div class="sticky-search">
+                                                            <input id="{{column.key}}_search" type="text"
+                                                                placeholder="Search" class="searchBox" matInput
+                                                                [(ngModel)]="searchTerms[column.key]"
+                                                                (input)="onInputChange($event.target.value, column.key)"
+                                                                (click)="$event.stopPropagation()" required
+                                                                (keydown)="$event.stopPropagation()" />
+                                                        </div>
+                                                        <cdk-virtual-scroll-viewport *ngIf="showMatMenu" itemSize="1"
+                                                            class="lazy-menu">
+                                                            <ng-container
+                                                                *cdkVirtualFor="let option of getFilteredOptions('singles',column.key)">
+                                                                <button mat-menu-item
+                                                                    (click)="$event.stopPropagation(); toggleSelection(option,column.key,'singles')">
+                                                                    <mat-checkbox
+                                                                        [checked]="isSelected(option,column.key)"
+                                                                        color="primary">{{ option }}
+                                                                    </mat-checkbox>
+                                                                </button>
+                                                            </ng-container>
+                                                        </cdk-virtual-scroll-viewport>
+                                                        <div class="sticky-apply">
+                                                            <button id="apply-{{column.key}}" class="btn btn-primary"
+                                                                [disabled]="!isApplyButtonEnabled(column.key)"
+                                                                (click)="applySelectedOptions(column.key, menu,'singles')">
+                                                                Apply
+                                                            </button>
+                                                        </div>
+                                                    </mat-menu>
+                                                </ng-container>
+                                                <ng-template #defaultHeader>
+                                                    <div class="header-container">
+                                                        <span>{{ column.displayName }}</span>
+                                                        <div
+                                                            style="position: relative; display: flex; align-items: center; margin-left: 10px;">
+                                                            <img *ngIf="getFilterCount(column.key) === 0"
+                                                                src="assets/images/drop-down.svg"
+                                                                [matMenuTriggerFor]="menu"
+                                                                (click)="$event.stopPropagation();onMenuOpen()"
+                                                                style="margin-right: 10px;">
+                                                            <img *ngIf="getFilterCount(column.key) > 0"
+                                                                src="assets/images/table-filter.svg" alt="Filter Icon"
+                                                                class="filter-icon" [matMenuTriggerFor]="menu"
+                                                                style="width: 15px; height: 15px; cursor: pointer;margin-right: 10px;"
+                                                                (click)="$event.stopPropagation();onMenuOpen()">
+                                                            <div (click)="$event.stopPropagation();onResizeToggle($event,column.key)"
+                                                                matTooltip="Click to expand" matTooltipPosition="above"
+                                                                style="width: 3px; height: 15px; background-color:#0000004f;margin: 10px;">
+                                                            </div>
+                                                            <div mat-sort-header matTooltip="sort" matTooltipPosition="above"></div>
+                                                        </div>
+                                                        <mat-menu #menu="matMenu" [overlapTrigger]="false"
+                                                            class="mat-menu-custom" (closed)="onMenuClose()">
+                                                            <div class="sticky-search">
+                                                                <input id="{{column.key}}_search" type="text"
+                                                                    placeholder="Search" class="searchBox" matInput
+                                                                    [(ngModel)]="searchTerms[column.key]"
+                                                                    (input)="onInputChange($event.target.value, column.key)"
+                                                                    (click)="$event.stopPropagation()" required
+                                                                    (keydown)="$event.stopPropagation()" />
+                                                            </div>
+                                                            <cdk-virtual-scroll-viewport *ngIf="showMatMenu"
+                                                                itemSize="1" class="lazy-menu">
+                                                                <ng-container
+                                                                    *cdkVirtualFor="let option of  getFilteredOptions('singles',column.key)">
+                                                                    <button mat-menu-item
+                                                                        (click)="$event.stopPropagation(); toggleSelection(option,column.key,'singles')">
+                                                                        <mat-checkbox
+                                                                            [checked]="isSelected(option,column.key)"
+                                                                            color="primary">{{ option }}
+                                                                        </mat-checkbox>
+                                                                    </button>
+                                                                </ng-container>
+                                                            </cdk-virtual-scroll-viewport>
+                                                            <div class="sticky-apply">
+                                                                <button id="apply-{{column.key}}"
+                                                                    class="btn btn-primary"
+                                                                    [disabled]="!isApplyButtonEnabled(column.key)"
+                                                                    (click)="applySelectedOptions(column.key, menu,'singles')">
+                                                                    Apply
+                                                                </button>
+                                                            </div>
+                                                        </mat-menu>
+                                                    </div>
+                                                </ng-template>
+                                            </th>
+                                            <td [matTooltip]="element[column.key]" class="general-column-width"
+                                                [style.width.px]="columnWidths[column.key]" mat-cell
+                                                *matCellDef="let element">
+                                                {{ getDisplayText(element[column.key], columnWidths[column.key]) }}
+                                            </td>
+                                        </ng-container>
+                                        <tr mat-header-row *matHeaderRowDef="singlesScrollableColumnsKeys;"></tr>
+                                        <tr mat-row *matRowDef="let row; columns: singlesScrollableColumnsKeys;"></tr>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="pagination-controls">
+                            <mat-paginator [hidden]="singlesDataSource.data.length == 0" #paginator
+                                [pageSizeOptions]="[25, 50, 75, 100]" showFirstLastButtons></mat-paginator>
+                        </div>
+                    </div>
+                    <div *ngIf="singlesResponseData.length === 0">
+                        <div class="full-screen-container">
+                            <div class="centered-content">
+                                <p *ngIf="!monthQuaterData?.enableUpload" class="no-rords">No records to show </p>
+                                <p *ngIf="monthQuaterData?.enableUpload"><b>Promos not added for this month </b></p>
+                                <div class="button-container">
+                                    <button *ngIf="CanCreateSingles && showUploadButton" (click)="uploadModal()"
+                                        style="background: #1f36c7 !important; width: 40%;" mat-raised-button
+                                        class="btn btn-primary" type="button">
+                                        Add Singles
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </ng-template>
+        </mat-tab>
+        <mat-tab *ngIf="CanShowVirtualCombo" label="combo">
+            <ng-template matTabLabel>
+                Virtual Combos
+                <div class="tooltip-container">
+                    <img class="tab-icon" style="height: 15px; width: 15px; margin-left: 5px;"
+                        src="assets/uicons/info_blue.svg" alt="Info" />
+                    <span class="tooltip-text" style="margin-left: -130px;">Promos for combos (a+a, a+b)</span>
+                </div>
+            </ng-template>
+            <ng-template matTabContent>
+                <div class="container-fluid mt-2" style="border: 1px solid #e9ebef; border-radius: 8px;">
+                    <div class="row" style="display: flex; justify-content: space-between;">
+                        <div class="col-12" style="display: flex; justify-content: end;">
+                            <div class="row" style="padding-top: 12px;">
+                                <div class="col" style="grid-column: 20px;">
+                                    <div class="d-flex" style="gap: 20px;">
+                                        <button *ngIf="showSignOffButton('V')"
+                                            [disabled]="isSignedOff === 1 || hasInvalidMRP('combo')" mat-raised-button
+                                            (click)="promoSignOffTemplatePopup()" class="btn btn-primary" type="button"
+                                            style="background-color: #1F36C7;">
+                                            Sign Off
+                                        </button>
+                                        <button *ngIf="showNextButton('V')" mat-raised-button (click)="nextAction()"
+                                            class="btn btn-primary" type="button" style="background-color: #1F36C7;">
+                                            Next
+                                        </button>
+                                        <button
+                                            [disabled]="isSignedOff === 1 || !CanCreateVirtualCombo || virtualResponseData.length === 0"
+                                            mat-raised-button
+                                            class="delete btn btn-primary d-flex align-items-center justify-content-between pl-3"
+                                            type="button" style="padding-left: 15px; background-color: #1F36C7;"
+                                            (click)="promoDeleteTemplatePopup()"
+                                            matTooltip="This will delete all the promos in this section">Delete
+                                            <img style="margin-left: 10px; height: 15px; width: 15px; margin-top: 2px;"
+                                                src="assets/uicons/info_white.svg" />
+                                        </button>
+                                    </div>
+                                </div>
+                                <div class="col" style="display: flex; justify-content: right;">
+                                    <img src="assets/images/reset-filter.svg" alt="Reset Filter Icon" class="btn "
+                                        [style.pointer-events]="isFilterActive['combo'] ? 'auto' : 'auto'"
+                                        [style.opacity]="isFilterActive['combo'] ? '1' : '0.5'"
+                                        (click)="applyFilter('combo',[])" matTooltip="Reset Filters">
+                                    <img matTooltip="Download the File"
+                                        [class.disabled]="!CanCreateVirtualCombo || !showUploadButton"
+                                        src="assets/uicons/download_1.svg" (click)="DownloadTemplate('combo')"
+                                        style="height:40px; width: 50px; padding-top: 2px; border: none;"
+                                        class="btn " />
+                                    <img matTooltip="Upload the File"
+                                        [class.disabled]="!CanCreateVirtualCombo || isSignedOff==1 || !showUploadButton"
+                                        src="assets/uicons/upload_1.svg" (click)="uploadModal()"
+                                        style="height:40px; width: 50px; padding-top: 2px; border: none;"
+                                        class="btn " />
+                                    <img matTooltip="Download Report" src="/assets/uicons/export_report.svg"
+                                        (click)="exportToCsv('combo')"
+                                        style="height:40px; width: 50px; padding-top: 2px; border: none;"
+                                        class="btn " />
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="main-div" [hidden]="virtualComboDataSource.data.length == 0">
+                        <div class="table-container">
+                            <div class="fixed-columns">
+                                <table mat-table [dataSource]="virtualComboDataSource" class="mat-elevation-z8" matSort>
+                                    <ng-container *ngFor="let column of virtualFixedColumns"
+                                        [matColumnDef]="column.key">
+                                        <th [matTooltip]="column.displayName"
+                                            class="general-column-width sticky-header resize-header"
+                                            [style.width.px]="columnWidths[column.key]" mat-header-cell
+                                            *matHeaderCellDef>
+                                            <div class="header-container">
+                                                <span>{{ column.displayName }}</span>
+                                                <div
+                                                    style="position: relative; display: flex; align-items: center; margin-left: 10px;">
+                                                    <img [src]="getFilterCount(column.key) === 0 ? 'assets/images/drop-down.svg' : 'assets/images/table-filter.svg'"
+                                                    [matMenuTriggerFor]="menu" (click)="$event.stopPropagation();onMenuOpen()"
+                                                    [ngStyle]="getFilterCount(column.key) === 0 
+                                                              ? {'margin-right': '10px'} 
+                                                              : {'width': '15px', 'height': '15px', 'cursor': 'pointer', 'margin-right': '10px'}">
+                                               
+                                                    <div (click)="$event.stopPropagation();onResizeToggle($event,column.key)"
+                                                        matTooltip="Click to expand" matTooltipPosition="above"
+                                                        style="width: 3px; height: 15px; background-color:#0000004f;margin: 10px;">
+                                                    </div>
+                                                    <div mat-sort-header matTooltip="sort" matTooltipPosition="above"></div>
+                                                </div>
+                                                <mat-menu #menu="matMenu" [overlapTrigger]="false"
+                                                    class="mat-menu-custom" (closed)="onMenuClose()">
+                                                    <div class="sticky-search">
+                                                        <input id="{{column.key}}_search" type="text"
+                                                            placeholder="Search" class="searchBox" matInput
+                                                            [(ngModel)]="searchTerms[column.key]"
+                                                            (input)="onInputChange($event.target.value, column.key)"
+                                                            (click)="$event.stopPropagation()" required
+                                                            (keydown)="$event.stopPropagation()" />
+                                                    </div>
+                                                    <cdk-virtual-scroll-viewport *ngIf="showMatMenu" itemSize="1"
+                                                        class="lazy-menu">
+                                                        <ng-container
+                                                            *cdkVirtualFor="let option of getFilteredOptions('combo',column.key)">
+                                                            <button mat-menu-item
+                                                                (click)="$event.stopPropagation(); toggleSelection(option,column.key,'combo')">
+                                                                <mat-checkbox [checked]="isSelected(option,column.key)"
+                                                                    color="primary">{{
+                                                                    option }}
+                                                                </mat-checkbox>
+                                                            </button>
+                                                        </ng-container>
+                                                    </cdk-virtual-scroll-viewport>
+                                                    <div class="sticky-apply">
+                                                        <button id="apply-{{column.key}}" class="btn btn-primary"
+                                                            [disabled]="!isApplyButtonEnabled(column.key)"
+                                                            (click)="applySelectedOptions(column.key, menu,'combo')">
+                                                            Apply
+                                                        </button>
+                                                    </div>
+                                                </mat-menu>
+                                            </div>
+                                        </th>
+                                        <td [matTooltip]="element[column.key]" class="general-column-width" mat-cell
+                                            [style.width.px]="columnWidths[column.key]"
+                                            *matCellDef="let element; let rowIndex = index"
+                                            [matTooltip]="element[column.key]">
+                                            <ng-container
+                                                *ngIf="column.key === 'mrp' && isSignedOff === 0; else otherColumns">
+                                                <ng-container
+                                                    *ngIf="element.is_mrp_edit === 1 && element.isEditing && CanCreateVirtualCombo else displayMRP">
+                                                    <input autocomplete="off" matInput type="number"
+                                                        [value]="element[column.key]" (keydown)="checkKeycode($event)"
+                                                        id="rowIndex" name="rowIndex"
+                                                        (blur)="updateMRP(element, $event.target.value, 'combo')"
+                                                        placeholder="Enter MRP" min="0" class="mrp-input" />
+                                                </ng-container>
+                                                <ng-template #displayMRP>
+                                                    {{ element[column.key] }}
+                                                    <i *ngIf="element.is_mrp_edit === 1 && !element.isEditing"
+                                                        class="fas fa-pencil-alt"
+                                                        style="font-size: 12px; cursor: pointer;"
+                                                        (click)="editMRP(element)">
+                                                    </i>
+                                                </ng-template>
+                                            </ng-container>
+                                            <ng-template #otherColumns>
+                                                {{ removeUnderscores(element[column.key]) }}
+                                            </ng-template>
+                                        </td>
+                                    </ng-container>
+                                    <tr mat-header-row *matHeaderRowDef="virtualFixedColumnsKeys"></tr>
+                                    <tr mat-row *matRowDef="let row; columns: virtualFixedColumnsKeys;"></tr>
+                                </table>
+                            </div>
+                            <div class="scrollable-columns">
+                                <div class="scrollable-content">
+
+                                    <table mat-table [dataSource]="virtualComboDataSource" class="mat-elevation-z8" matSort>
+                                        <ng-container *ngFor="let column of virtualScrollableColumns"
+                                            [matColumnDef]="column.key">
+                                            <th [matTooltip]="column.displayName"
+                                                class="general-column-width sticky-header resize-header"
+                                                [style.width.px]="columnWidths[column.key]" mat-header-cell
+                                                *matHeaderCellDef>
+                                                <ng-container
+                                                    *ngIf="column.key === 'ld_promo_discount'; else defaultHeader">
+                                                    {{ column.displayName }}
+                                                    <img style="height: 12px; width: 12px;"
+                                                        src="assets/uicons/info_blue.svg"
+                                                        matTooltip="Applicable for Amazon" matTooltipPosition="above" />
+                                                    <div
+                                                        style="position: relative; display: inline-flex; align-items: center; margin-left: 10px;">
+                                                        <img [src]="getFilterCount(column.key) === 0 ? 'assets/images/drop-down.svg' : 'assets/images/table-filter.svg'"
+                                                        [matMenuTriggerFor]="menu" (click)="$event.stopPropagation();onMenuOpen()"
+                                                        [ngStyle]="getFilterCount(column.key) === 0 
+                                                                  ? {'margin-right': '10px'} 
+                                                                  : {'width': '15px', 'height': '15px', 'cursor': 'pointer', 'margin-right': '10px'}">
+                                                   
+                                                        <div (click)="$event.stopPropagation();onResizeToggle($event,column.key)"
+                                                            matTooltip="Click to expand" matTooltipPosition="above"
+                                                            style="width: 3px; height: 15px; background-color:#0000004f;margin: 10px;">
+                                                        </div>
+                                                        <div mat-sort-header matTooltip="sort" matTooltipPosition="above"></div>
+                                                    </div>
+                                                    <mat-menu #menu="matMenu" [overlapTrigger]="false"
+                                                        class="mat-menu-custom" (closed)="onMenuClose()">
+                                                        <div class="sticky-search">
+                                                            <input id="{{column.key}}_search" type="text"
+                                                                placeholder="Search" class="searchBox" matInput
+                                                                [(ngModel)]="searchTerms[column.key]"
+                                                                (input)="onInputChange($event.target.value, column.key)"
+                                                                (click)="$event.stopPropagation()" required
+                                                                (keydown)="$event.stopPropagation()" />
+                                                        </div>
+                                                        <cdk-virtual-scroll-viewport *ngIf="showMatMenu" itemSize="1"
+                                                            class="lazy-menu">
+                                                            <ng-container
+                                                                *cdkVirtualFor="let option of getFilteredOptions('combo',column.key)">
+                                                                <button mat-menu-item
+                                                                    (click)="$event.stopPropagation(); toggleSelection(option,column.key,'combo')">
+                                                                    <mat-checkbox
+                                                                        [checked]="isSelected(option,column.key)"
+                                                                        color="primary">{{
+                                                                        option }}
+                                                                    </mat-checkbox>
+                                                                </button>
+                                                            </ng-container>
+                                                        </cdk-virtual-scroll-viewport>
+                                                        <div class="sticky-apply">
+                                                            <button id="apply-{{column.key}}" class="btn btn-primary"
+                                                                [disabled]="!isApplyButtonEnabled(column.key)"
+                                                                (click)="applySelectedOptions(column.key, menu,'combo')">
+                                                                Apply
+                                                            </button>
+                                                        </div>
+                                                    </mat-menu>
+                                                </ng-container>
+                                                <ng-template #defaultHeader>
+                                                    <div class="header-container">
+                                                        <span>{{ column.displayName }}</span>
+                                                        <div
+                                                            style="position: relative; display: flex; align-items: center; margin-left: 10px;">
+                                                            <img [src]="getFilterCount(column.key) === 0 ? 'assets/images/drop-down.svg' : 'assets/images/table-filter.svg'"
+                                                        [matMenuTriggerFor]="menu" (click)="$event.stopPropagation();onMenuOpen()"
+                                                        [ngStyle]="getFilterCount(column.key) === 0 
+                                                                  ? {'margin-right': '10px'} 
+                                                                  : {'width': '15px', 'height': '15px', 'cursor': 'pointer', 'margin-right': '10px'}">
+                                                            <div (click)="$event.stopPropagation();onResizeToggle($event,column.key)"
+                                                                matTooltip="Click to expand" matTooltipPosition="above"
+                                                                style="width: 3px; height: 15px; background-color:#0000004f;margin: 10px;">
+                                                            </div>
+                                                            <div mat-sort-header matTooltip="sort" matTooltipPosition="above"></div>
+                                                        </div>
+                                                        <mat-menu #menu="matMenu" [overlapTrigger]="false"
+                                                            class="mat-menu-custom" (closed)="onMenuClose()">
+                                                            <div class="sticky-search">
+                                                                <input id="{{column.key}}_search" type="text"
+                                                                    placeholder="Search" class="searchBox" matInput
+                                                                    [(ngModel)]="searchTerms[column.key]"
+                                                                    (input)="onInputChange($event.target.value, column.key)"
+                                                                    (click)="$event.stopPropagation()" required
+                                                                    (keydown)="$event.stopPropagation()" />
+                                                            </div>
+                                                            <cdk-virtual-scroll-viewport *ngIf="showMatMenu"
+                                                                itemSize="1" class="lazy-menu">
+                                                                <ng-container
+                                                                    *cdkVirtualFor="let option of getFilteredOptions('combo',column.key)">
+                                                                    <button mat-menu-item
+                                                                        (click)="$event.stopPropagation(); toggleSelection(option,column.key,'combo')">
+                                                                        <mat-checkbox
+                                                                            [checked]="isSelected(option,column.key)"
+                                                                            color="primary">{{
+                                                                            option }}
+                                                                        </mat-checkbox>
+                                                                    </button>
+                                                                </ng-container>
+                                                            </cdk-virtual-scroll-viewport>
+                                                            <div class="sticky-apply">
+                                                                <button id="apply-{{column.key}}"
+                                                                    class="btn btn-primary"
+                                                                    [disabled]="!isApplyButtonEnabled(column.key)"
+                                                                    (click)="applySelectedOptions(column.key, menu,'combo')">
+                                                                    Apply
+                                                                </button>
+                                                            </div>
+                                                        </mat-menu>
+                                                    </div>
+                                                </ng-template>
+                                            </th>
+                                            <td [matTooltip]="element[column.key]" class="general-column-width"
+                                                [style.width.px]="columnWidths[column.key]" mat-cell
+                                                *matCellDef="let element">
+                                                {{ getDisplayText(element[column.key], columnWidths[column.key]) }}
+                                            </td>
+                                        </ng-container>
+                                        <tr mat-header-row *matHeaderRowDef="virtualScrollableColumnsKeys"></tr>
+                                        <tr mat-row *matRowDef="let row; columns: virtualScrollableColumnsKeys;"></tr>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="pagination-controls">
+                            <mat-paginator [hidden]="virtualComboDataSource.data.length == 0" #virtualpaginator
+                                [pageSizeOptions]="[25, 50, 75, 100]" showFirstLastButtons></mat-paginator>
+                        </div>
+                    </div>
+                    <div *ngIf="virtualResponseData.length === 0">
+                        <div class="full-screen-container">
+                            <div class="centered-content">
+                                <p *ngIf="!monthQuaterData?.enableUpload" class="no-rords">No records to show</p>
+                                <p *ngIf="monthQuaterData?.enableUpload"><b>Promos not added for this month </b></p>
+                                <div class="button-container">
+                                    <button *ngIf="CanCreateVirtualCombo && showUploadButton" (click)="uploadModal()"
+                                        [disabled]="isSignedOff==1" style="background: #1f36c7 !important; width: 40%;"
+                                        mat-raised-button class="btn btn-primary" type="button">
+                                        Add Combo
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </ng-template>
+        </mat-tab>
+        <mat-tab *ngIf="CanShowCartRules" label="cart">
+            <ng-template matTabLabel>
+                Cart Rules
+                <div class="tooltip-container">
+                    <img class="tab-icon" style="height: 15px; width: 15px; margin-left: 5px;"
+                        src="assets/uicons/info_blue.svg" alt="Info" />
+                    <span class="tooltip-text" style="margin-left: -130px;">Promos for cart rule</span>
+                </div>
+            </ng-template>
+            <ng-template matTabContent>
+                <div class="container-fluid mt-2" style="border: 1px solid #e9ebef; border-radius: 8px;">
+                    <div class="row" style="display: flex; justify-content: space-between;">
+                        <div class="col-12" style="display: flex; justify-content: end;">
+                            <div class="row" style="padding-top: 12px;">
+                                <div class="col" style="grid-column: 20px;">
+                                    <div class="d-flex" style="gap: 20px;">
+                                        <button *ngIf="showSignOffButton('C')"
+                                            [disabled]="isSignedOff === 1 || !checkSingleMRP" mat-raised-button
+                                            (click)="promoSignOffTemplatePopup()" class="btn btn-primary" type="button"
+                                            style="background-color: #1F36C7;">Sign Off</button>
+                                        <button *ngIf="showNextButton('C')" style="gap: 20px;" mat-raised-button
+                                            (click)="nextAction()" class="btn btn-primary" type="button"
+                                            style="background-color: #1F36C7;">
+                                            Next
+                                        </button>
+                                        <button
+                                            [disabled]="isSignedOff === 1 || !CanCreateCartRules || cartResponseData.length === 0"
+                                            mat-raised-button
+                                            class="delete btn btn-primary d-flex align-items-center justify-content-between pl-3"
+                                            type="button" style="padding-left: 15px; background-color: #1F36C7;"
+                                            (click)="promoDeleteTemplatePopup()"
+                                            matTooltip="This will delete all the promos in this section">Delete
+                                            <img style="margin-left: 10px; height: 15px; width: 15px; margin-top: 2px;"
+                                                src="assets/uicons/info_white.svg" />
+                                        </button>
+                                    </div>
+                                </div>
+                                <div class="col" style="display: flex; justify-content: right;">
+                                    <img src="assets/images/reset-filter.svg" alt="Reset Filter Icon" class="btn "
+                                        [style.pointer-events]="isFilterActive['cart'] ? 'auto' : 'auto'"
+                                        [style.opacity]="isFilterActive['cart'] ? '1' : '0.5'"
+                                        (click)="applyFilter('cart',[])" matTooltip="Reset Filters">
+                                    <img matTooltip="Download the File"
+                                        [class.disabled]="!CanCreateCartRules || !showUploadButton"
+                                        src="assets/uicons/download_1.svg" (click)="DownloadTemplate('cart')"
+                                        style="height:40px; width: 50px; padding-top: 2px; border: none;"
+                                        class="btn " />
+                                    <img matTooltip="Upload the File"
+                                        [class.disabled]="!CanCreateCartRules || isSignedOff==1 || !showUploadButton"
+                                        src="assets/uicons/upload_1.svg" (click)="uploadModal()"
+                                        style="height:40px; width: 50px; padding-top: 2px; border: none;"
+                                        class="btn " />
+                                    <img matTooltip="Download Report" src="/assets/uicons/export_report.svg"
+                                        (click)="exportToCsv('cart')"
+                                        style="height:40px; width: 50px; padding-top: 2px; border: none;"
+                                        class="btn " />
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="main-div" [hidden]="cartDataSource.data.length == 0">
+                        <div class="table-container">
+                            <div class="fixed-columns">
+                                <table mat-table [dataSource]="cartDataSource" class="mat-elevation-z8" matSort>
+                                    <ng-container *ngFor="let column of cartFixedColumns" [matColumnDef]="column.key">
+                                        <th [matTooltip]="column.displayName"
+                                            class="general-column-width sticky-header resize-header"
+                                            [style.width.px]="columnWidths[column.key]" mat-header-cell
+                                            *matHeaderCellDef>
+                                            <div class="header-container">
+                                                <span>{{ column.displayName }}</span>
+                                                <div
+                                                    style="position: relative; display: flex; align-items: center; margin-left: 10px;">
+                                                    <img [src]="getFilterCount(column.key) === 0 ? 'assets/images/drop-down.svg' : 'assets/images/table-filter.svg'"
+                                                    [matMenuTriggerFor]="menu" (click)="$event.stopPropagation();onMenuOpen()"
+                                                    [ngStyle]="getFilterCount(column.key) === 0 
+                                                              ? {'margin-right': '10px'} 
+                                                              : {'width': '15px', 'height': '15px', 'cursor': 'pointer', 'margin-right': '10px'}">
+                                               
+                                                    <div (click)="$event.stopPropagation();onResizeToggle($event,column.key)"
+                                                        matTooltip="Click to expand" matTooltipPosition="above"
+                                                        style="width: 3px; height: 15px; background-color:#0000004f;margin: 10px;">
+                                                    </div>
+                                                    <div mat-sort-header matTooltip="sort" matTooltipPosition="above"></div>
+                                                </div>
+                                                <mat-menu #menu="matMenu" [overlapTrigger]="false"
+                                                    class="mat-menu-custom" (closed)="onMenuClose()">
+                                                    <div class="sticky-search">
+                                                        <input id="{{column.key}}_search" type="text"
+                                                            placeholder="Search" class="searchBox" matInput
+                                                            [(ngModel)]="searchTerms[column.key]"
+                                                            (input)="onInputChange($event.target.value, column.key)"
+                                                            (click)="$event.stopPropagation()" required
+                                                            (keydown)="$event.stopPropagation()" />
+                                                    </div>
+                                                    <cdk-virtual-scroll-viewport *ngIf="showMatMenu" itemSize="1"
+                                                        class="lazy-menu">
+                                                        <ng-container
+                                                            *cdkVirtualFor="let option of getFilteredOptions('cart',column.key)">
+                                                            <button mat-menu-item
+                                                                (click)="$event.stopPropagation(); toggleSelection(option,column.key,'cart')">
+                                                                <mat-checkbox [checked]="isSelected(option,column.key)"
+                                                                    color="primary">{{
+                                                                    option }}
+                                                                </mat-checkbox>
+                                                            </button>
+                                                        </ng-container>
+                                                    </cdk-virtual-scroll-viewport>
+                                                    <div class="sticky-apply">
+                                                        <button id="apply-{{column.key}}" class="btn btn-primary"
+                                                            [disabled]="!isApplyButtonEnabled(column.key)"
+                                                            (click)="applySelectedOptions(column.key, menu,'cart')">
+                                                            Apply
+                                                        </button>
+                                                    </div>
+                                                </mat-menu>
+                                            </div>
+                                        </th>
+                                        <td class="general-column-width" mat-cell
+                                            [style.width.px]="columnWidths[column.key]"
+                                            *matCellDef="let element; let rowIndex = index"
+                                            [matTooltip]="element[column.key]">
+                                            {{ removeUnderscores(element[column.key]) }}
+                                        </td>
+                                    </ng-container>
+                                    <tr mat-header-row *matHeaderRowDef="cartFixedColumnsKeys"></tr>
+                                    <tr mat-row *matRowDef="let row; columns: cartFixedColumnsKeys;"></tr>
+                                </table>
+                            </div>
+                            <div class="scrollable-columns">
+                                <div class="scrollable-content">
+
+                                    <table mat-table [dataSource]="cartDataSource" class="mat-elevation-z8" matSort>
+                                        <ng-container *ngFor="let column of cartScrollableColumns"
+                                            [matColumnDef]="column.key">
+                                            <th [matTooltip]="column.displayName"
+                                                class="general-column-width sticky-header resize-header"
+                                                [style.width.px]="columnWidths[column.key]" mat-header-cell
+                                                *matHeaderCellDef>
+                                                <ng-container
+                                                    *ngIf="column.key === 'ld_promo_discount'; else defaultHeader">
+                                                    {{ column.displayName }}
+                                                    <img style="height: 12px; width: 12px;"
+                                                        src="assets/uicons/info_blue.svg"
+                                                        matTooltip="Applicable for Amazon" matTooltipPosition="above" />
+                                                    <div
+                                                        style="position: relative; display: inline-flex; align-items: center; margin-left: 10px;">
+                                                        <img [src]="getFilterCount(column.key) === 0 ? 'assets/images/drop-down.svg' : 'assets/images/table-filter.svg'"
+                                                        [matMenuTriggerFor]="menu" (click)="$event.stopPropagation();onMenuOpen()"
+                                                        [ngStyle]="getFilterCount(column.key) === 0 
+                                                                  ? {'margin-right': '10px'} 
+                                                                  : {'width': '15px', 'height': '15px', 'cursor': 'pointer', 'margin-right': '10px'}">
+                                                   
+                                                        <div (click)="$event.stopPropagation();onResizeToggle($event,column.key)"
+                                                            matTooltip="Click to expand" matTooltipPosition="above"
+                                                            style="width: 3px; height: 15px; background-color:#0000004f;margin: 10px;">
+                                                        </div>
+
+                                                        <div mat-sort-header matTooltip="sort" matTooltipPosition="above"></div>
+
+                                                    </div>
+                                                    <mat-menu #menu="matMenu" [overlapTrigger]="false"
+                                                        class="mat-menu-custom" (closed)="onMenuClose()">
+                                                        <div class="sticky-search">
+                                                            <input id="{{column.key}}_search" type="text"
+                                                                placeholder="Search" class="searchBox" matInput
+                                                                [(ngModel)]="searchTerms[column.key]"
+                                                                (input)="onInputChange($event.target.value, column.key)"
+                                                                (click)="$event.stopPropagation()" required
+                                                                (keydown)="$event.stopPropagation()" />
+                                                        </div>
+                                                        <cdk-virtual-scroll-viewport *ngIf="showMatMenu" itemSize="1"
+                                                            class="lazy-menu">
+                                                            <ng-container
+                                                                *cdkVirtualFor="let option of getFilteredOptions('cart',column.key)">
+                                                                <button mat-menu-item
+                                                                    (click)="$event.stopPropagation(); toggleSelection(option,column.key,'cart')">
+                                                                    <mat-checkbox
+                                                                        [checked]="isSelected(option,column.key)"
+                                                                        color="primary">{{
+                                                                        option }}
+                                                                    </mat-checkbox>
+                                                                </button>
+                                                            </ng-container>
+                                                        </cdk-virtual-scroll-viewport>
+                                                        <div class="sticky-apply">
+                                                            <button id="apply-{{column.key}}" class="btn btn-primary"
+                                                                [disabled]="!isApplyButtonEnabled(column.key)"
+                                                                (click)="applySelectedOptions(column.key, menu,'cart')">
+                                                                Apply
+                                                            </button>
+                                                        </div>
+                                                    </mat-menu>
+                                                </ng-container>
+                                                <ng-template #defaultHeader>
+                                                    <div class="header-container">
+                                                        <span>{{ column.displayName }}</span>
+                                                        <div
+                                                            style="position: relative; display: flex; align-items: center; margin-left: 10px;">
+                                                            <img *ngIf="getFilterCount(column.key) === 0"
+                                                                src="assets/images/drop-down.svg"
+                                                                [matMenuTriggerFor]="menu"
+                                                                (click)="$event.stopPropagation();onMenuOpen()"
+                                                                style="margin-right: 10px;">
+                                                            <img *ngIf="getFilterCount(column.key) > 0"
+                                                                src="assets/images/table-filter.svg" alt="Filter Icon"
+                                                                class="filter-icon" [matMenuTriggerFor]="menu"
+                                                                style="width: 15px; height: 15px; cursor: pointer;margin-right: 10px;"
+                                                                (click)="$event.stopPropagation();onMenuOpen()">
+                                                            <div (mousedown)="onResizeStart($event, column.key)"
+                                                                style="width: 2px; height: 15px; background-color:#0000004f;">
+                                                            </div>
+                                                            <div mat-sort-header matTooltip="sort" matTooltipPosition="above"></div>
+                                                        </div>
+                                                        <mat-menu #menu="matMenu" [overlapTrigger]="false"
+                                                            class="mat-menu-custom" (closed)="onMenuClose()">
+                                                            <div class="sticky-search">
+                                                                <input id="{{column.key}}_search" type="text"
+                                                                    placeholder="Search" class="searchBox" matInput
+                                                                    [(ngModel)]="searchTerms[column.key]"
+                                                                    (input)="onInputChange($event.target.value, column.key)"
+                                                                    (click)="$event.stopPropagation()" required
+                                                                    (keydown)="$event.stopPropagation()" />
+                                                            </div>
+                                                            <cdk-virtual-scroll-viewport *ngIf="showMatMenu"
+                                                                itemSize="1" class="lazy-menu">
+                                                                <ng-container
+                                                                    *cdkVirtualFor="let option of getFilteredOptions('cart',column.key)">
+                                                                    <button mat-menu-item
+                                                                        (click)="$event.stopPropagation(); toggleSelection(option,column.key,'cart')">
+                                                                        <mat-checkbox
+                                                                            [checked]="isSelected(option,column.key)"
+                                                                            color="primary">{{
+                                                                            option }}
+                                                                        </mat-checkbox>
+                                                                    </button>
+                                                                </ng-container>
+                                                            </cdk-virtual-scroll-viewport>
+
+                                                            <div class="sticky-apply">
+                                                                <button id="apply-{{column.key}}"
+                                                                    class="btn btn-primary"
+                                                                    [disabled]="!isApplyButtonEnabled(column.key)"
+                                                                    (click)="applySelectedOptions(column.key, menu,'cart')">
+                                                                    Apply
+                                                                </button>
+                                                            </div>
+                                                        </mat-menu>
+                                                    </div>
+                                                </ng-template>
+                                            </th>
+                                            <td [matTooltip]="element[column.key]" class="general-column-width"
+                                                [style.width.px]="columnWidths[column.key]" mat-cell
+                                                *matCellDef="let element">
+                                                {{ getDisplayText(element[column.key], columnWidths[column.key]) }}
+                                            </td>
+                                        </ng-container>
+                                        <tr mat-header-row *matHeaderRowDef="cartScrollableColumnsKeys"></tr>
+                                        <tr mat-row *matRowDef="let row; columns: cartScrollableColumnsKeys;"></tr>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="pagination-controls">
+                            <mat-paginator [hidden]="cartDataSource.data.length == 0" #cartpaginator
+                                [pageSizeOptions]="[25, 50, 75, 100]" showFirstLastButtons></mat-paginator>
+                        </div>
+                    </div>
+                    <div *ngIf="cartResponseData.length === 0">
+                        <div class="full-screen-container">
+                            <div class="centered-content">
+                                <p *ngIf="!monthQuaterData?.enableUpload" class="no-rords">No records to show</p>
+                                <p *ngIf="monthQuaterData?.enableUpload"><b>Promos not added for this month </b></p>
+                                <div class="button-container">
+                                    <button *ngIf="CanCreateCartRules && showUploadButton" (click)="uploadModal()"
+                                        [disabled]="isSignedOff==1" style="background: #1f36c7 !important; width: 42%;"
+                                        mat-raised-button class="btn btn-primary" type="button">
+                                        Add Cart Rules
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </ng-template>
+        </mat-tab>
+        <mat-tab *ngIf="CanShowOthers" label="others">
+            <ng-template matTabLabel>
+                Others
+                <div class="tooltip-container">
+                    <img class="tab-icon" style="height: 15px; width: 15px; margin-left: 5px;"
+                        src="assets/uicons/info_blue.svg" alt="Info" />
+                    <span class="tooltip-text" style="margin-left: -150px;">Promos for others</span>
+                </div>
+            </ng-template>
+            <ng-template matTabContent>
+                <div class="container-fluid mt-2" style="border: 1px solid #e9ebef; border-radius: 8px;">
+                    <div class="row" style="display: flex; justify-content: space-between;">
+                        <div class="col-12" style="display: flex; justify-content: end;">
+                            <div class="row" style="padding-top: 12px;">
+                                <div class="col" style="grid-column: 20px;">
+                                    <div class="d-flex" style="gap: 20px;">
+                                        <button *ngIf="showSignOffButton('O')"
+                                            [disabled]="isSignedOff === 1 || othersResponseData.length === 0"
+                                            mat-raised-button (click)="promoSignOffTemplatePopup()"
+                                            class="btn btn-primary" type="button"
+                                            style="background-color: #1F36C7;">Sign Off</button>
+                                        <button *ngIf="showNextButton('O')" style="gap: 20px;" mat-raised-button
+                                            (click)="nextAction()" class="btn btn-primary" type="button"
+                                            style="background-color: #1F36C7;">
+                                            Next
+                                        </button>
+                                        <button [disabled]="isSignedOff === 1 || othersResponseData.length === 0"
+                                            mat-raised-button
+                                            class="delete btn btn-primary d-flex align-items-center justify-content-between pl-3"
+                                            type="button" style="padding-left: 15px; background-color: #1F36C7;"
+                                            (click)="promoDeleteTemplatePopup()"
+                                            matTooltip="This will delete all the promos in this section">Delete
+                                            <img style="margin-left: 10px; height: 15px; width: 15px; margin-top: 2px;"
+                                                src="assets/uicons/info_white.svg" />
+                                        </button>
+                                    </div>
+                                </div>
+                                <div class="col" style="display: flex; justify-content: right;">
+                                    <img src="assets/images/reset-filter.svg" alt="Reset Filter Icon" class="btn "
+                                        [style.pointer-events]="isFilterActive['others'] ? 'auto' : 'auto'"
+                                        [style.opacity]="isFilterActive['others'] ? '1' : '0.5'"
+                                        (click)="applyFilter('others',[])" matTooltip="Reset Filters">
+                                    <img matTooltip="Download the File"
+                                        [class.disabled]="!CanCreateOthers || !showUploadButton"
+                                        src="assets/uicons/download_1.svg" (click)="DownloadTemplate('others')"
+                                        style="height:40px; width: 50px; padding-top: 2px; border: none;"
+                                        class="btn " />
+                                    <img matTooltip="Upload the File"
+                                        [class.disabled]="!CanCreateOthers || isSignedOff==1 || !showUploadButton"
+                                        src="assets/uicons/upload_1.svg" (click)="uploadModal()"
+                                        style="height:40px; width: 50px; padding-top: 2px; border: none;"
+                                        class="btn " />
+                                    <img matTooltip="Download Report" src="/assets/uicons/export_report.svg"
+                                        (click)="exportToCsv('others')"
+                                        style="height:40px; width: 50px; padding-top: 2px; border: none;"
+                                        class="btn " />
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="main-div" [hidden]="othersDataSource.data.length == 0">
+                        <div class="table-container">
+                            <div class="fixed-columns">
+
+                                <table mat-table [dataSource]="othersDataSource" class="mat-elevation-z8" matSort>
+                                    <ng-container *ngFor="let column of othersFixedColumns" [matColumnDef]="column.key">
+                                        <th [matTooltip]="column.displayName"
+                                            class="general-column-width sticky-header resize-header"
+                                            [style.width.px]="columnWidths[column.key]" mat-header-cell
+                                            *matHeaderCellDef>
+                                            <div class="header-container">
+                                                <span>{{ column.displayName }}</span>
+                                                <div
+                                                    style="position: relative; display: flex; align-items: center; margin-left: 10px;">
+                                                    <img [src]="getFilterCount(column.key) === 0 ? 'assets/images/drop-down.svg' : 'assets/images/table-filter.svg'"
+                                                    [matMenuTriggerFor]="menu" (click)="$event.stopPropagation();onMenuOpen()"
+                                                    [ngStyle]="getFilterCount(column.key) === 0 
+                                                              ? {'margin-right': '10px'} 
+                                                              : {'width': '15px', 'height': '15px', 'cursor': 'pointer', 'margin-right': '10px'}">
+                                               
+                                                    <div (click)="$event.stopPropagation();onResizeToggle($event,column.key)"
+                                                        matTooltip="Click to expand" matTooltipPosition="above"
+                                                        style="width: 3px; height: 15px; background-color:#0000004f;margin: 10px;">
+                                                    </div>
+                                                    <div mat-sort-header matTooltip="sort" matTooltipPosition="above"></div>
+                                                </div>
+                                                <mat-menu #menu="matMenu" [overlapTrigger]="false"
+                                                    class="mat-menu-custom" (closed)="onMenuClose()">
+                                                    <div class="sticky-search">
+                                                        <input id="{{column.key}}_search" type="text"
+                                                            placeholder="Search" class="searchBox" matInput
+                                                            [(ngModel)]="searchTerms[column.key]"
+                                                            (input)="onInputChange($event.target.value, column.key)"
+                                                            (click)="$event.stopPropagation()" required
+                                                            (keydown)="$event.stopPropagation()" />
+                                                    </div>
+                                                    <cdk-virtual-scroll-viewport *ngIf="showMatMenu" itemSize="1"
+                                                        class="lazy-menu">
+                                                        <ng-container
+                                                            *cdkVirtualFor="let option of getFilteredOptions('others',column.key)">
+                                                            <button mat-menu-item
+                                                                (click)="$event.stopPropagation(); toggleSelection(option,column.key,'others')">
+                                                                <mat-checkbox [checked]="isSelected(option,column.key)"
+                                                                    color="primary">{{
+                                                                    option }}
+                                                                </mat-checkbox>
+                                                            </button>
+                                                        </ng-container>
+                                                    </cdk-virtual-scroll-viewport>
+                                                    <div class="sticky-apply">
+                                                        <button id="apply-{{column.key}}" class="btn btn-primary"
+                                                            [disabled]="!isApplyButtonEnabled(column.key)"
+                                                            (click)="applySelectedOptions(column.key, menu,'others')">
+                                                            Apply
+                                                        </button>
+                                                    </div>
+                                                </mat-menu>
+                                            </div>
+                                        </th>
+                                        <td class="general-column-width" mat-cell
+                                            [style.width.px]="columnWidths[column.key]"
+                                            *matCellDef="let element; let rowIndex = index"
+                                            [matTooltip]="element[column.key]">
+                                            {{ removeUnderscores(element[column.key]) }}
+                                        </td>
+                                    </ng-container>
+                                    <tr mat-header-row *matHeaderRowDef="othersFixedColumnsKeys"></tr>
+                                    <tr mat-row *matRowDef="let row; columns: othersFixedColumnsKeys;"></tr>
+                                </table>
+                            </div>
+                            <div class="scrollable-columns">
+                                <table mat-table [dataSource]="othersDataSource" class="mat-elevation-z8" matSort>
+                                    <ng-container *ngFor="let column of othersScrollableColumns"
+                                        [matColumnDef]="column.key">
+                                        <th [matTooltip]="column.displayName"
+                                            class="general-column-width sticky-header resize-header"
+                                            [style.width.px]="columnWidths[column.key]" mat-header-cell
+                                            *matHeaderCellDef>
+                                            <ng-container
+                                                *ngIf="column.key === 'ld_promo_discount'; else defaultHeader">
+                                                {{ column.displayName }}
+                                                <img style="height: 12px; width: 12px;"
+                                                    src="assets/uicons/info_blue.svg" matTooltip="Applicable for Amazon"
+                                                    matTooltipPosition="above" />
+                                                <div
+                                                    style="position: relative; display: inline-flex; align-items: center; margin-left: 10px;">
+                                                    <img [src]="getFilterCount(column.key) === 0 ? 'assets/images/drop-down.svg' : 'assets/images/table-filter.svg'"
+                                                    [matMenuTriggerFor]="menu" (click)="$event.stopPropagation();onMenuOpen()"
+                                                    [ngStyle]="getFilterCount(column.key) === 0 
+                                                              ? {'margin-right': '10px'} 
+                                                              : {'width': '15px', 'height': '15px', 'cursor': 'pointer', 'margin-right': '10px'}">
+                                               
+                                                    <div (click)="$event.stopPropagation();onResizeToggle($event,column.key)"
+                                                        matTooltip="Click to expand" matTooltipPosition="above"
+                                                        style="width: 3px; height: 15px; background-color:#0000004f;margin: 10px;">
+                                                    </div>
+                                                    <div mat-sort-header matTooltip="sort" matTooltipPosition="above"></div>
+                                                </div>
+                                                <mat-menu #menu="matMenu" [overlapTrigger]="false"
+                                                    class="mat-menu-custom" (closed)="onMenuClose()">
+                                                    <div class="sticky-search">
+                                                        <input id="{{column.key}}_search" type="text"
+                                                            placeholder="Search" class="searchBox" matInput
+                                                            [(ngModel)]="searchTerms[column.key]"
+                                                            (input)="onInputChange($event.target.value, column.key)"
+                                                            (click)="$event.stopPropagation()" required
+                                                            (keydown)="$event.stopPropagation()" />
+                                                    </div>
+                                                    <cdk-virtual-scroll-viewport *ngIf="showMatMenu" itemSize="1"
+                                                        class="lazy-menu">
+                                                        <ng-container
+                                                            *cdkVirtualFor="let option of  getFilteredOptions('others',column.key)">
+                                                            <button mat-menu-item
+                                                                (click)="$event.stopPropagation(); toggleSelection(option,column.key,'others')">
+                                                                <mat-checkbox [checked]="isSelected(option,column.key)"
+                                                                    color="primary">{{
+                                                                    option }}
+                                                                </mat-checkbox>
+                                                            </button>
+                                                        </ng-container>
+                                                    </cdk-virtual-scroll-viewport>
+                                                    <div class="sticky-apply">
+                                                        <button id="apply-{{column.key}}" class="btn btn-primary"
+                                                            [disabled]="!isApplyButtonEnabled(column.key)"
+                                                            (click)="applySelectedOptions(column.key, menu,'others')">
+                                                            Apply
+                                                        </button>
+                                                    </div>
+                                                </mat-menu>
+                                            </ng-container>
+                                            <ng-template #defaultHeader>
+                                                <div class="header-container">
+                                                    <span>{{ column.displayName }}</span>
+                                                    <div
+                                                        style="position: relative; display: flex; align-items: center; margin-left: 10px;">
+                                                        <img *ngIf="getFilterCount(column.key) === 0"
+                                                            src="assets/images/drop-down.svg" [matMenuTriggerFor]="menu"
+                                                            (click)="$event.stopPropagation();onMenuOpen()"
+                                                            style="margin-right: 10px;">
+                                                        <img *ngIf="getFilterCount(column.key) > 0"
+                                                            src="assets/images/table-filter.svg" alt="Filter Icon"
+                                                            class="filter-icon" [matMenuTriggerFor]="menu"
+                                                            style="width: 15px; height: 15px; cursor: pointer;margin-right: 10px;"
+                                                            (click)="$event.stopPropagation();onMenuOpen()">
+                                                        <div (mousedown)="onResizeStart($event, column.key)"
+                                                            style="width: 2px; height: 15px; background-color:#0000004f;">
+                                                        </div>
+                                                        <div mat-sort-header matTooltip="sort" matTooltipPosition="above"></div>    
+                                                    </div>
+                                                    <mat-menu #menu="matMenu" [overlapTrigger]="false"
+                                                        class="mat-menu-custom" (closed)="onMenuClose()">
+                                                        <div class="sticky-search">
+                                                            <input id="{{column.key}}_search" type="text"
+                                                                placeholder="Search" class="searchBox" matInput
+                                                                [(ngModel)]="searchTerms[column.key]"
+                                                                (input)="onInputChange($event.target.value, column.key)"
+                                                                (click)="$event.stopPropagation()" required
+                                                                (keydown)="$event.stopPropagation()" />
+                                                        </div>
+                                                        <cdk-virtual-scroll-viewport *ngIf="showMatMenu" itemSize="1"
+                                                            class="lazy-menu">
+                                                            <ng-container
+                                                                *cdkVirtualFor="let option of getFilteredOptions('others',column.key)">
+                                                                <button mat-menu-item
+                                                                    (click)="$event.stopPropagation(); toggleSelection(option,column.key,'others')">
+                                                                    <mat-checkbox
+                                                                        [checked]="isSelected(option,column.key)"
+                                                                        color="primary">{{
+                                                                        option }}
+                                                                    </mat-checkbox>
+                                                                </button>
+                                                            </ng-container>
+                                                        </cdk-virtual-scroll-viewport>
+                                                        <div class="sticky-apply">
+                                                            <button id="apply-{{column.key}}" class="btn btn-primary"
+                                                                [disabled]="!isApplyButtonEnabled(column.key)"
+                                                                (click)="applySelectedOptions(column.key, menu,'others')">
+                                                                Apply
+                                                            </button>
+                                                        </div>
+                                                    </mat-menu>
+                                                </div>
+                                            </ng-template>
+                                        </th>
+                                        <td [matTooltip]="element[column.key]" class="general-column-width"
+                                            [style.width.px]="columnWidths[column.key]" mat-cell
+                                            *matCellDef="let element">
+                                            {{ getDisplayText(element[column.key], columnWidths[column.key]) }}
+                                        </td>
+                                    </ng-container>
+                                    <tr mat-header-row *matHeaderRowDef="othersScrollableColumnsKeys"></tr>
+                                    <tr mat-row *matRowDef="let row; columns: othersScrollableColumnsKeys;"></tr>
+                                </table>
+                            </div>
+                        </div>
+                        <div class="pagination-controls">
+                            <mat-paginator [hidden]="othersDataSource.data.length == 0" #otherspaginator
+                                [pageSizeOptions]="[25, 50, 75, 100]" showFirstLastButtons></mat-paginator>
+                        </div>
+                    </div>
+                    <div *ngIf="othersResponseData.length === 0">
+                        <div class="full-screen-container">
+                            <div class="centered-content">
+                                <p *ngIf="!monthQuaterData?.enableUpload" class="no-rords">No records to show</p>
+                                <p *ngIf="monthQuaterData?.enableUpload"><b>Promos not added for this month</b></p>
+                                <div class="button-container">
+                                    <button *ngIf="CanCreateOthers && showUploadButton" (click)="uploadModal()"
+                                        [disabled]="isSignedOff==1" style="background: #1f36c7 !important; width: 40%;"
+                                        mat-raised-button class="btn btn-primary" type="button">
+                                        Add Others
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </ng-template>
+        </mat-tab>
+    </mat-tab-group>
+    <div *ngIf="isLoading" class="overlay">
+        <img src="assets/images/loadinggif/LoadingGIF.gif" alt="Loading..." class="loading-gif">
+    </div>
+</div>
+<!-- pop up for upload file  -->
+<ng-template #template>
+    <div class="modal-header">
+        <h4 class="modal-title pull-left" style="font-size: 15px !important; font-weight: 600 !important;">Upload Promo
+            File</h4>
+        <span class="" (click)="close1()">
+            <i class="bx bx-x" style="font-size: 20px; cursor: pointer;"></i></span>
+    </div>
+    <div class="modal-body">
+        <div class="row p-2">
+            <div class="col">
+                <label for="">Select Quarter</label>
+            </div>
+            <div class="col d-flex justify-content-center">
+                <input style="margin: -3px 6px 6px -10px;" selected type="radio" checked />
+                <label for="">{{uploadableQuarter}}</label>
+            </div>
+        </div>
+        <div class="row p-2">
+            <div class="col">
+                <label for="">Select Month</label>
+            </div>
+            <div class="col d-flex justify-content-center">
+                <input style="margin: -3px 6px 6px 0px;" selected type="radio" checked />
+                <label for="">{{uploadableMonths}}</label>
+            </div>
+
+            <div class="">
+                <input value="Upload file" style="width: 100%; border: 1px dotted; border-radius: 4px; padding: 1%"
+                    type="file" accept=".csv" (change)="onFileSelected($event)" />
+                <span style="position: absolute; top: 55%; right: 6%; transform: translateY(-50%);">
+                    <li class="bx bx-upload" style="font-size: 23px;"></li>
+                </span>
+                <span style="display: none; background: white !important;"><a href="assets/files/MRP_download.csv">
+                        <input class="p-1 mt-2 btn btn-primary unicolor"
+                            style="border: 1px dotted; border-radius: 4px; width: 100%; text-decoration: underline;"
+                            type="button" value="Click here to download error file">
+                    </a></span>
+            </div>
+        </div>
+
+
+    </div>
+    <div class="modal-footer">
+        <div>
+            <span *ngIf="errorMessage !=''"
+                style="display: flex; justify-content: center; color: #ff2828">{{errorMessage}}</span>
+            <span *ngIf="errorMessage==''&& selectedIndex ==0"
+                style="display: flex; justify-content: center; color: #ff2828; margin-right: 20px;">*Any modification to
+                MRP will be disregarded</span>
+        </div>
+        <button type="button" class="btn btn-primary unicolor" (click)="close1();clearError();">
+            Cancel
+        </button>
+        <button [disabled]="!promofileselected" type="button" class="btn btn-primary unicolor"
+            (click)="promoUpload_csv_File()">
+            Submit
+        </button>
+    </div>
+</ng-template>
+<ng-template #uploadedsuccessful_ForReraise>
+    <div class="modal-content">
+        <div class="modal-header">
+            <h4 style="visibility: hidden" class="modal-title pull-left"></h4>
+
+            <span class="" (click)="modalRef.hide()">
+                <i class="bx bx-x" style="font-size: 20px;"></i></span>
+        </div>
+        <div class="modal-body">
+            <div class="row mt-3 justify-content-center align-items-center">
+                <img src="assets/images/icons/Sucess.svg" height="50px" alt="Success">
+            </div>
+            <div class="row mt-3 justify-content-center" style="font-weight: bold;">
+                Your file is Uploaded Successfully
+            </div>
+            <div class="row mt-3 justify-content-center" style="font-size: 11px; font-weight: bold">
+                Basepacks approved {{this.bhp_details.length}}/{{this.bhp_details.length}}
+            </div>
+            <div class="d-flex mt-3 justify-content-center gap-4">
+                <button style="width: 20%; background: #1f36c7;" type="button" class="btn btn-primary"
+                    (click)="modalRef.hide()">
+                    Ok
+                </button>
+            </div>
+        </div>
+    </div>
+</ng-template>
+<ng-template #handelError>
+    <div class="modal-content">
+        <div class="modal-header">
+            <h4 style="visibility: hidden" class="modal-title pull-left"></h4>
+            <span class="">
+                <i (click)="close1()" class="bx bx-x" style="font-size: 20px;"></i></span>
+        </div>
+        <div class="modal-body pt-0">
+            <div class="row mt-3 justify-content-center align-items-center">
+                <img src="assets/images/icons/Warning _TTS.svg" height="50px" alt="Success">
+            </div>
+            <div class="row mt-3 justify-content-center" style="font-weight: 600; font-size: 20px; color: #3f4143;">
+                Uploaded file contains error
+            </div>
+            <div class="row mt-3 justify-content-center" style="font-size: 16px; font-weight: 400; color: #3f4143;">
+                Download the error file with errors highlighted. <br>
+                <span
+                    style="font-size: 16px; color: #3f4143; font-weight: 400; display: flex; justify-content: center; align-items: center;">Take
+                    relevant action and re-upload the file </span>
+            </div>
+            <div class="row mt-3 justify-content-center" style="font-size: 16px; font-weight: 600; color: #3f4143;">
+                Number of line with errors : {{errorCount}}/{{totalCount}}
+            </div>
+            <div class="d-flex mt-3 justify-content-center gap-4" style="margin-bottom: 6%;">
+                <a [href]="errorFilelink">
+                    <button (click)="closeWithToast()"
+                        style="background: #1f36c7; font-size: 16px !important; white-space: nowrap; padding: 0.5rem 1rem;width: 200px;"
+                        type="button" class="btn btn-primary">
+                        <li class="bx bx-download" style="font-size: 20px; margin-right: 5px;"></li>
+                        Download Error File
+                    </button>
+                </a>
+            </div>
+        </div>
+    </div>
+</ng-template>
+<ng-template #handel202Error>
+    <div class="modal-content">
+        <div class="modal-header">
+            <h4 style="visibility: hidden" class="modal-title pull-left"></h4>
+            <span class="">
+                <i (click)="close1()" class="bx bx-x" style="font-size: 20px;"></i></span>
+        </div>
+        <div class="modal-body pt-0">
+            <div class="row mt-3 justify-content-center align-items-center">
+                <img src="assets/images/icons/Warning _TTS.svg" height="50px" alt="Success">
+            </div>
+            <div class="row mt-3 justify-content-center" style="font-size: 16px; font-weight: 600; color: #3f4143;">
+                {{errorMessage}}
+            </div>
+            <div class="d-flex mt-3 justify-content-center gap-4" style="margin-bottom: 6%;">
+                <!-- <a [href]="errorFilelink"> -->
+                <button
+                    style="background: #1f36c7; font-size: 16px !important; white-space: nowrap; padding: 0.5rem 1rem;"
+                    type="button" class="btn btn-primary" (click)="close1()">
+                    OK
+                </button>
+                <!-- </a> -->
+            </div>
+        </div>
+    </div>
+</ng-template>
+<ng-template #signOffsuccessful>
+    <div class="modal-content">
+        <div class="modal-header">
+            <h4 style="visibility: hidden" class="modal-title pull-left"></h4>
+            <span (click)="modalRef.hide()">
+                <i class="bx bx-x" style="font-size: 20px; cursor: pointer;"></i>
+            </span>
+        </div>
+        <div class="modal-body">
+            <div class="row justify-content-center align-items-center">
+                <img src="assets/images/icons/Sucess.svg" height="50px" alt="Success">
+                <div class="row mt-3 justify-content-center" style="font-weight: bold; font-size: 20px;">
+                    You are signing off Promos
+                </div>
+                <div *ngIf="CanCreateSingles || CanCreateOthers" class="row" style="font-size: 14px;">
+                    <div class="col-3"></div>
+                    <div class="col-6" style="margin-bottom: -1.5%; margin-left: -1.5px;">
+                        <table>
+                            <tr *ngIf="uploadableEnable && CanCreateSingles">
+                                <td style="font-size: 16px; width: 126px;">Singles</td>
+                                <td>:</td>
+                                <td *ngIf="singlesResponseData.length === 0"><span class="status error">No promos added
+                                    </span></td>
+                                <td *ngIf="singlesResponseData.length > 0"><span class="status success">Promo
+                                        Added</span></td>
+                            </tr>
+                            <tr style="display: flex; justify-content: space-around; font-size: large;" *ngIf="uploadableEnable && CanCreateOthers">                                <td style="font-size: 16px;">Others</td>
+                                <td>:</td>
+                                <td *ngIf="othersResponseData.length === 0"><span class="status error">No promos added
+                                    </span></td>
+                                <td *ngIf="othersResponseData.length > 0"><span class="status success">Promo
+                                        Added</span></td>
+                            </tr>
+                        </table>
+                    </div>
+                    <div class="col-4"></div>
+                </div>
+                <div *ngIf="CanCreateVirtualCombo || CanCreateCartRules" class="row" style="font-size: 16px;">
+                    <div class="col-3"></div>
+                    <div class="col-6">
+                        <table>
+                            <tr *ngIf="uploadableEnable && CanCreateVirtualCombo">
+                                <td style="font-size: 16px;  width: 124px;">Virtual Combos</td>
+                                <td>:</td>
+                                <td *ngIf="virtualResponseData.length === 0"><span class="status error">No promos added
+                                    </span></td>
+                                <td *ngIf="virtualResponseData.length > 0"><span class="status success">Promo
+                                        Added</span></td>
+                            </tr>
+                            <tr *ngIf="uploadableEnable && CanCreateCartRules">
+                                <td style="font-size: 16px;  width: 124px;">Cart Rules</td>
+                                <td>:</td>
+                                <td *ngIf="cartResponseData.length === 0"><span class="status error">No promos added
+                                    </span></td>
+                                <td *ngIf="cartResponseData.length > 0"><span class="status success">Promo Added</span>
+                                </td>
+                            </tr>
+                        </table>
+                    </div>
+                    <div class="col-3"></div>
+                </div>
+
+            </div>
+        </div>
+        <div class="d-flex mt-6 justify-content-center gap-4" style="margin: 15px;">
+            <button type="button" class="btn btn-primary" style="width: 25%; background: #1f36c7;"
+                (click)="triggerSignOFF(tabType); close(); ">
+                Sign off
+            </button>
+            <button type="button" class="btn btn-primary" style="width: 25%; background: #1f36c7;"
+                (click)="modalRef.hide();">
+                Dismiss
+            </button>
+        </div>
+    </div>
+</ng-template>
+<ng-template #deletePromo>
+    <div class="modal-content">
+        <div class="modal-header">
+            <h4 style="visibility: hidden; margin: 0;" class="modal-title"></h4>
+            <span (click)="modalRef.hide()" style="cursor: pointer;">
+                <i class="bx bx-x" style="font-size: 20px;"></i>
+            </span>
+        </div>
+        <div class="modal-body text-center">
+            <div class="row justify-content-center">
+                <img src="assets/images/icons/Warning _TTS.svg" height="50px" alt="Warning">
+            </div>
+            <div class="row mt-3 justify-content-center" style="font-weight: bold; font-size: 18px;">
+                Delete promos
+            </div>
+            <div class="row mt-3 justify-content-center" style="font-weight: bold; font-size: 16px;">
+                All the added promos for this type will be deleted
+            </div>
+            <div class="d-flex mt-4 justify-content-center gap-3">
+                <button style="width: 100px; background: #1f36c7; font-weight: bold;" type="button"
+                    class="btn btn-primary" (click)="deleteAction(tabType)">
+                    Confirm
+                </button>
+                <button style="width: 100px; background: #1f36c7; font-weight: bold;" type="button"
+                    class="btn btn-primary" (click)="modalRef.hide()">
+                    Dismiss
+                </button>
+            </div>
+        </div>
+    </div>
+</ng-template>
+<ng-template #DownloadHandler>
+    <div class="modal-content">
+        <div class="modal-header">
+            <h4 class="modal-title pull-left" style="font-size: 24px; color: #828384; font-weight: 600;">File Type</h4>
+            <span></span>
+            <span (click)="modalRef.hide()" style="cursor: pointer;">
+                <i class="bx bx-x" style="font-size: 20px;"></i>
+            </span>
+        </div>
+        <div class="modal-body">
+            <div class="d-flex align-items-center gap-2">
+                <input type="radio" id="regularFile" name="fileType" [(ngModel)]="DownloadSelectedFileType"
+                    value="regular" checked>
+                <label style="font-size: 18px; color: #8d8d8d;" for="regularFile" class="ml-2">Regular File</label>
+            </div>
+            <hr style="border: 1px solid; color: #acabab;">
+            <div class="d-flex align-items-center gap-2">
+                <input type="radio" id="exceptionFile" name="fileType" [(ngModel)]="DownloadSelectedFileType"
+                    value="exception">
+                <label style="font-size: 18px; color: #8d8d8d;" for="exceptionFile" class="ml-2">Exception File</label>
+            </div>
+        </div>
+        <div class="col-12">
+            <button style="font-size: 18px; display: block; width: 100%; background-color: #1f36c7;" type="button"
+                class="btn btn-download" (click)="DownloadTemplate(DownloadSelectedFileType)">
+                Download
+            </button>
+        </div>
+    </div>
+</ng-template>
+<ng-template #cannotUploadPromo>
+    <div class="modal-content">
+        <div class="modal-header">
+            <h4 style="visibility: hidden" class="modal-title pull-left"></h4>
+            <span class="">
+                <i (click)="close1()" class="bx bx-x" style="font-size: 20px;"></i></span>
+        </div>
+        <div class="modal-body pt-0">
+            <div class="row mt-3 justify-content-center align-items-center">
+                <img src="assets/images/icons/Warning _TTS.svg" height="50px" alt="Success">
+            </div>
+            <div class="row mt-3 justify-content-center" style="font-size: 16px; font-weight: 600; color: #3f4143;">
+                Timelines are not active for Upload / Download / Delete
+            </div>
+            <div class="d-flex mt-3 justify-content-center gap-4" style="margin-bottom: 6%;">
+                <!-- <a [href]="errorFilelink"> -->
+                <button
+                    style="background: #1f36c7; font-size: 16px !important; white-space: nowrap; padding: 0.5rem 1rem;"
+                    type="button" class="btn btn-primary" (click)="close1()">
+                    OK
+                </button>
+                <!-- </a> -->
+            </div>
+        </div>
+    </div>
+</ng-template>
+<ng-template #postSignOffsuccessful>
+    <div class="modal-content">
+        <div class="modal-header">
+            <h4 style="visibility: hidden" class="modal-title pull-left"></h4>
+
+            <span class="" (click)="modalRef.hide()">
+                <i class="bx bx-x" style="font-size: 20px;"></i></span>
+        </div>
+        <div class="modal-body">
+            <div class="row mt-3 justify-content-center align-items-center">
+                <img src="assets/images/icons/Sucess.svg" height="50px" alt="Success">
+            </div>
+            <div class="row mt-3 justify-content-center" style="font-weight: bold;">
+                Promos signed off successfully and sent for quantity input
+            </div>
+            <div class="d-flex mt-3 justify-content-center gap-4">
+                <button style="width: 20%; background: #1f36c7;" type="button" class="btn btn-primary"
+                    (click)="modalRef.hide(); router.navigate(['/promoqtygrid'])">
+                    Ok
+                </button>
+            </div>
+        </div>
+    </div>
+</ng-template>
+<!-- Reupload PopUp -->
+<ng-template #ReuploadModal>
+    <div class="modal-content">
+        <div class="modal-header">
+            <h4 style="visibility: hidden" class="modal-title pull-left"></h4>
+            <span (click)="modalRef.hide()">
+                <i class="bx bx-x" style="font-size: 20px; cursor: pointer;"></i>
+            </span>
+        </div>
+        <div class="modal-body" style="padding-top: 0px; padding-bottom: 30px;">
+            <div class="row mt-3 justify-content-center align-items-center">
+                <img src="assets/images/icons/Warning _TTS.svg" height="50px" alt="Warning">
+            </div>
+            <div class="row mt-3 justify-content-center" style="font-weight: bold; font-size: 18px;">
+                Re- Upload
+            </div>
+            <div class="d-flex row mt-3 justify-content-center" style="font-weight: bold;">
+                You are clearing the uploaded file
+            </div>
+            <div class="d-flex row justify-content-center" style="font-weight: bold;">
+                You will have to re-upload the quantity again.
+            </div>
+
+            <div class="d-flex mt-4 justify-content-center gap-3">
+                <button style="width: 100px; background: #1f36c7; font-weight: bold;" type="button"
+                    class="btn btn-primary" (click)="deleteAction(tabType)">
+                    Confirm
+                </button>
+                <button style="width: 100px; background: #1f36c7; font-weight: bold;" type="button"
+                    class="btn btn-primary" (click)="modalRef.hide()">
+                    Dismiss
+                </button>
+            </div>
+        </div>
+    </div>
+</ng-template>

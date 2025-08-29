@@ -1,0 +1,475 @@
+<div class="container-fluid mt-2" style="border: 1px solid #e9ebef; border-radius: 8px;">
+    <div>
+        <div class="row" style="display: flex;justify-content: space-between;">
+            <div class="col-12" style="display: flex;justify-content: end;">
+                <div class="" style="padding-top: 12px; ">
+                    <button *ngIf="quantityResponseData?.length > 0 && CanCreate"
+                        [disabled]="isQtySignedOff === 1 || !show_Signoff" mat-raised-button
+                        (click)="promoSignOffTemplatePopup()" class="btn btn-primary" type="button"
+                        style="background-color: #1F36C7;">
+                        Sign off 
+                    </button>                  
+                    <img src="assets/images/reset-filter.svg" alt="Reset Filter Icon"
+                    [style.pointer-events]="isFilterActive ? 'auto' : 'auto'"
+                    [style.opacity]="isFilterActive ? '1' : '0.5'"
+                    style=" height:40px; width: 50px; padding-top: 2px; border: none;" class="btn"
+                    (click)="applyFilter([])" matTooltip="Reset Filters">
+                    <img matTooltip="Download the File"  [class.disabled]="CanCreate === 0 || isQtySignedOff === 1 || !isUploadEnabled " src="assets/uicons/download_1.svg" (click)="DownloadTemplate()"
+                        style=" height:40px; width: 50px; padding-top: 2px; border: none;" class="btn" />
+                    <img matTooltip="Upload the File" [class.disabled]="CanCreate === 0 || isQtySignedOff === 1 || !isUploadEnabled " src="assets/uicons/upload_1.svg" (click)="uploadModal()"
+                        style=" height:40px; width: 50px; padding-top: 2px; border: none;" class="btn" />
+                    <img matTooltip="Download Report" [class.disabled]="quantityResponseData?.length  === 0"
+                        src="/assets/uicons/export_report.svg" (click)="exportToCsv('quantity')"
+                        style=" height:40px; width: 50px; padding-top: 2px; border: none;" class="btn " />
+                </div>
+            </div>
+        </div>
+        <!-- table container -->
+        <div class="main-div" [hidden]="quantityDataSource?.data?.length==0">
+            <div class="table-container">
+                <div class="fixed-columns">
+                    <table mat-table [dataSource]="quantityDataSource" class="mat-elevation-z8" matSort>
+                        <ng-container *ngFor="let column of quantityFixedColumns" [matColumnDef]="column.key">
+                            <th [matTooltip]="column.key" class="general-column-width sticky-header resize-header"
+                                 [style.width.px]="columnWidths[column.key]" mat-header-cell
+                                *matHeaderCellDef>
+                                <div class="header-container">
+                                    <span>{{ column.displayName }}</span>
+                                    <div
+                                        style="position: relative; display: flex; align-items: center; margin-left: 10px;">
+                                        <img [src]="getFilterCount(column.key) === 0 ? 'assets/images/drop-down.svg' : 'assets/images/table-filter.svg'"
+                                        [matMenuTriggerFor]="menu" (click)="$event.stopPropagation();onMenuOpen()"
+                                        [ngStyle]="getFilterCount(column.key) === 0 
+                                                  ? {'margin-right': '10px'} 
+                                                  : {'width': '15px', 'height': '15px', 'cursor': 'pointer', 'margin-right': '10px'}">
+                                   
+                                        <div (click)="$event.stopPropagation();onResizeToggle($event,column.key)"
+                                            matTooltip="Click to expand" matTooltipPosition="above"
+                                            style="width: 3px; height: 15px; background-color:#0000004f;margin: 10px;">
+                                        </div>
+                                        <div mat-sort-header matTooltip="sort" matTooltipPosition="above"></div>
+                                    </div>
+                                    <mat-menu #menu="matMenu" [overlapTrigger]="false" class="mat-menu-custom"
+                                        (closed)="onMenuClose()">
+                                        <div class="sticky-search">
+                                            <input id="{{column.key}}_search" type="text" placeholder="Search"
+                                                class="searchBox" matInput [(ngModel)]="searchTerms[column.key]"
+                                                (input)="onInputChange($event.target.value, column.key)"
+                                                (click)="$event.stopPropagation()" required
+                                                (keydown)="$event.stopPropagation()" />
+                                        </div>
+                                        <cdk-virtual-scroll-viewport *ngIf="showMatMenu"
+                                            itemSize="1"
+                                            class="lazy-menu">
+                                            <ng-container *cdkVirtualFor="let option of getFilteredOptions(column.key)">
+                                                <button mat-menu-item
+                                                    (click)="$event.stopPropagation(); toggleSelection(option,column.key)">
+                                                    <mat-checkbox [checked]="isSelected(option,column.key)"
+                                                        color="primary">{{ option }}
+                                                    </mat-checkbox>
+                                                </button>
+                                            </ng-container>
+                                        </cdk-virtual-scroll-viewport>
+                                        <div class="sticky-apply">
+                                            <button id="apply-{{column.key}}" class="btn btn-primary"
+                                                [disabled]="!isApplyButtonEnabled(column.key)"
+                                                (click)="applySelectedOptions(column.key, menu)">
+                                                Apply
+                                            </button>
+                                        </div>
+                                    </mat-menu>
+                                </div>
+                            </th>
+                            <td [matTooltip]="element[column.key]"
+                                class="general-column-width"
+                                [style.width.px]="columnWidths[column.key]" mat-cell
+                                *matCellDef="let element; let rowIndex = index">
+                                {{ getDisplayText(removeUnderscores(element[column.key]), columnWidths[column.key]) }}
+                            </td>
+                        </ng-container>
+
+                        <tr mat-header-row *matHeaderRowDef="quantityFixedColumnsKeys"></tr>
+                        <tr mat-row *matRowDef="let row; columns: quantityFixedColumnsKeys;"></tr>
+                    </table>
+
+
+                </div>
+                <div class="scrollable-columns">
+                    <div class="scrollable-content">
+                        <table mat-table [dataSource]="quantityDataSource" class="mat-elevation-z8" matSort>
+                            <ng-container *ngFor="let column of quantityScrollableColumns" [matColumnDef]="column.key">
+                                <th [matTooltip]="column.key" class="general-column-width sticky-header resize-header"
+                                    [style.width.px]="columnWidths[column.key]"  mat-header-cell
+                                    *matHeaderCellDef>
+                                    <ng-container *ngIf="column.key === 'ld_promo_discount'; else defaultHeader">
+                                        {{ column.displayName }}
+                                        <img style="height: 12px; width: 12px;" src="assets/uicons/info_blue.svg"
+                                            matTooltip="Applicable for Amazon" matTooltipPosition="above" />
+                                    </ng-container>
+                                    <ng-template #defaultHeader>
+                                        <div class="header-container">
+                                            <span>{{ column.displayName }}</span>
+                                            <div
+                                                style="position: relative; display: flex; align-items: center; margin-left: 10px;">
+                                                <img [src]="getFilterCount(column.key) === 0 ? 'assets/images/drop-down.svg' : 'assets/images/table-filter.svg'"
+                                                [matMenuTriggerFor]="menu" (click)="$event.stopPropagation();onMenuOpen()"
+                                                [ngStyle]="getFilterCount(column.key) === 0 
+                                                          ? {'margin-right': '10px'} 
+                                                          : {'width': '15px', 'height': '15px', 'cursor': 'pointer', 'margin-right': '10px'}">
+                                           
+                                                    <div (click)="$event.stopPropagation();onResizeToggle($event,column.key)"
+                                                    matTooltip="Click to expand" matTooltipPosition="above"
+                                                    style="width: 3px; height: 15px; background-color:#0000004f;margin: 10px;">
+                                                </div>
+                                                <div mat-sort-header matTooltip="sort" matTooltipPosition="above"></div>
+                                            </div>
+                                            <mat-menu #menu="matMenu" [overlapTrigger]="false" class="mat-menu-custom"
+                                                (closed)="onMenuClose()">
+                                                <div class="sticky-search">
+                                                    <input id="{{column.key}}_search" type="text" placeholder="Search"
+                                                        class="searchBox" matInput [(ngModel)]="searchTerms[column.key]"
+                                                        (input)="onInputChange($event.target.value,column.key)"
+                                                        (click)="$event.stopPropagation()" required
+                                                        (keydown)="$event.stopPropagation()" />
+                                                </div>
+                                                <cdk-virtual-scroll-viewport
+                                                     itemSize="1"
+                                                    class="lazy-menu">
+                                                    <ng-container
+                                                        *cdkVirtualFor="let option of getFilteredOptions(column.key)">
+                                                        <button mat-menu-item
+                                                            (click)="$event.stopPropagation(); toggleSelection(option,column.key)">
+                                                            <mat-checkbox [checked]="isSelected(option,column.key)"
+                                                                color="primary">{{ option }}
+                                                            </mat-checkbox>
+                                                        </button>
+                                                    </ng-container>
+                                                </cdk-virtual-scroll-viewport>
+                                                <div class="sticky-apply">
+                                                    <button id="apply-{{column.key}}" class="btn btn-primary"
+                                                        [disabled]="!isApplyButtonEnabled(column.key)"
+                                                        (click)="applySelectedOptions(column.key, menu)">
+                                                        Apply
+                                                    </button>
+                                                </div>
+                                            </mat-menu>
+                                        </div>
+                                    </ng-template>
+                                </th>
+                                <td class="general-column-width"
+                                    [style.width.px]="columnWidths[column.key]" mat-cell *matCellDef="let element"
+                                    [matTooltip]="element[column.key]">
+                                    {{ getDisplayText(element[column.key], columnWidths[column.key]) }} </td>
+                            </ng-container>
+                            <tr mat-header-row *matHeaderRowDef="quantityScrollableColumnsKeys"></tr>
+                            <tr mat-row *matRowDef="let row; columns: quantityScrollableColumnsKeys;"></tr>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    
+        <div *ngIf="quantityDataSource?.data?.length > 0" class="pagination-controls">
+            <mat-paginator  [length]="totalItems" (page)="getServerData($event)" [pageSize]="25" [pageSizeOptions]="[25, 50, 75, 100]" showFirstLastButtons>
+                {{quantityResponseData?.length }}
+            </mat-paginator>
+        </div>
+        @if(quantityResponseData?.length === 0){
+        <div class="full-screen-container">
+            <div class="centered-content">
+                @if(!showUploadButton){
+                <p *ngIf="monthQuaterData?.enableUpload"><b>Quantity not added for this month</b></p>
+                <p *ngIf="!monthQuaterData?.enableUpload" class="no-rords">No records to show</p>
+                } @else {
+                <p *ngIf="monthQuaterData?.enableUpload"><b>Quantity not added for this month</b></p>
+                <p *ngIf="!monthQuaterData?.enableUpload" class="no-rords">No records to show</p>
+                }
+                <!-- <div class="button-container">
+                    @if(showUploadButton && isQtySignedOff == 0 && isSignedOff == 0){
+                    <p><b>Quantity upload process in progress</b></p>
+                      <button (click)="uploadModal()" style="background: #1f36c7 !important; width: 40%;"
+                        mat-raised-button class="btn btn-primary" type="button">
+                        Add Quantity
+                    </button>  
+                    }
+                </div>-->
+            </div>
+        </div>
+        }
+    </div>
+    <div *ngIf="isLoading" class="overlay">
+        <img src="assets/images/loadinggif/LoadingGIF.gif" alt="Loading..." class="loading-gif">
+    </div>
+</div>
+<ng-template #template>
+    <div class="modal-header">
+        <h4 class="modal-title pull-left" style="font-size: 15px !important; font-weight: 600 !important;">Quantity
+            Upload File</h4>
+        <span class="" (click)="close1()">
+            <i class="bx bx-x" style="font-size: 20px;"></i></span>
+    </div>
+    <div class="modal-body">
+        <div class="row p-2">
+            <div class="col">
+                <label for="">Select Quarter</label>
+            </div>
+            <div class="col d-flex justify-content-center">
+                <input style="margin: 0px 6px 6px -4.5%;" selected type="radio" checked />
+                <label for="">{{uploadableQuarter}}</label>
+            </div>
+        </div>
+        <div class="row p-2">
+            <div class="col">
+                <label for="">Select Month</label>
+            </div>
+            <div class="col d-flex justify-content-center">
+                <input style="margin: 0px 6px 9px 0px;" selected type="radio" checked />
+                <label for="">{{uploadableMonths}}</label>
+            </div>
+
+            <div class="">
+                <input value="Upload file" style="width: 100%; border: 1px dotted; border-radius: 4px; padding: 1%"
+                    type="file" accept=".csv" (change)="onFileSelected($event)" />
+                <span style="position: absolute; top: 55%; right: 6%; transform: translateY(-50%);">
+                    <li class="bx bx-upload" style="font-size: 23px;"></li>
+                </span>
+                <span style="display: none; background: white !important;"><a href="assets/files/MRP_download.csv">
+                        <input class="p-1 mt-2 btn btn-primary unicolor"
+                            style="border: 1px dotted; border-radius: 4px; width: 100%; text-decoration: underline;"
+                            type="button" value="Click here to download error file">
+                    </a></span>
+            </div>
+        </div>
+
+    </div>
+    <div class="modal-footer">
+        <div>
+            <span style="display: flex; justify-content: center; color: #ff2828">{{errorMessage}}</span>
+        </div>
+        <button type="button" class="btn btn-primary unicolor" (click)="close1();clearError();">
+            Cancel
+        </button>
+        <button [disabled]="!promofileselected" type="button" class="btn btn-primary unicolor"
+            (click)="promoUpload_csv_File()">
+            Submit
+        </button>
+    </div>
+</ng-template>
+<ng-template #uploadedsuccessful_ForReraise>
+    <div class="modal-content">
+        <div class="modal-header">
+            <h4 style="visibility: hidden" class="modal-title pull-left"></h4>
+
+            <span class="" (click)="modalRef.hide()">
+                <i class="bx bx-x" style="font-size: 20px;"></i></span>
+        </div>
+        <div class="modal-body">
+            <div class="row mt-3 justify-content-center align-items-center">
+                <img src="assets/images/icons/Sucess.svg" height="50px" alt="Success">
+            </div>
+            <div class="row mt-3 justify-content-center" style="font-weight: bold;">
+                Your file is Uploaded Successfully
+            </div>
+            <div class="row mt-3 justify-content-center" style="font-size: 11px; font-weight: bold">
+                Basepacks approved {{this.bhp_details.length}}/{{this.bhp_details.length}}
+            </div>
+            <div class="d-flex mt-3 justify-content-center gap-4">
+                <button style="width: 20%; background: #1f36c7;" type="button" class="btn btn-primary"
+                    (click)="modalRef.hide()">
+                    Ok
+                </button>
+            </div>
+        </div>
+    </div>
+</ng-template>
+<ng-template #handelError>
+    <div class="modal-content">
+        <div class="modal-header">
+            <h4 style="visibility: hidden" class="modal-title pull-left"></h4>
+            <span class="">
+                <i (click)="close1()" class="bx bx-x" style="font-size: 20px;"></i></span>
+        </div>
+        <div class="modal-body pt-0">
+            <div class="row mt-3 justify-content-center align-items-center">
+                <img src="assets/images/icons/Warning _TTS.svg" height="50px" alt="Success">
+            </div>
+            <div class="row mt-3 justify-content-center" style="font-weight: 600; font-size: 20px; color: #3f4143;">
+                Uploaded file contains error
+            </div>
+            <div class="row mt-3 justify-content-center" style="font-size: 16px; font-weight: 400; color: #3f4143;">
+                Download the error file with errors highlighted. <br>
+                <span
+                    style="font-size: 16px; color: #3f4143; font-weight: 400; display: flex; justify-content: center; align-items: center;">Take
+                    relevant action and re-upload the file </span>
+            </div>
+            <div class="row mt-3 justify-content-center" style="font-size: 16px; font-weight: 600; color: #3f4143;">
+                Number of line with errors : {{errorCount}}/{{totalCount}}
+            </div>
+            <div class="d-flex mt-3 justify-content-center gap-4" style="margin-bottom: 6%;">
+                <a [href]="errorFilelink">
+                    <button (click)="close()"
+                        style="background: #1f36c7; font-size: 16px !important; white-space: nowrap; padding: 0.5rem 1rem;"
+                        type="button" class="btn btn-primary">
+                        <li class="bx bx-download" style="font-size: 20px; margin-right: 5px;"></li>
+                        Download Error File
+                    </button>
+                </a>
+            </div>
+        </div>
+    </div>
+</ng-template>
+<ng-template #handel202Error>
+    <div class="modal-content">
+        <div class="modal-header">
+            <h4 style="visibility: hidden" class="modal-title pull-left"></h4>
+            <span class="">
+                <i (click)="close1()" class="bx bx-x" style="font-size: 20px;"></i></span>
+        </div>
+        <div class="modal-body pt-0">
+            <div class="row mt-3 justify-content-center align-items-center">
+                <img src="assets/images/icons/Warning _TTS.svg" height="50px" alt="Success">
+            </div>
+            <div class="row mt-3 justify-content-center" style="font-size: 16px; font-weight: 600; color: #3f4143;">
+                {{errorMessage}}
+            </div>
+            <div class="d-flex mt-3 justify-content-center gap-4" style="margin-bottom: 6%;">
+                <!-- <a [href]="errorFilelink"> -->
+                <button
+                    style="background: #1f36c7; font-size: 16px !important; white-space: nowrap; padding: 0.5rem 1rem;"
+                    type="button" class="btn btn-primary" (click)="close1()">
+                    OK
+                </button>
+                <!-- </a> -->
+            </div>
+        </div>
+    </div>
+</ng-template>
+<ng-template #deletePromo>
+    <div class="modal-content">
+        <div class="modal-header">
+            <h4 style="visibility: hidden; margin: 0;" class="modal-title"></h4>
+            <span (click)="modalRef.hide()" style="cursor: pointer;">
+                <i class="bx bx-x" style="font-size: 20px;"></i>
+            </span>
+        </div>
+        <div class="modal-body text-center">
+            <div class="row justify-content-center">
+                <img src="assets/images/icons/Warning _TTS.svg" height="50px" alt="Warning">
+            </div>
+            <div class="row mt-3 justify-content-center" style="font-weight: bold; font-size: 18px;">
+                Delete promos
+            </div>
+            <div class="row mt-3 justify-content-center" style="font-weight: bold; font-size: 16px;">
+                All the added promos for this type will be deleted
+            </div>
+            <div class="d-flex mt-4 justify-content-center gap-3">
+                <button style="width: 100px; background: #1f36c7; font-weight: bold;" type="button"
+                    class="btn btn-primary" (click)="deleteAction(tabType)">
+                    Confirm
+                </button>
+                <button style="width: 100px; background: #1f36c7; font-weight: bold;" type="button"
+                    class="btn btn-primary" (click)="modalRef.hide()">
+                    Dismiss
+                </button>
+            </div>
+        </div>
+    </div>
+</ng-template>
+<ng-template #DownloadHandler>
+    <div class="modal-content">
+        <div class="modal-header">
+            <h4 class="modal-title pull-left" style="font-size: 24px; color: #828384; font-weight: 600;">File Type</h4>
+            <span></span>
+            <span (click)="modalRef.hide()" style="cursor: pointer;">
+                <i class="bx bx-x" style="font-size: 20px;"></i>
+            </span>
+        </div>
+        <div class="modal-body">
+            <div class="d-flex align-items-center gap-2">
+                <input type="radio" id="regularFile" name="fileType" [(ngModel)]="DownloadSelectedFileType"
+                    value="regular" checked>
+                <label style="font-size: 18px; color: #8d8d8d;" for="regularFile" class="ml-2">Regular File</label>
+            </div>
+            <hr style="border: 1px solid; color: #acabab;">
+            <div class="d-flex align-items-center gap-2">
+                <input type="radio" id="exceptionFile" name="fileType" [(ngModel)]="DownloadSelectedFileType"
+                    value="exception">
+                <label style="font-size: 18px; color: #8d8d8d;" for="exceptionFile" class="ml-2">Exception File</label>
+            </div>
+        </div>
+        <div class="col-12">
+            <button style="font-size: 18px; display: block; width: 100%; background-color: #1f36c7;" type="button"
+                class="btn btn-download" (click)="DownloadTemplate(DownloadSelectedFileType)">
+                Download
+            </button>
+        </div>
+    </div>
+</ng-template>
+<ng-template #signOffsuccessful>
+    <div class="modal-content">
+        <div class="modal-header">
+            <h4 style="visibility: hidden" class="modal-title pull-left"></h4>
+            <span (click)="modalRef.hide()">
+                <i class="bx bx-x" style="font-size: 20px; cursor: pointer;"></i>
+            </span>
+        </div>
+        <div class="modal-body">
+            <div class="row justify-content-center align-items-center">
+                <img src="assets/images/icons/Sucess.svg" height="50px" alt="Success">
+                <div class="row mt-3 justify-content-center" style="font-weight: bold; font-size: 20px;">
+                    You are signing off quantity
+                </div>
+                <div class="row mt-2" style="font-size: 16px;">
+                    <div class="col-4"></div>
+                    <div class="col-6 mt-1">
+                        <table>
+                            <tr>
+                                <td>Promo</td>
+                                <td>:</td>
+                                <td *ngIf="quantityResponseData.length === 0"><span class="status error">Quantity Not
+                                        Added</span></td>
+                                <td *ngIf="quantityResponseData.length > 0"><span class="status success">Quantity
+                                        Added</span></td>
+                            </tr>
+                        </table>
+                    </div>
+                    <div class="col-4"></div>
+                </div>
+            </div>
+        </div>
+        <div class="d-flex mt-6 justify-content-center gap-4" style="margin: 15px;">
+            <button type="button" class="btn btn-primary" style="width: 25%; background: #1f36c7;"
+                (click)="movetoPromoqtyGrid(tabType); close(); ">
+                Sign off
+            </button>
+            <button type="button" class="btn btn-primary" style="width: 25%; background: #1f36c7;"
+                (click)="modalRef.hide();">
+                Dismiss
+            </button>
+        </div>
+    </div>
+</ng-template>
+<ng-template #cannotUploadPromo>
+    <div class="modal-content">
+        <div class="modal-header">
+            <h4 style="visibility: hidden" class="modal-title pull-left"></h4>
+            <span class="">
+                <i (click)="close1()" class="bx bx-x" style="font-size: 20px;"></i></span>
+        </div>
+        <div class="modal-body pt-0">
+            <div class="row mt-3 justify-content-center align-items-center">
+                <img src="assets/images/icons/Warning _TTS.svg" height="50px" alt="Success">
+            </div>
+            <div class="row mt-3 justify-content-center" style="font-size: 16px; font-weight: 600; color: #3f4143;">
+                Timelines are not active for Upload / Download / Delete
+            </div>
+            <div class="d-flex mt-3 justify-content-center gap-4" style="margin-bottom: 6%;">
+                <button
+                    style="background: #1f36c7; font-size: 16px !important; white-space: nowrap; padding: 0.5rem 1rem;"
+                    type="button" class="btn btn-primary" (click)="close1()">
+                    OK
+                </button>
+            </div>
+        </div>
+    </div>
+</ng-template>

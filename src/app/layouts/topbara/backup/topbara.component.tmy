@@ -1,0 +1,495 @@
+import { Component, TemplateRef, ViewChild, OnInit, OnDestroy } from '@angular/core';
+import { BsModalService, BsModalRef } from 'ngx-bootstrap/modal';
+import { ApiService } from 'src/app/services/api.service';
+import { FileDownloadService } from 'src/app/services/file-download.service';
+import { Router, ActivatedRoute, NavigationEnd } from '@angular/router';
+import { RouteTitleService } from 'src/app/services/route-title.service';
+import { filter } from 'rxjs/operators';
+import { ShareMethodService } from 'src/app/services/share-method.service';
+import { Location } from '@angular/common';
+import { CommondataService } from 'src/app/services/commondata.service';
+
+@Component({
+  selector: 'app-topbara',
+  templateUrl: './topbara.component.html',
+  styleUrls: ['./topbara.component.css'],
+})
+export class TopbaraComponent implements OnInit, OnDestroy {
+  // Variables
+  fileType_for: any;
+  presentMonth = new Date().getMonth();
+  monthNames = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  quartersToUpload = [];
+  monthsToUpload = [];
+  loading = false;
+  showerrorMessage = false;
+  bhpDownloadSelectedFileType = 'regular';
+  bhpUploadSelectedFileType = 'regular';
+  bhpfileselected = false;
+  simpleerrorMessage: any;
+  totalCount: any;
+  errorCount: any;
+  selectedFile: File = null;
+  bsModalRef: BsModalRef;
+  quarters: string[] = [];
+  months: string[] = [];
+  selectedQuarter = '';
+  selectedMonth = '';
+  selectedFile1: any;
+  base64String: any;
+  resLink: any;
+  resMessage: any;
+  resCode: any;
+  quarterselected: any;
+  myObserver: any;
+  request_id: any;
+  CanCreate: any;
+  errorFilelink: any;
+  errorMessage: any;
+  QuarterMonth: any;
+  pageTitle = '';
+  pageTitleData: string[] = ['Home', 'Dashboard', 'Customer', 'Product', ''];
+  isDownloadTemp = false;
+  isUploadFile = false;
+  isFileSelected = false;
+  currentRoute: any;
+  listofUploadModules: string[] = ['MRP', 'DP', 'BHP'];
+  UmodalData: any;
+  ttPath: any;
+  CurPath: any;
+  uploadableQuarter: any;
+  uploadableMonths: any;
+  uploadableEnable: any;
+  selectedMonths: string[] = [];
+
+  // BHP Related Variables
+  approver_mail_id: any;
+  approver_name: any;
+  cut_off_date: any;
+
+  modalRef: BsModalRef;
+  today = new Date();
+
+  @ViewChild('templateforMRP') openTemplateforMRP: TemplateRef<any>;
+  @ViewChild('templateforDp') openTemplateforDp: TemplateRef<any>;
+  @ViewChild('handelError') handelErrorTemplate: TemplateRef<any>;
+  @ViewChild('simpleErrorModal') simpleErrorTemplate: TemplateRef<any>;
+  @ViewChild('uploadedsuccessful') uploadedsuccessfulTemplate: TemplateRef<any>;
+  @ViewChild('bhpDownloadHandler') bhpDownloadHandlerTemplate: TemplateRef<any>;
+  @ViewChild('bhpUploadHandler') bhpUploadHandlerTemplate: TemplateRef<any>;
+  @ViewChild('uploadBhpFile') uploadBhpFileTemplate: TemplateRef<any>;
+  @ViewChild('uploadedsuccessful_OnlyForBHP') uploadBhpFileSucessfullTemplate: TemplateRef<any>;
+
+  constructor(
+    private modalService: BsModalService,
+    private sharedService: ShareMethodService,
+    public api_service: ApiService,
+    public Filedownload: FileDownloadService,
+    private router: Router,
+    private activatedRoute: ActivatedRoute,
+    private routeTitleService: RouteTitleService,
+    private ULocation: Location,
+    private commonData: CommondataService
+  ) {}
+
+  ngOnInit() {
+    this.setupPageTitleSubscription();
+    this.setupRouterEventSubscription();
+    this.ttPath = localStorage.getItem("tts-path").toUpperCase();
+    this.getQuarterAPI(this.ttPath.toLowerCase());
+  }
+
+  ngOnDestroy(): void {
+    this.myObserver.unsubscribe();
+  }
+
+  setupPageTitleSubscription() {
+    this.routeTitleService.pageTitle$.subscribe(route => {
+      this.currentRoute = route;
+      this.checkPermissions();
+    });
+  }
+
+  setupRouterEventSubscription() {
+    this.myObserver = this.router.events
+      .pipe(filter(event => event instanceof NavigationEnd))
+      .subscribe(() => {
+        this.setPageTitle(this.activatedRoute);
+      });
+  }
+
+  checkPermissions() {
+    if (this.listofUploadModules.includes(this.currentRoute)) {
+      let mapData = this.mapCurrentRouteToData(this.currentRoute);
+      this.CanCreate = this.api_service.UserPermissions(mapData, 'cancreate');
+      this.isDownloadTemp = this.CanCreate == 1;
+      this.isUploadFile = this.CanCreate == 1;
+    } else {
+      this.isDownloadTemp = false;
+      this.isUploadFile = false;
+    }
+  }
+
+  mapCurrentRouteToData(route: string): string {
+    switch (route) {
+      case 'DP':
+        return '103';
+      case 'BHP':
+        return '101';
+      case 'MRP':
+        return '102';
+      default:
+        return '';
+    }
+  }
+
+  setPageTitle(route: ActivatedRoute) {
+    while (route.firstChild) {
+      route = route.firstChild;
+    }
+    route.data.subscribe(data => {
+      this.pageTitle = data['title'] || 'Home';
+      this.ttPath = localStorage.getItem("tts-path").toUpperCase();
+      this.getQuarterAPI(this.ttPath.toLowerCase());
+    });
+  }
+
+  getQuarterAPI(data: any) {
+    this.api_service.callDynamicMethodView(data).subscribe(
+      (response) => {
+        this.setupUploadOptions(response);
+        this.QuarterMonth = response;
+        this.quarters = Object.keys(this.QuarterMonth).filter(key => key !== 'upload_option' && key !== 'enable' && key !== 'FileType');
+        this.setDefaultQuarterAndMonth();
+        this.setupUploadableMonths(response);
+      },
+      (error) => {
+        console.error('Error fetching data:', error);
+      }
+    );
+    this.checkCreatePermissions();
+  }
+
+  setupUploadOptions(response: any) {
+    this.quartersToUpload = [];
+    this.monthsToUpload = [];
+    if (response.upload_option === "enable") {
+      const enabledData = response.enable;
+      for (const key in enabledData) {
+        if (enabledData.hasOwnProperty(key)) {
+          this.quartersToUpload.push(key);
+          this.monthsToUpload.push(...enabledData[key]);
+        }
+      }
+    }
+    if (response.FileType) {
+      this.fileType_for = response.FileType;
+    }
+  }
+
+  setupUploadableMonths(response: any) {
+    if (response.upload_option == 'enable') {
+      this.uploadableEnable = response.enable;
+      this.uploadableQuarter = Object.keys(response.enable);
+      this.uploadableMonths = Object.values(response.enable)[0];
+      if (this.uploadableMonths.length == 3) {
+        this.uploadableMonths.unshift('ALL');
+      }
+    }
+  }
+
+  checkCreatePermissions() {
+    switch (this.pageTitle) {
+      case 'DP':
+        this.CanCreate = this.api_service.getUserPemission('103', 'cancreate');
+        break;
+      case 'MRP':
+        this.CanCreate = this.api_service.getUserPemission('102', 'cancreate');
+        break;
+      case 'BHP':
+        this.CanCreate = this.api_service.getUserPemission('101', 'cancreate');
+        break;
+    }
+    this.isDownloadTemp = this.CanCreate == 1;
+    this.isUploadFile = this.CanCreate == 1;
+  }
+
+  onFileSelected(event: any) {
+    this.selectedFile = event.target.files[0];
+    if (this.selectedFile && this.selectedFile.name.endsWith('.csv')) {
+      this.errorMessage = '';
+      this.base64(event);
+      this.isFileSelected = true;
+      this.bhpfileselected = true;
+      this.showerrorMessage = false;
+    } else {
+      this.isFileSelected = false;
+      this.bhpfileselected = false;
+      this.showerrorMessage = true;
+      this.errorMessage = 'Please select a .csv file';
+      if (this.CurPath == 'DP' && this.selectedMonths.length == 0) {
+        this.selectedMonths = this.monthsToUpload[0];
+      }
+    }
+  }
+
+  clearError() {
+    this.errorMessage = '';
+  }
+
+  downloadTemplate(template?: TemplateRef<any>) {
+    this.currentdownload = localStorage.getItem('tts-path');
+    switch (this.currentdownload) {
+      case 'MRP':
+        this.Filedownload.downloadFileFromURL('https://tts-pro-stg.hulcd.com/api/ss/mrp_template', 'MRP_download.csv');
+        break;
+      case 'DP':
+        this.Filedownload.downloadFileFromURL('https://tts-pro-stg.hulcd.com/api/ss/dp_template', 'DP_download.csv');
+        break;
+      case 'BHP':
+        this.modalRef = this.modalService.show(this.bhpDownloadHandlerTemplate, { class: 'modal-dialog-centered' });
+        break;
+    }
+  }
+
+  bhpDownloadTemplate(bhpDownloadTemplate: string) {
+    const baseURL = 'https://tts-pro-stg.hulcd.com/api/ss/bhp_template';
+    const url = `${baseURL}?file_type=${bhpDownloadTemplate}`;
+    const fileName = bhpDownloadTemplate === 'regular' ? 'BHP_Regular.csv' : 'BHP_Exception.csv';
+    this.Filedownload.downloadFileFromURL(url, fileName);
+    this.modalRef.hide();
+  }
+
+  openUploadModal(template: TemplateRef<any>) {
+    this.bhpfileselected = false;
+    this.isFileSelected = false;
+    this.clearError();
+    this.CurPath = localStorage.getItem('tts-path');
+
+    if (this.uploadableQuarter.length <= 0) {
+      this.simpleerrorMessage = "Timelines are not active to upload";
+      this.modalRef = this.modalService.show(this.simpleErrorTemplate, { class: 'modal-dialog-centered' });
+      return;
+    }
+
+    switch (this.CurPath) {
+      case 'BHP':
+        this.selectedMonths.length = 0;
+        this.isFileSelected = false;
+        this.bhpUploadSelectedFileType = this.monthsToUpload[0] == 'ALL' ? 'Regular' : 'Exception';
+        this.modalRef = this.modalService.show(this.uploadBhpFileTemplate, { class: 'modal-dialog-centered' });
+        break;
+      case 'DP':
+        this.selectedMonths = [];
+        this.modalRef = this.modalService.show(this.openTemplateforDp, { class: 'modal-dialog-centered' });
+        break;
+      case 'MRP':
+        this.modalRef = this.modalService.show(this.openTemplateforMRP, { class: 'modal-dialog-centered' });
+        break;
+    }
+  }
+
+  uploadFile(template?: TemplateRef<any>) {
+    const year = this.today.getFullYear();
+    const payload = {
+      username: localStorage.getItem('username'),
+      email: localStorage.getItem('email'),
+      roleid: localStorage.getItem('roleid'),
+      rolename: localStorage.getItem('rolename'),
+      token: localStorage.getItem('token'),
+      file: this.base64String,
+      quarter: this.uploadableQuarter[0],
+      month: this.selectedMonths.filter(month => month !== 'ALL').join(",") || this.monthsToUpload[0] || 'ALL',
+      year: year.toString(),
+      FileType: this.fileType_for
+    };
+
+    switch (this.CurPath) {
+      case 'MRP':
+        this.mrp_validation(payload, template);
+        break;
+      case 'DP':
+        this.dp_validation(payload, template);
+        break;
+      case 'BHP':
+        this.bhp_validation(payload, template);
+        break;
+    }
+  }
+
+  mrp_validation(payload: any, template: TemplateRef<any>) {
+    this.loading = true;
+    this.api_service.mrp_File_Upload(payload).subscribe((response: any) => {
+      this.handleResponse(response, template);
+    });
+  }
+
+  dp_validation(payload: any, template: TemplateRef<any>) {
+    this.loading = true;
+    this.api_service.dp_File_Upload(payload).subscribe((response: any) => {
+      this.handleResponse(response, template);
+    });
+  }
+
+  bhp_validation(payload: any, template: TemplateRef<any>) {
+    this.loading = true;
+    this.api_service.bhp_File_Upload(payload).subscribe((response: any) => {
+      this.handleResponse(response, template);
+    });
+  }
+
+  handleResponse(response: any, template: TemplateRef<any>) {
+    if (response.message_code == "200") {
+      this.resMessage = response.message;
+      this.totalCount = response.total_count;
+      this.openSuccessModal(template);
+      this.resetFileSelection();
+    } else if (response.message_code == "201") {
+      this.handleErrorResponse(response, template);
+    } else if (response.message_code == "202") {
+      this.simpleerrorMessage = response.message;
+      this.openSimpleErrorModal(template);
+      this.resetFileSelection();
+    }
+  }
+
+  handleErrorResponse(response: any, template: TemplateRef<any>) {
+    if (response.link) {
+      this.errorFilelink = atob(response.link);
+    }
+    this.totalCount = response.total_count;
+    this.errorCount = response.error_count;
+    this.openErrorModal(template);
+    this.resetFileSelection();
+  }
+
+  resetFileSelection() {
+    this.isFileSelected = false;
+    this.bhpfileselected = false;
+    this.selectedMonths = [];
+    this.loading = false;
+  }
+
+  close() {
+    window.location.reload();
+  }
+
+  close1() {
+    this.modalRef.hide();
+    this.resetFileSelection();
+  }
+
+  setDefaultQuarterAndMonth() {
+    if (this.quarters.length > 0) {
+      this.selectedQuarter = this.quarters[0];
+      this.updateMonthOptions();
+
+      if (this.pageTitle === 'BHP' || this.pageTitle === 'Request Summary') {
+        this.selectedMonth = 'ALL';
+      } else {
+        if (this.months.includes(this.monthNames[this.presentMonth])) {
+          this.selectedMonth = this.monthNames[this.presentMonth];
+        }
+      }
+    }
+    this.getMonth();
+  }
+
+  updateMonthOptions() {
+    if (this.selectedQuarter) {
+      this.months = this.QuarterMonth[this.selectedQuarter];
+
+      if (['DP', 'BHP', 'Request Summary'].includes(this.pageTitle)) {
+        if (!this.months.includes('ALL')) {
+          this.months.unshift('ALL');
+        }
+      }
+    } else {
+      this.months = [];
+    }
+
+    if (this.months.length === 0) {
+      this.selectedMonth = 'Select Month';
+    } else if (!this.selectedMonth || this.selectedMonth === 'Select Month') {
+      this.selectedMonth = this.months[0];
+    }
+
+    if (this.quarterselected !== this.selectedQuarter) {
+      this.selectedMonth = this.months[0];
+    }
+
+    this.quarterselected = this.selectedQuarter;
+    this.triggerSharedService();
+  }
+
+  getMonth() {
+    this.triggerSharedService();
+  }
+
+  triggerSharedService() {
+    const data = { quarter: this.selectedQuarter, month: this.selectedMonth, pagetitle: this.pageTitle };
+    this.sharedService.triggerMethod(data);
+  }
+
+  isMonthSelected(month: string): boolean {
+    return this.selectedMonths.includes(month);
+  }
+
+  onMonthChange(event: Event, month: string): void {
+    const input = event.target as HTMLInputElement;
+    if (input.checked) {
+      this.selectedMonths.push(month);
+    } else {
+      this.selectedMonths = this.selectedMonths.filter(m => m !== month);
+    }
+    this.errorMessage = this.selectedMonths.length === 0 ? 'Please select at least one month.' : '';
+    this.showerrorMessage = this.selectedMonths.length === 0;
+  }
+
+  onQuarterChange(quarter: string): void {
+    this.selectedQuarter = quarter;
+  }
+
+  onMonthRadioChange(month: string): void {
+    this.selectedMonths = [month];
+  }
+
+  base64(event: any) {
+    const file = event.target.files[0];
+    const reader = new FileReader();
+    reader.readAsBinaryString(file);
+    reader.onloadend = () => {
+      this.base64String = btoa(reader.result as string);
+    };
+  }
+
+  get isSubmitEnabled(): boolean {
+    return this.selectedMonths.length > 0 && this.isFileSelected;
+  }
+
+  ChangeNavigation() {
+    this.modalRef.hide();
+    this.commonData.setStorage('uploadedtrackrequest', '1');
+    this.router.navigate(['/requestsummary']);
+  }
+
+  openSuccessModal(template: TemplateRef<any>) {
+    this.modalRef.hide();
+    setTimeout(() => { this.modalRef = this.modalService.show(template, { class: 'modal-dialog-centered' }); }, 500);
+  }
+
+  openSimpleErrorModal(template: TemplateRef<any>) {
+    this.modalRef.hide();
+    setTimeout(() => { this.modalRef = this.modalService.show(template, { class: 'modal-dialog-centered' }); }, 500);
+  }
+
+  openErrorModal(template: TemplateRef<any>) {
+    this.modalRef.hide();
+    setTimeout(() => { this.modalRef = this.modalService.show(template, { class: 'modal-dialog-centered' }); }, 500);
+  }
+
+  createMailToLink(mailid: any, request_id: any) {
+    const subject = encodeURIComponent('For the Request Id: ' + request_id);
+    return `mailto:${mailid}?subject=${subject}`;
+  }
+}

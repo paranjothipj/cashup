@@ -1,0 +1,510 @@
+<!-- Content for full data -->
+<div class="mt-2" style="border: 1px solid #e9ebef; border-radius: 8px;">
+    <div style="display: flex; justify-content: flex-end; margin-bottom: 10px;">
+        <!-- <button [disabled]="true" mat-raised-button
+            class="btn btn-primary sign-off-btn" type="button"
+            style="background-color: #1F36C7;"
+            (click)="OpenSucessSignOff_POP_UP()"
+            matTooltip="All items must have a valid MRP to sign off.">
+            Sign Off
+        </button> OpenSendingSignOff_POP_UP -->
+        <button *ngIf="showUploadButton" [ngClass]="isSignedOff==1? 'disabledColor': 'enableColor'" class="btn mt-4 sign-off-btn" type="button"
+                  style=" width: 150px;" (click)="OpenSendingSignOff_POP_UP()" matTooltip="">
+                  Sign Off 
+        </button>
+        <img src="assets/images/reset-filter.svg" alt="Reset Filter Icon"
+        [style.opacity]="isFilterActive ? '1' : '0.5'"
+        style="width: 30px; height: auto; cursor: pointer; margin-top: 1%; margin-right: 1%;"
+        (click)="isFilterActive && applyFilter([])"
+        matTooltip="Reset Filters"
+        [style.pointer-events]="!isFilterActive ? 'auto' : 'auto'"
+        >
+        <img matTooltip="Download Report" src="/assets/uicons/export_report.svg" (click)="exportToCsv()"
+            style="height:40px; width: 50px; margin-top: 1%; border: none;" class="btn " />
+    </div>
+    <div class="main-div" [ngClass]="{'min-height':fullDataSource?.data?.length == 0 , }">
+    <div class="table-container" [hidden]="fullDataSource?.data?.length == 0">
+        <div class="fixed-columns">
+            <table mat-table [dataSource]="fullDataSource" class="mat-elevation-z8" matSort>
+                <ng-container *ngFor="let column of fullFixedColumns; trackBy: trackByColumn">
+                    <ng-container matColumnDef="{{ column.key }}">
+                        <th mat-header-cell *matHeaderCellDef [matTooltip]="column.key"
+                            [style.width.px]="columnWidths[column.key]"
+                            class="general-column-width sticky-header resize-header" >
+                            <div class="header-container">
+                                <span>{{ column.displayName }}</span>
+                                <div style="position: relative; display: flex; align-items: center; margin-left: 10px;">
+                                    <img [src]="getFilterCount(column.key) === 0 ? 'assets/images/drop-down.svg' : 'assets/images/table-filter.svg'"
+                                         [matMenuTriggerFor]="menu" (click)="$event.stopPropagation();onMenuOpen()"
+                                         [ngStyle]="getFilterCount(column.key) === 0 
+                                                    ? {'margin-right': '10px'} 
+                                                    : {'width': '15px', 'height': '15px', 'cursor': 'pointer', 'margin-right': '10px'}">
+                                    <div (click)="$event.stopPropagation();onResizeToggle($event, column.key)"
+                                         matTooltip="Click to expand" matTooltipPosition="above"
+                                         style="width: 3px; height: 15px; background-color:#0000004f;margin: 10px;">
+                                    </div>
+                                    <div mat-sort-header matTooltip="sort" matTooltipPosition="above"></div>
+                                </div>
+                                <mat-menu #menu="matMenu" [overlapTrigger]="false" class="mat-menu-custom"
+                                          (closed)="onMenuClose()">
+                                    <div class="sticky-search">
+                                        <input id="{{column.key}}_search" type="text" placeholder="Search"
+                                               class="searchBox" matInput [(ngModel)]="searchTerms[column.key]"
+                                               (input)="onInputChange($event.target.value, column.key)"
+                                               (click)="$event.stopPropagation()" required
+                                               (keydown)="$event.stopPropagation()" />
+                                    </div>
+                                    <cdk-virtual-scroll-viewport *ngIf="showMatMenu"
+                                         itemSize="1"
+                                        class="lazy-menu">
+                                        <ng-container *cdkVirtualFor="let option of getFilteredOptions(column.key)">
+                                            <button mat-menu-item
+                                                    (click)="$event.stopPropagation(); toggleSelection(option,column.key)">
+                                                <mat-checkbox [checked]="isSelected(option,column.key)" color="primary">
+                                                    {{ option }}
+                                                </mat-checkbox>
+                                            </button>
+                                        </ng-container>
+                                    </cdk-virtual-scroll-viewport>
+                                    <div class="sticky-apply">
+                                        <button id="apply-{{column.key}}" class="btn btn-primary"
+                                                [disabled]="!isApplyButtonEnabled(column.key)"
+                                                (click)="applySelectedOptions(column.key, menu)">
+                                            Apply
+                                        </button>
+                                    </div>
+                                </mat-menu>
+                            </div>
+                        </th>
+                        <td mat-cell *matCellDef="let element; let rowIndex = index" [matTooltip]="element[column.key]"
+                            [style.width.px]="columnWidths[column.key]"
+                            class="general-column-width">
+                            {{ getDisplayText(removeUnderscores(element[column.key]), columnWidths[column.key]) }}
+                        </td>
+                    </ng-container>
+                </ng-container>
+            
+                <tr mat-header-row *matHeaderRowDef="fullFixedColumnsKeys"></tr>
+                <tr mat-row *matRowDef="let row; columns: fullFixedColumnsKeys;"></tr>
+            </table>
+            
+        </div>
+        <div class="scrollable-columns">
+            <div class="scrollable-content">
+                <table mat-table [dataSource]="fullDataSource" class="mat-elevation-z8" matSort>
+                    <ng-container *ngFor="let column of fullScrollableColumns" [matColumnDef]="column.key">
+                        <th [matTooltip]="column.key" [style.width.px]="columnWidths[column.key]"
+                            class="general-column-width sticky-header resize-header"  mat-header-cell
+                            *matHeaderCellDef>
+                            <ng-container *ngIf="column.key === 'ld_promo_discount'; else defaultHeader">
+                                <div style="position: relative; display: flex; align-items: center; margin-left: 10px;">
+                                {{ column.displayName }}
+                                <img style="height: 12px; width: 12px;" src="assets/uicons/info_blue.svg"
+                                    matTooltip="Applicable for Amazon" matTooltipPosition="above" />
+                                    <img [src]="getFilterCount(column.key) === 0 ? 'assets/images/drop-down.svg' : 'assets/images/table-filter.svg'"
+                                         [matMenuTriggerFor]="menu" (click)="$event.stopPropagation()"
+                                         [ngStyle]="getFilterCount(column.key) === 0 
+                                                    ? {'margin-right': '10px','margin-left': '10px'} 
+                                                    : {'width': '15px', 'height': '15px', 'cursor': 'pointer', 'margin-right': '10px','margin-left': '10px'}">
+                                    <div (click)="$event.stopPropagation();onResizeToggle($event, column.key)"
+                                        matTooltip="Click to expand" matTooltipPosition="above"
+                                        style="width: 3px; height: 15px; background-color:#0000004f;margin: 10px;">
+                                    </div>
+                                    <div mat-sort-header matTooltip="sort" matTooltipPosition="above"></div>
+                                </div>
+                                <mat-menu #menu="matMenu" [overlapTrigger]="false" class="mat-menu-custom"
+                                    (closed)="onMenuClose()">
+                                    <div class="sticky-search">
+                                        <input id="{{column.key}}_search" type="text" placeholder="Search"
+                                            class="searchBox" matInput [(ngModel)]="searchTerms[column.key]"
+                                            (input)="onInputChange($event.target.value, column.key)"
+                                            (click)="$event.stopPropagation()" required
+                                            (keydown)="$event.stopPropagation()" />
+                                    </div>
+                                    <cdk-virtual-scroll-viewport 
+                                        itemSize="1" class="lazy-menu">
+                                        <ng-container *cdkVirtualFor="let option of getFilteredOptions(column.key)">
+                                            <button mat-menu-item
+                                                (click)="$event.stopPropagation(); toggleSelection(option,column.key)">
+                                                <mat-checkbox [checked]="isSelected(option,column.key)" color="primary">
+                                                    {{ option }}
+                                                </mat-checkbox>
+                                            </button>
+                                        </ng-container>
+                                    </cdk-virtual-scroll-viewport>
+                                    <div class="sticky-apply">
+                                        <button id="apply-{{column.key}}" class="btn btn-primary"
+                                            [disabled]="!isApplyButtonEnabled(column.key)"
+                                            (click)="applySelectedOptions(column.key, menu)">
+                                            Apply
+                                        </button>
+                                    </div>
+                                </mat-menu>
+                            </ng-container>
+                            <ng-template #defaultHeader>
+                                <div class="header-container">
+                                    <span>{{ column.displayName }}</span>
+                                    <div style="position: relative; display: flex; align-items: center; margin-left: 10px;">
+                                        <img [src]="getFilterCount(column.key) === 0 ? 'assets/images/drop-down.svg' : 'assets/images/table-filter.svg'"
+                                             [matMenuTriggerFor]="menu" (click)="$event.stopPropagation()"
+                                             [ngStyle]="getFilterCount(column.key) === 0 
+                                                        ? {'margin-right': '10px'} 
+                                                        : {'width': '15px', 'height': '15px', 'cursor': 'pointer', 'margin-right': '10px'}">
+                                        <div (mousedown)="onResizeStart($event, column.key)"
+                                            style="width: 2px; height: 15px; background-color:#0000004f;"></div>
+                                            <div mat-sort-header matTooltip="sort" matTooltipPosition="above"></div>
+                                    </div>
+                                    <mat-menu #menu="matMenu" [overlapTrigger]="false" class="mat-menu-custom"
+                                        (closed)="onMenuClose()">
+                                        <div class="sticky-search">
+                                            <input id="{{column.key}}_search" type="text" placeholder="Search"
+                                                class="searchBox" matInput [(ngModel)]="searchTerms[column.key]"
+                                                (input)="onInputChange($event.target.value, column.key)"
+                                                (click)="$event.stopPropagation()" required
+                                                (keydown)="$event.stopPropagation()" />
+                                        </div>
+                                        <cdk-virtual-scroll-viewport 
+                                            itemSize="1" class="lazy-menu">
+                                            <ng-container *cdkVirtualFor="let option of getFilteredOptions(column.key)">
+                                                <button mat-menu-item
+                                                    (click)="$event.stopPropagation(); toggleSelection(option,column.key)">
+                                                    <mat-checkbox [checked]="isSelected(option,column.key)"
+                                                        color="primary">{{ option }}
+                                                    </mat-checkbox>
+                                                </button>
+                                            </ng-container>
+                                        </cdk-virtual-scroll-viewport>
+                                        <div class="sticky-apply">
+                                            <button id="apply-{{column.key}}" class="btn btn-primary"
+                                                [disabled]="!isApplyButtonEnabled(column.key)"
+                                                (click)="applySelectedOptions(column.key, menu)">
+                                                Apply
+                                            </button>
+                                        </div>
+                                    </mat-menu>
+                                </div>
+                            </ng-template>
+                        </th>
+                        <td [matTooltip]="element[column.key]" [style.width.px]="columnWidths[column.key]"
+                            class="general-column-width" mat-cell *matCellDef="let element"
+                            [matTooltip]="element[column.key]">
+                            {{ getDisplayText(removeUnderscores(element[column.key]), columnWidths[column.key]) }}
+                        </td>
+                    </ng-container>
+                    <tr mat-header-row *matHeaderRowDef="fullScrollableColumnsKeys"></tr>
+                    <tr mat-row *matRowDef="let row; columns: fullScrollableColumnsKeys;"></tr>
+                </table>
+                
+            </div>
+        </div>
+        
+    </div>
+    <!-- <div class="pagination-controls">
+      {{totalItems}}---3333333
+        <mat-paginator #PromoQtypaginator
+        [length]="totalItems" (page)="getPaginationData($event)" [pageSizeOptions]="[25, 50, 75, 100]" showFirstLastButtons></mat-paginator>
+    </div> -->
+    
+</div>
+<mat-paginator #PromoQtypaginator [hidden]="fullDataSource.data.length==0"
+[length]="totalItems" (page)="getPaginationData($event)" [pageSizeOptions]="[25, 50, 75, 100]" showFirstLastButtons></mat-paginator>
+    <div *ngIf="fullResponseData && fullResponseData.length === 0">
+        <div class="center-container mt-2" style="border: 1px solid #e9ebef; border-radius: 8px;">
+            <div class="d-flex flex-column justify-content-center align-items-center">
+                <label *ngIf="apiResponse.MidMonthQtySignedOff !='2'" for="">No mid month changes done for this month </label>                
+                <label *ngIf="apiResponse.MidMonthQtySignedOff =='2'" for="">No records found</label>                
+                <button *ngIf="showUploadButton" [ngClass]="isDisableduploadbtn? 'enableColor': 'disabledColor'" class="btn mt-4 " type="button"
+                  style=" width: 150px;" (click)="openUploadModal()" matTooltip="">
+                  Modify Promos
+              </button>
+            </div>
+        </div>
+    </div>
+</div>
+<div *ngIf="isLoading" class="overlay">
+    <img src="assets/images/loadinggif/LoadingGIF.gif" alt="Loading..." class="loading-gif">
+</div>
+
+<!-- Reupload popup -->
+
+<ng-template #uploadingAnotherFile>
+    <div class="modal-content">
+      <div class="modal-header">
+        <h4 style="visibility: hidden" class="modal-title pull-left"></h4>
+        <span (click)="modalRef.hide()">
+          <i class="bx bx-x" style="font-size: 20px; cursor: pointer;"></i>
+        </span>
+      </div>
+      <div class="modal-body" style="padding-top: 0px; margin-bottom: 30px;">
+        <div class="row mt-3 justify-content-center align-items-center">
+          <img src="assets/images/icons/Warning _TTS.svg" height="50px" alt="Warning">
+        </div>
+  
+        <div class="row mt-3 justify-content-center text-center" style="font-weight: bold;">
+          <div class="col-12">
+            Uploading another file will remove the existing data,
+          </div>
+          <div class="col-12">
+            as it is not signed off.
+          </div>
+        </div>
+        
+  
+        <div class="d-flex mt-3 justify-content-center gap-4">
+          <button
+          type="button"
+          class="btn btn-primary"
+          style="width: 25%; background: #1f36c7;"
+          (click)="delete_mid_month_quantity();modalRef.hide();">
+          Proceed
+        </button>
+        <button type="button" class="btn btn-primary" style="width: 25%; background: #1f36c7;" (click)="modalRef.hide()">
+          Dismiss
+        </button>
+        </div>
+      </div>
+    </div>
+</ng-template>
+
+
+  <ng-template #breachesOnSmallCPopUp>
+    <div class="modal-content">
+      <div class="modal-header">
+        <h4 style="visibility: hidden" class="modal-title pull-left"></h4>
+        <span (click)="closeDRemove()">
+          <i class="bx bx-x" style="font-size: 20px; cursor: pointer;"></i>
+        </span>
+      </div>
+      <div class="modal-body">
+        <div class="row justify-content-center align-items-center">
+          <img src="assets/images/icons/Warning _TTS.svg" height="50px" alt="Success">
+        </div>      
+        <div class="row mt-3 justify-content-center" style="font-weight: 400; font-size: 16px; color: #3f4143;">
+          <span class="d-flex justify-content-center" >
+            <img title="Budget if rejected, then all promos for small C and budget revision for the small C will be reverted to quarter or as per DP revision" height="22px" style="padding-right: 1%;" src="assets/uicons/info_blue.svg" alt="info">
+            Budget approval is required as TTS % is breached for the following Small C  </span>
+            <!-- <span class="d-flex justify-content-center">or </span> -->
+          <!-- <span class="d-flex justify-content-center">additional budget ask for the following Small C</span> -->
+          <span class="d-flex justify-content-center mt-2" style="color: red;"> Budget calculated as per submitted</span>
+        </div>
+                
+        <div class="col-12 row mt-3" style="font-size: 16px; font-weight: 600; color:#3f4143; margin-left: 3%;">
+          <div class="col-1"></div>
+          <div class="col-3">
+            List of Small C 
+          </div>
+          <div class="col-1">
+            :
+          </div>
+          <div class="col-7" style="font-size: 16px; font-weight: 400; color:#3f4143" >
+            <p><ng-container *ngFor="let smallc of listOfSmallC; let last =last"> {{smallc}} <span *ngIf="!last">, </span></ng-container></p>
+          </div>
+        </div>
+        <!-- <div class="col-12 row mt-3 " style="font-size: 16px; font-weight: 600; color:#3f4143; margin-left: 3%; ">
+          <div class="col-6">
+            Small C 2
+          </div>
+          <div class="col-2" >:</div>
+          <div class="col-4" style="font-size: 16px; font-weight: 400; color:#3f4143" >
+            <p>{{ cut_off_date }}</p>
+          </div>
+        </div>       -->
+  
+        <div class="d-flex mt-4 justify-content-center gap-4 mb-3">
+          <button style="width: 25%; background: #1f36c7;" type="button" class="btn btn-primary" (click)="triggerSignOff()">
+            Send for Approval
+           </button>
+          <button style="width: 25%; background: #1f36c7;" type="button" class="btn btn-primary" (click)="closeDRemove();">
+           Modify Promos
+          </button>
+          <button style="width: 25%; background: #1f36c7;" type="button" class="btn btn-primary" (click)="ChangeNavigationToBugetRevsion()" >
+            Revise Budget
+          </button>
+        </div>
+      </div>
+    </div>
+  </ng-template>
+
+
+  <ng-template #ConfirmSignOff>
+    <div class="modal-content">
+      <div class="modal-header">
+        <h4 style="visibility: hidden" class="modal-title pull-left"></h4>
+        <span style="display: none;" (click)="modalRef.hide()">
+          <i class="bx bx-x" style="font-size: 20px; cursor: pointer;"></i>
+        </span>
+      </div>
+      <div class="modal-body" style="padding-top: 0px; margin-bottom: 30px;">
+        <div class="row mt-3 justify-content-center align-items-center">
+          <img src="assets/images/icons/Warning _TTS.svg" height="50px" alt="Warning">
+        </div>
+        <div class="row mt-3 justify-content-center" style="font-weight: bold; font-size: large;">
+             You are signing off promo quantity
+        </div>
+        <div class="col-12 row mt-3 " style="font-size: 16px; font-weight: 600; color:#3f4143; margin-left: 3%; ">
+            <div class="col-4 d-flex justify-content-end">
+              Month
+            </div>
+            <div class="col-3 d-flex justify-content-center" >:</div>
+            <div class="col-4" style="font-size: 16px; font-weight: 400; color:#3f4143" >
+              <p>{{ monthQuaterData.month }}</p>
+            </div>
+        </div>
+          
+        <div class="d-flex mt-3 justify-content-center gap-4"> 
+          <button type="button" class="btn btn-primary" style="width: 25%; background: #1f36c7;" (click)="SignOff_CV(); ">
+            Confirm
+          </button>
+        <button type="button" class="btn btn-primary" style="width: 25%; background: #1f36c7;" (click)="modalRef.hide();">
+            Dismiss
+        </button>
+        </div>
+      </div>
+    </div>
+  </ng-template>
+
+  <ng-template #successSignOff>
+    <div class="modal-content">
+      <div class="modal-header">
+        <h4 style="visibility: hidden" class="modal-title pull-left"></h4>
+        <span (click)="modalRef.hide()">
+          <i class="bx bx-x" style="font-size: 20px; cursor: pointer;"></i>
+        </span>
+      </div>
+      <div class="modal-body">
+        <div class="row justify-content-center align-items-center">
+          <img src="assets/images/icons/Sucess.svg" height="50px" alt="Success">
+        </div>
+        <div class="row mt-3 justify-content-center" style="padding-bottom: 2%; font-weight: 600; font-size: 20px; color: #3f4143;">
+          Budget sent for Approval
+        </div>
+                
+        <div class="col-12 row mt-3" style="font-size: 16px; font-weight: 600; color:#3f4143; margin-left: 3%;">
+          <div class="col-6">
+            Month
+          </div>
+          <div class="col-2">:</div>
+          <div class="col-4" style="font-size: 16px; font-weight: 400; color:#3f4143" >
+            <p>{{ SingOffed_month }}</p>
+          </div>
+        </div>
+        <div class="col-12 row mt-3 " style="font-size: 16px; font-weight: 600; color:#3f4143; margin-left: 3%; ">
+          <div class="col-6">
+            Approval Cutoff Date
+          </div>
+          <div class="col-2" >:</div>
+          <div class="col-4" style="font-size: 16px; font-weight: 400; color:#3f4143" >
+            <p>{{ cut_off_date }}</p>
+          </div>
+        </div>
+        <div class="row mt-3 justify-content-center" style="font-weight: 400; font-size: 16px; color: #3f4143;">
+          <span class="d-flex justify-content-center" >
+            <img matTooltip="test" height="22px" style="padding-right: 1%;" src="assets/uicons/info_blue.svg" alt="info">
+            Once approved you can see the revised data </span>
+          <span class="d-flex justify-content-center">under the revision tab on the budget signoff screen.</span>
+        </div> 
+  
+        <div class="d-flex mt-3 justify-content-center gap-4" style="margin-bottom: 6%;">
+          <button style="width: 25%; background: #1f36c7;" type="button" class="btn btn-primary" (click)="closeAndRecall()">
+           OK
+          </button>
+          <button style="width: 25%; background: #1f36c7;" type="button" class="btn btn-primary" (click)="modalRef.hide();ChangeNavigation()" >
+            Track Request
+          </button>
+        </div>
+      </div>
+    </div>
+  </ng-template>
+
+
+  <ng-template #sendingForSignOff>
+    <div class="modal-content">
+      <div class="modal-header">
+        <h4 style="visibility: hidden" class="modal-title pull-left"></h4>
+        <span (click)="modalRef.hide()">
+          <i class="bx bx-x" style="font-size: 20px; cursor: pointer;"></i>
+        </span>
+      </div>
+      <div class="modal-body">
+        <div class="row justify-content-center align-items-center">
+          <img src="assets/images/icons/Warning _TTS.svg" height="50px" alt="Success">
+        </div>
+        <div class="row mt-3 justify-content-center" style="padding-bottom: 2%; font-weight: 600; font-size: 20px; color: #3f4143;">
+          You have signed off the promo quantity
+        </div>
+                
+        <div class="col-12 row mt-3" style="font-size: 16px; font-weight: 600; color:#3f4143; margin-left: 3%;">
+          <div class="col-2">
+           
+          </div>
+          <div class="col-4">
+            Month
+          </div>
+          <div class="col-2">:</div>
+          <div class="col-4" style="font-size: 16px; font-weight: 400; color:#3f4143" >
+            <p>{{ monthQuaterData.month }}</p>
+          </div>
+        </div>
+        <div class="col-12 row mt-3 " style="font-size: 16px; font-weight: 600; color:#3f4143; margin-left: 3%; ">
+          <div class="col-2">
+            
+          </div>
+          <div class="col-4">
+            Quarter
+          </div>
+          <div class="col-2" >:</div>
+          <div class="col-4" style="font-size: 16px; font-weight: 400; color:#3f4143" >
+            <p>{{ monthQuaterData.quarter }}</p>
+          </div>
+        </div>     
+  
+        <div class="d-flex mt-3 justify-content-center gap-4" style="margin-bottom: 6%;">
+          <button *ngIf="listOfSmallC.length>0" style="width: 25%; background: #1f36c7;" type="button" class="btn btn-primary" (click)="OpenApproval_POP_UP()">
+           Confirm
+          </button>
+          <button *ngIf="listOfSmallC.length==0" style="width: 25%; background: #1f36c7;" type="button" class="btn btn-primary" (click)="modalRef.hide();triggerSignOff()">
+            Confirm
+           </button>
+          <button style="width: 25%; background: #1f36c7;" type="button" class="btn btn-primary" (click)="modalRef.hide();" >
+            Dismiss
+          </button>
+        </div>
+      </div>
+    </div>
+  </ng-template>
+
+  <ng-template #successSignOffWithoutBreach>
+    <div class="modal-content">
+      <div class="modal-header">
+        <h4 style="visibility: hidden" class="modal-title pull-left"></h4>
+        <span (click)="modalRef.hide()">
+          <i class="bx bx-x" style="font-size: 20px; cursor: pointer;"></i>
+        </span>
+      </div>
+      <div class="modal-body">
+        <div class="row justify-content-center align-items-center">
+          <img src="assets/images/icons/Sucess.svg" height="50px" alt="Success">
+        </div>
+        <div class="row mt-3 justify-content-center" style="padding-bottom: 2%; font-weight: 600; font-size: 20px; color: #3f4143;">
+          Promos signed off successfully and modified 
+        </div>
+        <div class="row justify-content-center " style="padding-bottom: 2%; font-weight: 600; font-size: 20px; color: #3f4143;">
+          Promos sent for SOL code generation.
+        </div> 
+        
+        <div class="row mt-3 justify-content-center" style="font-weight: 400; font-size: 16px; color: #3f4143;">
+          <span class="d-flex justify-content-center" >
+            <img matTooltip="test" height="22px" style="padding-right: 1%;" src="assets/uicons/info_blue.svg" alt="info">
+            You can see the revised budget data under the revision tab</span>
+          <span class="d-flex justify-content-center">on the budget signoff screen</span>
+        </div> 
+  
+        <div class="d-flex mt-3 justify-content-center gap-4" >
+         
+          <button style="width: 25%; background: #1f36c7;" type="button" class="btn btn-primary" (click)="successSingoff();modalRef.hide()" >
+            Ok
+          </button>
+        </div>
+      </div>
+    </div>
+  </ng-template>

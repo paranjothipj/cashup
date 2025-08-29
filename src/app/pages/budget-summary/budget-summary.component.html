@@ -1,0 +1,201 @@
+<div class="container-fluid mt-2" style="border: 1px solid #e9ebef; border-radius: 8px;">    
+  <div>
+    
+<div class="row" style="display: flex;justify-content: space-between;">
+  <div class="col-4">
+      <li class="bx bx-search" style="position: absolute; margin-top: 5.5%; margin-left: 2%;"></li>
+      <input style="width: 100%; margin-top: 3%; padding-left: 8%; border: 1px solid #1F36C7" type="text" class="form-control unicolor" (keyup)="applyFilter($event.target.value)" placeholder="Search for Flipkart, 35093,..">
+      
+  </div>
+  <div class="col-8 d-flex justify-content-end align-items-center" style="display: flex;justify-content: end;">
+      <div class="row"  style="display: flex;justify-content:end ;padding-top: 12px; ">
+         
+<div col-2></div>
+          <div class="col-3 divDropdownCustomSelect" style="padding-right: 50px; padding-left: 10px;">
+              <div class="custom-dropdown">
+                <div class="custom-select" (click)="toggleDropdown('SmallC-Detailed')">
+                  <!-- <span>{{ NselectedSmallC.length > 0 ? NselectedSmallC.join(', ') : 'Small C' }}</span> -->
+                   <span>Small C</span>
+                  <i class="arrow"></i>
+                </div>
+                <div class="dropdown-list" [class.show]="SmallCdropdownOpen">
+                  <label class="dropdown-option">
+                    <input type="checkbox" [checked]="isAllSelected('SmallC-Detailed')" (change)="toggleAllSelection('SmallC-Detailed')" />
+                    All
+                  </label>
+                  @for (data of Nsmallc; track data){
+                    <label class="dropdown-option">
+                      <input type="checkbox" [checked]="isChecked(data,'SmallC-Detailed')" (change)="toggleSelection(data,'SmallC-Detailed')" />
+                      {{ data }}
+                    </label>
+                  }
+                  
+                </div>
+              </div>
+            </div>
+              <!-- implement for BHP dropdown start -->
+              <div class="col-3 divDropdownCustomSelect" style="padding-right: 50px; padding-left: 10px;">
+                  <div class="custom-dropdown">
+                  <div class="custom-select" (click)="toggleDropdown('Bhp-Summary')">
+                      <span>BHP</span>
+                      <i class="arrow"></i>
+                  </div>
+                  <div class="dropdown-list" [class.show]="BhpdropdownOpen">
+                      <label class="dropdown-option">
+                      <input type="checkbox" [checked]="isAllSelected('Bhp-Summary')" (change)="toggleAllSelection('Bhp-Summary')" />
+                      All
+                      </label>
+                      @for (data of bhp; track data){
+                      <label class="dropdown-option">
+                          <input type="checkbox" [checked]="isChecked(data,'Bhp-Summary')" (change)="toggleSelection(data,'Bhp-Summary')" />
+                          {{ data }}
+                      </label>
+                      }
+                      
+                  </div>
+                  </div>
+              </div>
+              <!-- end here  -->
+            <div class="col-3 divDropdownCustomSelect" style="padding-right: 50px; padding-left: 10px;">
+              <div class="custom-dropdown">
+                <div class="custom-select" (click)="toggleDropdown('CSP-Detailed')">
+                  <!-- <span>{{ NselectedSmallC.length > 0 ? NselectedSmallC.join(', ') : 'Small C' }}</span> -->
+                   <span>CSP Segment</span>
+                  <i class="arrow"></i>
+                </div>
+                <div class="dropdown-list" [class.show]="CSPdropdownOpen">
+                  <label class="dropdown-option">
+                    <input type="checkbox" [checked]="isAllSelected('CSP-Detailed')" (change)="toggleAllSelection('CSP-Detailed')" />
+                    All
+                  </label>
+                  @for (data of cspsegment; track data){
+                    <label class="dropdown-option">
+                      <input type="checkbox" [checked]="isChecked(data,'CSP-Detailed')" (change)="toggleSelection(data,'CSP-Detailed')" />
+                      {{ data }}
+                    </label>
+                  }
+                </div>
+              </div>
+            </div>
+
+
+          <div class=" col-1" >
+              
+                  <img src="/assets/uicons/export_report.svg" (click)="exportToCsv()" style=" height:40px; width: 50px; padding-top: 2px; border: none;" class="btn " />
+         
+            </div>
+        </div>
+    
+  </div>    
+</div>
+  
+    <div class="table-container" #tableContainer>
+
+    
+    <table style="cursor: pointer;" mat-table [dataSource]="dataSource" class="full-width-table mat-elevation-z8" matSort>
+      <!-- Month Column -->
+      <ng-container matColumnDef="month">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header mat-sort-header  class="resize-header" [style.width.px]="columnWidths[column]"> Month 
+        
+        </th>
+        <td mat-cell *matCellDef="let row" [matTooltip]="row.month"> {{row.month}}
+          <!-- {{ row.month.length > 3 ? row.month.substring(0, 3) + '...' : row.month }} -->
+        </td>
+      </ng-container>
+
+      <!-- Quarter Column -->
+      <ng-container matColumnDef="quarter">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header mat-sort-header  class="resize-header" [style.width.px]="columnWidths[column]"> Year 
+        
+        </th>
+        <td mat-cell *matCellDef="let row" [matTooltip]="row.quarter"> 
+          <!-- {{ row.quarter.length > 15 ? row.quarter.substring(0, 15) + '...' : row.quarter }} -->
+          2024
+        </td>
+      </ng-container>
+
+      <!-- Base Pack Column -->
+      <ng-container matColumnDef="basePack">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header mat-sort-header  class="resize-header" [style.width.px]="columnWidths[column]"> Basepack 
+        
+        </th>
+        <td mat-cell *matCellDef="let row" [matTooltip]="row.basePack"> 
+          {{ row.basePack.length > 15 ? row.basePack.substring(0, 15) + '...' : row.basePack }}
+        </td>
+      </ng-container> 
+
+      <!-- Base Pack Description Column -->
+      <ng-container matColumnDef="basePackDescription">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header mat-sort-header  class="resize-header" [style.width.px]="columnWidths[column]"> BP Desc
+        
+        </th>
+        <td mat-cell *matCellDef="let row" [matTooltip]="row.basePackDescription"> 
+          <!-- {{row.basePackDescription}} -->
+          {{ row.basePackDescription.length > 15 ? row.basePackDescription.substring(0, 15) + '...' : row.basePackDescription }}
+        </td>
+      </ng-container>
+
+      <!-- Business Group Column -->
+      <ng-container matColumnDef="businessGroup">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header mat-sort-header  class="resize-header" [style.width.px]="columnWidths[column]"> Business Group 
+        
+        </th>
+        <td mat-cell *matCellDef="let row" [matTooltip]="row.businessGroup"> {{row.businessGroup}}
+          <!-- {{ row.businessGroup.length > 15 ? row.businessGroup.substring(0, 15) + '...' : row.businessGroup }} -->
+        </td>
+      </ng-container>
+
+      <!-- Small C Column -->
+      <ng-container matColumnDef="smallC">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header mat-sort-header  class="resize-header" [style.width.px]="columnWidths[column]"> Small C 
+        
+        </th>
+        <td mat-cell *matCellDef="let row" [matTooltip]="row.smallC"> {{row.smallC}}
+          <!-- {{ row.smallC.length > 15 ? row.smallC.substring(0, 15) + '...' : row.smallC }} -->
+        </td>
+      </ng-container>
+
+      <!-- Sales Category Column -->
+      <ng-container matColumnDef="salesCategory">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header mat-sort-header  class="resize-header" [style.width.px]="columnWidths[column]"> Sales Category 
+        
+        </th>
+        <td mat-cell *matCellDef="let row" [matTooltip]="row.salesCategory"> {{row.salesCategory}}
+          <!-- {{ row.salesCategory.length > 15 ? row.salesCategory.substring(0, 15) + '...' : row.salesCategory }} -->
+        </td>
+      </ng-container>
+
+      <!-- CSP Segment Column -->
+      <ng-container matColumnDef="cspSegment">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header mat-sort-header  class="resize-header" [style.width.px]="columnWidths[column]"> CSP Segment 
+        
+        </th>
+        <td mat-cell *matCellDef="let row" [matTooltip]="row.cspSegment"> 
+          {{ row.cspSegment.length > 15 ? row.cspSegment.substring(0, 15) + '...' : row.cspSegment }}
+        </td>
+      </ng-container>
+
+      <!-- MRP Column -->
+      <ng-container matColumnDef="mrp">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header mat-sort-header  class="resize-header" [style.width.px]="columnWidths[column]"> MRP 
+        
+        </th>
+        <td mat-cell *matCellDef="let row" [matTooltip]="row.mrp"> 
+          {{ row.mrp.length > 15 ? row.mrp.substring(0, 15) + '...' : row.mrp }}
+        </td>
+      </ng-container>
+
+      <tr mat-header-row *matHeaderRowDef="displayedColumns; sticky: true"></tr>
+      <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+
+      <!-- Row shown when there is no matching data. -->
+      <tr class="mat-row" *matNoDataRow>
+        <td class="mat-cell" colspan="8">No data matching the filter "{{input?.value}}"</td>
+      </tr>
+    </table>
+
+    </div>
+
+    <mat-paginator [pageSizeOptions]="[25,50,75,100]" aria-label="Select page of users" (page)="onPageChange($event)"></mat-paginator>
+  </div>
+</div>

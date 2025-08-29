@@ -1,0 +1,84 @@
+/* .otp-inputs {
+    display: flex;
+    justify-content: space-between;
+    max-width: 300px;
+    margin: 0 auto;
+  }
+  
+  .otp-inputs .form-control {
+    width: 40px;
+    text-align: center;
+    font-size: 18px;
+  } */
+
+  /* .otp-verification-container {
+    width: 300px;
+    margin: 0 auto;
+    padding: 20px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+  }
+  
+  .form-group {
+    display: flex;
+    justify-content: space-between;
+  }
+  
+  .form-group input {
+    width: 40px;
+    text-align: center;
+    font-size: 24px;
+  }
+  
+  button {
+    width: 100%;
+    padding: 10px;
+  }
+  
+  .alert {
+    margin-top: 10px;
+  }
+   */
+
+   .otp-verification-container {
+    width: 300px;
+    margin: 0 auto;
+    padding: 20px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+  }
+  
+  .form-group {
+    display: flex;
+    justify-content: space-between;
+  }
+  
+  .form-group input {
+    width: 40px;
+    text-align: center;
+    font-size: 24px;
+  }
+  
+  button {
+    width: 100%;
+    padding: 10px;
+  }
+  
+  .alert {
+    margin-top: 10px;
+  }
+  
+  .is-invalid {
+    border-color: #dc3545;
+  }
+  
+  .invalid-feedback {
+    display: block;
+    color: #dc3545;
+  }
+  .margin-top-25{
+    margin-top: 25%;
+  }
+  

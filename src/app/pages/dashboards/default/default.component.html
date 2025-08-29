@@ -1,0 +1,42 @@
+
+<div class="container-fluid p-0" *ngIf="statuses">
+  <div class="row">
+    <app-custom-gauge-chart [bhpValue]="10.4" [nonBhpValue]="10.4" [overallValue]="20"></app-custom-gauge-chart>
+  </div>
+
+<div class="scroll-container-wrapper">
+  <button class="scroll-button left" (click)="scrollLeft()">
+    <img src="/assets/uicons/circle-arrow-line.svg" />
+  </button>
+  <div class="scroll-container">
+    <div class="item" *ngFor="let item of items; let i = index" [class.active]="i === activeIndex">
+      <div class="status-dot" [ngClass]="item.status"></div>
+      <div class="text">{{ item.value }}</div>
+    </div>
+  </div>
+  <button class="scroll-button right" (click)="scrollRight()">
+    <img style="transform: rotate(180deg);" src="/assets/uicons/circle-arrow-line.svg" />
+  </button>
+</div>
+  
+  <div class="row">
+    <div class="col-6">
+      <div class="notification-container">
+        <app-bar-chart-carousel></app-bar-chart-carousel>
+      </div>
+    </div>
+    <div class="col-6">
+      <div class="notification-container" style="height: 440px !important;">
+        <span style="display: block; font-size: 16px; font-weight: 900; font-family: 'Roboto', sans-serif; text-align: center;padding:0px 0px 22px 0px; color: '#263238'">Notifications</span>
+        <div class="notification-item" *ngFor="let notification of notifications">
+            <div class="status-bar" [ngClass]="notification.status"></div>
+            <div class="content" style="margin-top: 5px !important;">
+                <p>{{ notification.message }}</p>
+                <a href="#">View</a>
+            </div>
+        </div>
+    </div>
+    
+    </div>
+  </div>
+</div>

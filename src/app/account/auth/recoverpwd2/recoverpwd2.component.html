@@ -1,0 +1,163 @@
+<div>
+    <div class="container-fluid p-0">
+        <div class="row g-0">
+
+            <div class="col-xl-8" style="border-right: 1px solid #ccc; ">
+                <div class="pt-lg-5 p-4">
+                    <div class="w-100">
+                        <div></div>
+                        <div class="d-flex h-100 flex-column">
+                            <div class="p-4 mt-auto">
+                                <div class="row justify-content-center">
+                                    <div class="col-lg-12" style="padding-left: 20px;color:#656769">
+                                        <h1>Welcome to TTS</h1>
+                                            <h4>Trade Term Structure</h4>
+                                            <p>Here, we believe that building a strong professional network begins with your participation.</p>
+                                    </div>
+                                    <div class="col-lg-7">
+                                        <div class="text-center">
+                                            <div dir="ltr">
+                                                <ngx-slick-carousel dir="ltr" class="owl-theme auth-review-carousel" [config]="slideConfig">
+                                                    <div class="item" ngxSlickItem>
+                                                        <div class="py-3">
+                                                            <div>
+                                                                <span> <img src="assets/images/clients/1.svg" alt="Unilever" class="d-block w-100"></span>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <div class="item" ngxSlickItem>
+                                                        <div class="py-3">
+                                                            <div>
+                                                                <span> <img src="assets/images/clients/TTS_3_INF.svg" alt="Unilever" class="d-block w-100"></span>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <div class="item" ngxSlickItem>
+                                                        <div class="py-3">
+
+                                                            <div>
+                                                                <img src="assets/images/clients/3.svg" alt="Unilever" class="d-block w-100">
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </ngx-slick-carousel>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- end col -->
+
+            <div class="col-xl-4">
+                <div class="auth-full-page-content p-md-5 p-4">
+                    <div class="w-100">
+                        <div *ngIf="error" class="alert alert-danger">
+                            {{ error }}
+                          </div>
+                        <div class="d-flex flex-column mt-5">                          
+                            <div class="mb-4 mb-md-5 align-middle justify-content-center text-center row">
+                                <div class="col-3">
+                                    <a routerLink="/" class="d-block auth-logo">
+                                        <img src="assets/uicons/unilever_logo.png" alt="" height="100"> 
+                                    </a>
+                                </div>
+    
+                                <div class="col-6">
+                                    <a routerLink="/" class="d-block auth-logo">
+                                        <img src="assets/images/logo-light.svg" alt="" height="90" class="auth-logo-dark">                                       
+                                    </a>
+                                </div>
+                                
+                            </div>
+                            <div class="" style="margin-top: 35px;margin-bottom: 12px;">
+                                <div class="text-center">
+                                    <h4 class=""> Reset Account Password</h4>
+                                    <!-- <p class="text-muted">Reset Password with TTS.</p> -->
+                                </div>
+                                <div class="mt-4">
+                                    <!-- <div class="alert alert-success text-center mb-4" role="alert">
+                                      Enter your Email and instructions will be sent to you!
+                                    </div> -->
+                                    <form [formGroup]="resetForm" (ngSubmit)="onSubmit()">
+                                      <!-- <div *ngIf="error" class="alert alert-danger">
+                                        {{ error }}
+                                      </div> -->
+                                      <div class="mb-3">
+                                        <label for="useremail">Email</label>
+                                        <input
+                                          type="email"
+                                          formControlName="email"
+                                          [ngClass]="{ 'is-invalid': submitted && f.email.errors }"
+                                          class="form-control"
+                                          [class] = "isError? 'uniErrorBorder' : ''"
+                                          id="useremail"
+                                          placeholder="Enter your email ID"
+                                        />
+                                        <div *ngIf="submitted && f.email.errors" class="invalid-feedback">
+                                          <div *ngIf="f.email.errors.required">Email is required</div>
+                                          <div *ngIf="!isError&&f.email.errors.email">Email must be a valid email address</div>                                          
+                                        </div>
+                                        <div *ngIf="isError &&f.email.value !=''">
+                                            <span style="color: #B91515;font-size: 10px;">{{errorMessageA}}</span>
+                                          </div>
+                                      </div>
+                                      <div class="text-end">
+                                        <button class="btn btn-primary w-mdunicolor-1" style=" width: 100%; padding-top: 2%; margin-top: 5%;" type="submit" [disabled]="resetForm.invalid">
+                                          Get OTP
+                                        </button>
+                                      </div>
+                                    </form>
+                                    <!-- <div class="mt-5 text-center">
+                                      <p>
+                                        <a routerLink="/auth/login-2" class="fw-medium text-primary">Sign In</a>
+                                      </p>
+                                    </div> -->
+                                  </div>
+                                  
+                                <!-- <div class="mt-4">
+                                    <div class="alert alert-success text-center mb-4" role="alert">
+                                        Enter your Email and instructions will be sent to you!
+                                    </div>
+                                    <form [formGroup]="resetForm" (ngSubmit)="onSubmit()">
+                                        @if(error){
+                                        <alert type="danger" [dismissible]="false">{{ error }}</alert>
+                                        }
+                                        <div class="mb-3">
+                                            <label for="useremail">Email</label>
+                                            <input type="email" formControlName="email" [ngClass]="{ 'is-invalid': submitted && f.email.errors }" class="form-control" id="useremail" placeholder="Enter email">
+                                            @if(submitted && f.email.errors){
+                                            <div class="invalid-feedback">
+                                                @if(f.email.errors.required){
+                                                <div>Email is required</div>}
+                                                @if(f.email.errors.email){
+                                                <div>Email must be a valid email address</div>}
+                                            </div>}
+                                        </div>
+
+                                        <div class="text-end">
+                                            <button class="btn btn-primary w-md" routerLink="/auth/otp-verification" type="submit">Get OTP</button>
+                                        </div>
+
+                                    </form>
+                                    <div class="mt-5 text-center">
+                                        <p>Remember It ? <a routerLink="/auth/login-2" class="fw-medium text-primary"> Sign In here</a> </p>
+                                    </div>
+                                </div> -->
+                            </div>
+                        </div>
+                        <div class="text-center" style="">
+                            <span style="color: #B91515;font-size: 13px;font-weight: 500;">{{errorMessageB}}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- end col -->
+        </div>
+        <!-- end row -->
+    </div>
+    <!-- end container-fluid -->
+</div>

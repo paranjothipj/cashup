@@ -1,0 +1,499 @@
+<div class="container-fluid mt-2" style="border: 1px solid #e9ebef; border-radius: 8px;">
+
+  <table style="cursor: pointer;" mat-tabl class="full-width-table mat-elevation-z8">
+    <div class="">
+      <div>
+        <button (click)="goBack()" mat-icon-button style="top: 5px;">
+          <li style="color: #1f36c7;" class="bx bx-left-arrow-circle"></li>
+        </button>
+        <label style="font-size: 20px;"> Quarter</label>
+        <span class="spacer"></span>
+        <input checked style="margin: 20px 10px 25px 45px;" type="radio">
+        <span class="selectedQuarter">{{selectedQuarter}}</span>
+      </div>
+      <div class="row" style="padding-bottom: 20px;">
+        <div class="col-md-9 divDropdownCustomSelect" style="display: flex; column-gap: 25px;">
+
+          <!-- <mat-form-field appearance="fill" style="color: #1f36c7; height: 36px;width:160px" class="form-select mr-2 select">
+                        <label>{{selectedAccount ? selectedAccount : "Account"}}</label>
+                        <mat-select [(value)]="selectedAccount" (selectionChange)="onAccountSelect($event)" placeholder="Account">
+                          <mat-option *ngFor="let account of accounts" [value]="account">{{ account }}</mat-option>
+                        </mat-select>
+                      </mat-form-field> -->
+          <!-- <div class="col-md-4 divDropdownCustomSelect" style="padding-right: 50px; padding-left: 10px;"> -->
+          <div class="custom-dropdown">
+            <div class="custom-select" (click)="toggleDropdown('Accounts')">
+              <!-- <span>{{ NselectedSmallC.length > 0 ? NselectedSmallC.join(', ') : 'Small C' }}</span> -->
+              <span>Accounts</span>
+              <i class="arrow"></i>
+            </div>
+            <div class="dropdown-list" [class.show]="accountsdropdownOpen">
+              @for (data of accounts; track data){
+              <label class="dropdown-option">
+                <input [disabled]="isEdit" type="checkbox" [checked]="isChecked(data,'Accounts')"
+                  (change)="toggleSelection(data,'Accounts')" />
+                {{ data }}
+              </label>
+              }
+            </div>
+          </div>
+          <!-- </div> -->
+
+
+          <div class="chip-list">
+            <mat-chip-row *ngIf="selectedAccount" style="height: 21px;" (removed)="removeAccount($event)"
+              [disabled]="disableAccountSmallc">
+              {{ selectedAccount }}
+              <mat-icon matChipRemove>cancel</mat-icon>
+            </mat-chip-row>
+          </div>
+        </div>
+        <div class="col-md-3"> </div>
+      </div>
+
+      <div class="row">
+        <div class="col-md-9 divDropdownCustomSelect" style="display: flex; column-gap: 25px;">
+          <!-- <mat-form-field appearance="none" style="color: #1f36c7;height: 36px;width:160px;" class="form-select mr-2 select">
+                      <label>Small C</label>
+                      <mat-select multiple [(value)]="selectedSmallC" (selectionChange)="onSmallCSelect($event)">
+                        <mat-option *ngFor="let option of smallCOptions" [value]="option">{{ option }}</mat-option>
+                      </mat-select>
+                    </mat-form-field>                     -->
+
+          <div class="custom-dropdown-a">
+            <div class="custom-select" (click)="toggleDropdown('SmallC')">
+              <!-- <span>{{ NselectedSmallC.length > 0 ? NselectedSmallC.join(', ') : 'Small C' }}</span> -->
+              <span>Small C</span>
+              <i class="arrow"></i>
+            </div>
+            <div class="dropdown-list" [class.show]="smallcdropdownOpen">
+              @for (data of smallCOptions; track data){
+              <label class="dropdown-option">
+                <input [disabled]="isEdit" type="checkbox" [checked]="isChecked(data,'SmallC')"
+                  (change)="toggleSelection(data,'SmallC');filterData($event)" />
+                {{ data }}
+              </label>
+              }
+            </div>
+          </div>
+
+          <div class="chip-list">
+            <mat-chip-row style="height: 21px;" [disabled]="disableAccountSmallc" *ngFor="let option of selectedSmallC"
+              (removed)="removeSmallC(option)">
+              {{ option }}
+              <mat-icon matChipRemove>cancel</mat-icon>
+            </mat-chip-row>
+          </div>
+        </div>
+        <div class="col-md-3"></div>
+      </div>
+      <div *ngFor="let month of monthNames">
+        <div class=" mt-4">
+          <div class="row mb-2">
+            <div class="col-6 d-flex align-items-center">
+              <div class="col-2">
+                <h2 style="font-weight: 600;margin-top: 10px;">{{ month }}</h2>
+              </div>
+              <div class="col-10">
+                <button [disabled]="isEdit === true" class="btn btn-primary ml-3"
+                  style="height: 35px;width: 165px; background-color: #1f36c7;margin-top: -5px;margin-right: 3px; margin-left: 2%;"
+                  (click)="closeCalendar(month); openCalendar(month)">
+                  <img src="./assets/uicons/calendar_icon.svg" alt="calendar icon" class="btn-icon bs-btn-color"
+                    style="color: white !important;" />Assign Date
+                </button>
+              </div>
+
+            </div>
+            <div class="col-6 text-right modify-dates">
+              <a [class.disabled-link]="!modifyDatesButton|| !isEdit" (click)="modifyDatesPopup(month)">Modify Dates</a>
+             <!--  <a class="disabled-link">Event Extension</a> -->
+              <!-- (click)="modifyedMonthEventSentPopup()" -->
+            </div>
+          </div>
+        </div>
+
+        <div class="month-details">
+          <div class=" table-header bg-light p-2">
+            <div class="col-1 font-weight-bold" style="padding-left: 15px;">Month</div>
+            <div class="col-1 font-weight-bold" style="padding-left: 15px;">Event Type</div>
+            <div class="col-1 font-weight-bold" style="padding-left: 15px;">Days</div>
+            <div class="col-6 font-weight-bold" style="padding-left: 15px;">Date(s)</div>
+          </div>
+          <div class="row table-row py-2" *ngFor="let mode of modes">
+            <div class="col-1" style="padding-left: 35px;">{{ month }}</div>
+            <div *ngIf="mode!='NoEvent'" class="col-1" style="padding-left: 29px;">{{displayModes[mode]}} </div>
+            <div *ngIf="mode=='NoEvent'" class="col-1" style="padding-left: 29px;">No Event </div>
+            <div class="col-1" style="padding-left: 23px;">
+              <span class="daySpan" style="display: inline-block;width: 55px;">{{ getModeSelectedCount(mode,month)
+                }}</span>
+            </div>
+            <div class="col-6" *ngIf="monthNames.length==1">
+              <span style="display: inline-block;width: 580px;height: 33.6px;" class="daySpan">{{
+                ((this.getModeSelectedDates(mode)[month]?.join(', ') || '' ) | dateUtility) }} {{
+                ((this.getModeSelectedDates(mode)[previousMonthName]?.join(', ') || '' ) | dateUtility) }}</span>
+            </div>
+            <div class="col-6" *ngIf="monthNames.length>1">
+              <span style="display: inline-block;width: 580px;height: 33.6px;" class="daySpan">{{
+                ((this.getModeSelectedDates(mode)[month]?.join(', ') || '' ) | dateUtility) }}
+                 <!-- {{((this.getModeSelectedDates(mode)[previousMonthName]?.join(', ') || '' ) | dateUtility) }}  -->
+                 <!-- {{((this.getModeSelectedDatesPreMonth(mode,month)[allMonthName[this.clickeIndexForDateSelection]]?.join(', ') || '' ) | dateUtility) }}  -->
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="sign-off" id="sign-off-div" *ngIf="!isEdit">
+          <button *ngIf="monthNames.length==1" [ngClass]="selectedMonth.length !== monthNames.length? 'disabledColor': 'enableColor'"
+          (click)="onSignOff()">Sign off</button>
+          <!-- <button *ngIf="isModified" [ngClass]="selectedMonth.length !== monthNames.length? 'disabledColor': 'enableColor'"
+          (click)="onSignOff()">Sign off</button>
+           -->
+          <button *ngIf="monthNames.length>1" [ngClass]="allDatesSelectedMonths.length !== monthNames.length? 'disabledColor': 'enableColor'"
+          (click)="onSignOff()">Sign off</button>
+      </div>
+    </div>
+  </table>
+</div>
+<!-- {{selectedMonth.length}}
+{{monthNames.length}} -->
+
+<!-- <div *ngFor="let month of monthNames">
+  <div>
+    <h3>{{ month }}</h3>
+    <button (click)="openCalendar(month)">Assign Date</button>
+  </div>
+  <div *ngFor="let mode of modes">
+    <div>
+      <span>{{ month }}</span>
+      <span>{{ mode }}</span>
+      <span>{{ getModeSelectedCount(mode) }}</span>
+      <span>{{ getModeSelectedDates(mode)[month]?.join(', ') }}</span>
+    </div>
+  </div>
+</div> -->
+
+
+<div class="popup-container" *ngIf="showCalendar">
+  <div class="popup-content">
+    <div class="popup-header">
+      <select [(ngModel)]="selectedMode" (change)="onModeChange()" style="width: 160px; padding-left: 10px;">
+        <option *ngFor="let mode of modes" [selected]="selectedMode === mode" [value]="mode">
+          @if (mode!='NoEvent'){
+            {{ displayModes[mode] }}
+          }
+          @else{
+            No Event
+
+          }
+        </option>
+      </select>
+      <!-- <span class="total-days">{{ getModeSelectedCount(selectedMode,monthNames[currentMonth]) }} days</span> -->
+      <!-- <div class="year-selector">
+        <input type="number" [(ngModel)]="currentYear" />
+        <button (click)="openCalendar(monthNames[currentMonth])">&#x21bb;</button>
+      </div> -->
+      <span> <img (click)="clear(selectedMode, allMonthName[currentMonth],'Close')"
+          src="../../../assets/uicons/red_cross.svg" /></span>
+
+    </div>
+
+    <div class="calendar" style="padding-bottom: 15px;">
+      <div class="calendar-header">
+        <!-- <button (click)="prevMonth()" [disabled]="currentMonth === initialMonth">&#9664;</button> -->
+        <!-- <img *ngIf="startDated > 0" (click)="prevMonth()"
+          style="border-radius: 10px; position: absolute;margin-top:310px !important; margin-left: -38px !important;"
+          class="ul-icons-90 ul-icons-0" src="/assets/uicons/circle-arrow-line.svg" /> -->
+        <!-- <span>{{allMonthName[currentMonth]}} {{ currentYear }}</span>
+        <span><button (click)="clear()" class="save-button">Clear</button></span> -->
+        <span style="font-weight: 600;">{{ allMonthName[currentMonth] }} {{ currentYear }}</span>
+        <span><img (click)="clear(selectedMode, allMonthName[currentMonth],'Clear')"
+            src="../../../assets/images/icons/reload.svg" style="position: absolute; margin-left: -17px;" /></span>
+        <!-- <img *ngIf="startDated > 0" (click)="nextMonth()"
+          style="border-radius: 10px; position: absolute;margin-top:310px !important; margin-left: 310px !important;"
+          class="ul-icons-90" src="/assets/uicons/circle-arrow-line.svg" /> -->
+        <!-- <button (click)="nextMonth()">&#9654;</button> -->
+      </div>
+      <div class="calendar-body">
+        <div class="day" *ngFor="let day of weekDays">{{ day }}</div>
+        <div class="date testest" [class]="getDateColor(date)" *ngFor="let date of dates" (click)="selectDate(date)"
+          [class.disabled]="!isValidDate(date)">
+          {{ date?.getDate() }}
+        </div>
+      </div>
+    </div>
+
+    <label *ngIf="dateLengthNotMet" style="color: red;"> All dates are not selected </label>
+    <div class="row" style="padding-bottom: 15px; margin-left: 15px;">
+      <div class="col-4 marquee-label-color">
+        <span>{{ getModeSelectedCount('Marquee',allMonthName[currentMonth]) }} days</span><br>
+        <span style="font-weight: 600;">Marquee</span>
+      </div>
+      <div class="col-4 monthly-label-color">
+        <span>{{ getModeSelectedCount('Monthly',allMonthName[currentMonth]) }} days</span><br>
+        <span style="font-weight: 600;">Monthly</span>
+      </div>
+      <div class="col-4 regular-label-color">
+        <span>{{ getModeSelectedCount('Regular',allMonthName[currentMonth]) }} days</span><br>
+        <span style="font-weight: 600;">Regular</span>
+      </div>
+    </div>
+    <div class="row">
+      <div class="col-1">
+
+      </div>
+      <div class="col-5 marqueeplus-label-color">
+        <span>{{ getModeSelectedCount('MarqueePlus',allMonthName[currentMonth]) }} days</span><br>
+        <span style="font-weight: 600;">Marquee+</span>
+      </div>
+      <div class="col-4 noevent-label-color">
+        <span>{{ getModeSelectedCount('NoEvent',allMonthName[currentMonth]) }} days</span><br>
+        <span style="font-weight: 600;">No Event</span>
+      </div>
+      <div class="col-2">
+
+      </div>
+    </div>
+    
+
+    <!-- </div> -->
+    <!-- <div class="row">
+      <div class="col-6">
+        <button (click)="NextMode(allMonthName[currentMonth])" class="save-button">Next</button>
+      </div>
+      <div class="col-6">
+        <button [disabled]="true" (click)="closeCalendar(allMonthName[currentMonth])" class="save-button">Save</button>
+      </div>
+     </div> -->
+
+    <button (click)="closeCalendar(allMonthName[currentMonth], allMonthName[(currentMonth - 1 + allMonthName.length) % allMonthName.length])"
+      class="save-button">Save</button>
+  </div>
+</div>
+
+
+
+<!-- code for pop_ups start -->
+<ng-template #modifyDates>
+  <div class="modal-content">
+    <!-- <div class="modal-header">
+      <h4 style="visibility: hidden" class="modal-title pull-left"></h4>
+      <span class="" style="cursor: pointer;">
+        <i (click)="close()" class="bx bx-x" style="font-size: 20px;"></i></span>
+    </div> -->
+    <div class="modal-body pt-0">
+      <div class="row mt-3 justify-content-center align-items-center">
+        <img src="assets/images/icons/Warning _TTS.svg" height="50px" alt="Success">
+      </div>
+      <div class="row mt-3 centered-text">
+        <span> Existing calendar for all event type for this Account and Small C will be released </span>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <div style="margin-bottom: 6%; display: flex; width: 100%; justify-content: center;">
+        <button type="button" class="btn btn-primary"
+          style="min-width: 25%; background: #1f36c7; font-size: 14px !important; margin-left: 2%;"
+          (click)="clearDatesOnModify(popupMonth);openCalendar(popupMonth);">
+          Proceed
+        </button>
+        <button style="background: #1f36c7; font-size: 16px !important;" type="button" class="btn btn-primary"
+          style="min-width: 25%; background: #1f36c7; font-size: 14px !important; margin-left: 4%;"
+          (click)="modalRef.hide()">
+          Dismiss
+        </button>
+      </div>
+    </div>
+  </div>
+</ng-template>
+
+<ng-template #modifyedMonthEventSent>
+  <div class="modal-content">
+    <div class="modal-header">
+      <h4 style="visibility: hidden" class="modal-title pull-left"></h4>
+
+      <span class="" style="cursor: pointer;">
+        <i (click)="close()" class="bx bx-x" style="font-size: 20px;"></i></span>
+    </div>
+    <div class="modal-body">
+      <div class="row justify-content-center align-items-center">
+        <img src="assets/images/icons/Warning _TTS.svg" height="50px" alt="Success">
+      </div>
+      <div class="row mt-3 justify-content-center" style="font-weight: 600; font-size: 20px; color: #3f4143;">
+        Modified Months's Event will be sent Successfully
+      </div>
+      <div class="row mt-3 justify-content-center"
+        style="font-weight: 400; font-size: 14px; color: #3f4143; display: flex; align-items: center;">
+        Request Id (35077) Sent to xyzUnilever.com for Approval
+      </div>
+      <div class="row mt-3 justify-content-between"
+        style="font-size: 14px; font-weight: 400; font-size: 14px; color:#3f4143">
+        <div style="margin-left: 5%;" class="col-auto">
+          Quarter :
+        </div>
+        <div
+          style="display: flex; font-size: 14px; font-weight: 400; align-items: center; margin-right: 5%; font-size: 14px; font-weight: 400; color:#3f4143"
+          class="col-auto">
+          <input type="radio" style="margin-bottom: 10px;" checked>
+          <p style="margin-left: 5px;">24-JQ</p>
+        </div>
+      </div>
+
+      <div class="row mt-3 justify-content-between"
+        style="font-size: 11px; font-weight: bold; font-size: 16px; font-weight: 600; color:#3f4143">
+        <div style="margin-left: 5%; font-size: 14px; font-weight: 400;" class="col-auto">
+          Month Modified :
+        </div>
+        <div style="margin-right: 5%; font-size: 14px; font-weight: 400; color:#3f4143" class="col-auto">
+          <p>February</p>
+        </div>
+      </div>
+
+      <div class="row mt-3 justify-content-between"
+        style="font-size: 11px; font-weight: bold; font-size: 14px; font-weight: 400; color:#3f4143">
+        <div style="margin-left: 5%;" class="col-auto">
+          Monthly :
+        </div>
+        <div style="margin-right: 5%; font-size: 16px; font-weight: 400; color:#3f4143" class="col-auto">
+          <button style="background: #039f82;border-radius: 6px; width: 80px;">+1 Day</button>
+        </div>
+      </div>
+
+      <div class="row mt-3 justify-content-between"
+        style="font-size: 11px; font-weight: bold; font-size: 14px; font-weight: 400; color:#3f4143">
+        <div style="margin-left: 5%;" class="col-auto">
+          Marquee :
+        </div>
+        <div style="margin-right: 5%; font-size: 16px; font-weight: 400; color:#3f4143" class="col-auto">
+          <button style="background: #039f82; border-radius: 6px; width: 80px;">+3 Day</button>
+        </div>
+      </div>
+
+      <div class="row mt-3 justify-content-between"
+        style="font-size: 11px; font-weight: bold; font-size: 14px; font-weight: 400; color:#3f4143">
+        <div style="margin-left: 5%;" class="col-auto">
+          Regular :
+        </div>
+        <div style="margin-right: 5%; font-size: 16px; font-weight: 400; color:#3f4143" class="col-auto">
+          <button style="background: #ff2828; border-radius: 6px; width: 80px;">-1Day</button>
+        </div>
+      </div>
+      <div class="row mt-3 justify-content-between"
+        style="font-size: 11px; font-weight: bold; font-size: 16px; font-weight: 600; color:#3f4143">
+        <div style="margin-left: 5%; font-size: 14px; font-weight: 400;" class="col-auto">
+          Month Unchanged :
+        </div>
+        <div style="margin-right: 5%; font-size: 14px; font-weight: 400; color:#3f4143" class="col-auto">
+          <p>March</p>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <div style="margin-bottom: 6%; display: flex; width: 100%; justify-content: center;">
+          <button type="button" class="btn btn-primary" (click)="requestSentForApprovalPopup()"
+            style="min-width: 25%; background: #1f36c7; font-size: 14px !important; margin-left: 2%;">
+            Proceed
+          </button>
+          <button style="background: #1f36c7; font-size: 16px !important;" type="button" class="btn btn-primary"
+            style="min-width: 25%; background: #1f36c7; font-size: 14px !important; margin-left: 4%;"
+            (click)="modalRef.hide()">
+            Dismiss
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</ng-template>
+
+
+<ng-template #requestSentForApproval>
+  <div class="modal-content">
+    <div class="modal-header">
+      <h4 style="visibility: hidden" class="modal-title pull-left"></h4>
+      <span class="" style="cursor: pointer;">
+        <i (click)="close()" class="bx bx-x" style="font-size: 20px;"></i></span>
+    </div>
+    <div class="modal-body">
+      <div class="row justify-content-center align-items-center">
+        <img src="assets/images/icons/Sucess.svg" height="50px" alt="Success">
+      </div>
+      <div class="row mt-3 justify-content-center" style="font-weight: 600; font-size: 20px; color: #3f4143;">
+        Your file is Uploaded Successfully
+      </div>
+      <div class="row mt-3 justify-content-center"
+        style="font-weight: 400; font-size: 16px; color: #3f4143; display: flex; align-items: center;">
+        Request Id (35077) Sent to xyzUnilever.com for Approval
+      </div>
+      <div class="row mt-3 justify-content-between"
+        style="font-size: 11px; font-weight: bold; font-size: 16px; font-weight: 600; color:#3f4143">
+        <div style="margin-left: 5%;" class="col-auto">
+          Approver Name :
+        </div>
+        <div style="margin-right: 5%; font-size: 16px; font-weight: 400; color:#3f4143" class="col-auto">
+          <p>Raghavendran M</p>
+        </div>
+      </div>
+
+      <div class="row mt-3 justify-content-between"
+        style="font-size: 11px; font-weight: bold; font-size: 16px; font-weight: 600; color:#3f4143">
+        <div style="margin-left: 5%;" class="col-auto">
+          Approval Cutoff Date :
+        </div>
+        <div style="margin-right: 5%; font-size: 16px; font-weight: 400; color:#3f4143" class="col-auto">
+          <p>20/06/2024</p>
+        </div>
+      </div>
+
+      <div class="row mt-3 justify-content-between"
+        style="font-size: 11px; font-weight: bold; font-size: 16px; font-weight: 600; color:#3f4143">
+        <div style="margin-left: 5%;" class="col-auto">
+          <p>Note : Event Assigned previously will continue to exit tull <br> fill approval for this request is done</p>
+        </div>
+        <div style="margin-right: 5%; font-size: 16px; font-weight: 400; color:#3f4143" class="col-auto">
+
+        </div>
+      </div>
+
+      <div class="d-flex mt-3 justify-content-center gap-4" style="margin-bottom: 6%;">
+        <button style="width: 25%; background: #1f36c7;" type="button" class="btn btn-primary" (click)="trackRequest()">
+          Track Request
+        </button>
+      </div>
+    </div>
+  </div>
+</ng-template>
+
+<ng-template #changeAccountBox>
+  <div class="modal-content">
+    <div class="modal-header">
+      <h4 style="visibility: hidden" class="modal-title pull-left"></h4>
+      <span class="" style="cursor: pointer;">
+        <i (click)="close()" class="bx bx-x" style="font-size: 20px;"></i></span>
+    </div>
+    <div class="modal-body pt-0">
+      <div class="row mt-3 justify-content-center align-items-center">
+        <img src="assets/images/icons/Warning _TTS.svg" height="50px" alt="Success">
+      </div>
+      <div class="row mt-3 justify-content-center" style="font-weight: 600; font-size: 20px; color: #3f4143;">
+        On changing Account you may loose selected dates
+      </div>
+    </div>
+    <div class="modal-footer">
+      <div style="margin-bottom: 6%; display: flex; width: 100%; justify-content: center;">
+        <button type="button" class="btn btn-primary" (click)="clearDates()"
+          style="min-width: 25%; background: #1f36c7; font-size: 14px !important; margin-left: 2%;">
+          Approve
+        </button>
+        <button style="background: #1f36c7; font-size: 16px !important;" type="button" class="btn btn-primary"
+          style="min-width: 25%; background: #1f36c7; font-size: 14px !important; margin-left: 4%;"
+          (click)="modalRef.hide()">
+          Dismiss
+        </button>
+      </div>
+    </div>
+  </div>
+</ng-template>
+
+<!-- popups end here  -->
+@if(isLoading){
+  <div  class="overlay">
+    <img src="assets/images/loadinggif/LoadingGIF.gif" alt="Loading..." class="loading-gif">
+  </div>
+}

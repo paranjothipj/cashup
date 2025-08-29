@@ -1,0 +1,472 @@
+<div class="main-div" >
+  <div *ngIf="displayMessage.length > 0"  class="sub-div">
+    <div style="overflow: none;" class="row align-items-center mb-2">
+      <div class="col-3">
+       <!--   <li class="bx bx-search" style="position: absolute; margin-top: 5.5%; margin-left: 2%"></li>
+       <input style="width: 100%; margin-top: 3%; padding-left: 8%; border: 1px solid #1f36c7;" 
+          type="text" class="form-control unicolor" placeholder="Search for Flipkart, 35093,.."/> -->
+      </div>
+      <div class="col-9">
+        <div style="display: flex; justify-content: end; margin-right: 2%;">
+          <span class="mt-10px;" ><h3 class="budget">Value in lakhs</h3> </span>
+        </div>
+        <div class="row align-items-center d-flex gap-0.8">
+          <div class="d-flex align-items-center justify-content-end col-3 ml-15">
+            @if (filterByBHPType || filterByAccount || filterByBuSegment ||
+            filterBySmallC) {
+            <button type="button" style="width: 60%;" class="btn clearbtn" (click)="removeFilter()">
+              Clear Filter
+            </button>
+            }
+          </div>         
+          <div class="col-2 mr-4">
+            @if(CanCreate_CV){
+              <button type="button" 
+              style="width: -webkit-fill-available;" 
+              [ngStyle]="{'background-color': showSignoff ? '#ccd1fd' : '', 'color': showSignoff ? 'white' : ''}" 
+              [disabled]="showSignoff" 
+              class="btn clearbtn" 
+              (click)="checkDecreaseCV()">
+              SignOff
+          </button>
+          
+            }
+          </div>
+          <div class="col-2">
+            <select 
+              style="color: #1f36c7"
+              class="form-select select"
+              name="selectedAccount"
+              id="selectedAccount"
+              [(ngModel)]="selectedAccount"
+              (change)="applyFilter2('account', $event.target.value)"
+            >
+              <option
+                [disabled]="true"
+                value="Account"
+                selected="selected"
+              >
+                Account
+              </option>
+              <ng-container *ngFor="let account of accounts">
+                <option [value]="account">{{ account }}</option>
+              </ng-container>
+            </select>
+          </div>
+          <div class="col-2">
+            <select
+              style="color: #1f36c7"
+              class="form-select select"
+              [(ngModel)]="selectedSmallC"
+              (change)="applyFilter2('smallC', $event.target.value)"
+            >
+              <option [disabled]="true" value="Small C">Small C</option>
+              <ng-container *ngFor="let small of smallC">
+                <option [value]="small">{{ small }}</option>
+              </ng-container>
+            </select>
+          </div>
+          <div class="col-2">
+            <select
+              style="color: #1f36c7"
+              class="form-select select"
+              [(ngModel)]="selectedBhp"
+              (change)="applyFilter2('bhp', $event.target.value)"
+            >
+              <option [disabled]="true" value="BHP tag" selected="selected">
+                BHP tag
+              </option>
+              <ng-container *ngFor="let bhp of bhps">
+                <option [value]="bhp">{{ bhp }}</option>
+              </ng-container>
+            </select>
+          </div>
+          <div class="col-1" style="margin-left: -17px">
+            <img
+              src="/assets/uicons/export_report.svg"
+              (click)="exportToCsv()"
+              style="height: 40px; width: 50px; padding-top: 2px; border: none"
+              class="btn"
+            />
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="table-container" #tableContainer>
+    <table mat-table [dataSource]="dataSourceForCV_Revision" class="mat-elevation-z8" matSort>
+      <ng-container *ngFor="let column of columnDefinitions" [matColumnDef]="column.columnDef">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ column.header }}
+          <img *ngIf="showTooltip.includes(column.header)" class=""
+          matTooltipPosition="below"
+          matTooltip="{{ tooltipMapping[column.header] }}"
+          style="margin-right: 10px; height: 14px; padding-left: 10px;"
+          src="assets/uicons/info_blue.svg" />
+        </th>
+        <td mat-cell *matCellDef="let row">{{ column.cell(row) }}</td>
+      </ng-container>
+  
+      <!-- Table header and rows -->
+      <tr mat-header-row *matHeaderRowDef="displayedColumns_forCV_Revision; sticky: true"></tr>
+      <tr mat-row *matRowDef="let row; columns: displayedColumns_forCV_Revision;"></tr>
+  
+      <!-- No data row -->
+      <tr class="mat-row" *matNoDataRow>
+        <td class="mat-cell" colspan="{{ displayedColumns_forCV_Revision.length }}">No data matching the filter "{{input?.value}}"</td>
+      </tr>
+    </table>
+  </div>
+    <!-- <mat-paginator [pageSizeOptions]="[25,50,75,100]" aria-label="Select page of users" (page)="onPageChange($event)"></mat-paginator> -->
+    <mat-paginator *ngIf="dataSourceForCV_Revision?.data?.length" 
+        #paginatorCV
+        [length]="dataSourceForCV_Revision?.data?.length"
+        [pageSizeOptions]="[25, 50, 75, 100]" 
+        showFirstLastButtons>
+    </mat-paginator>
+
+  </div>
+  @if(displayMessage.length == 0 && this.uploaded_Budget_Quarter&&this.uploaded_Budget_Quarter[0] == selectedQuarter_ForView){
+  <div  class="full-screen-container">
+    <div class="centered-content">
+      <label class="no-rords">No revisions done for this month</label>
+     
+      <button [hidden]="true" (click)="uploadCVFile()"
+        style="background: #1f36c7 !important; width: 40%; margin-top: 2%"
+        mat-raised-button class="btn btn-primary" type="button"> Add CV
+      </button>
+     
+    </div>
+  </div>
+  } @else {
+    <div *ngIf="!isUploadEnabled && displayMessage.length == 0" class="full-screen-container">
+      <div  class="centered-content">
+        <label class="no-rords">No records to show</label>     
+      </div>
+    </div>
+  }
+</div>
+
+@if(isLoading){
+  <div class="overlay">
+    <img src="assets/images/loadinggif/LoadingGIF.gif" alt="Loading..." class="loading-gif">
+  </div>
+  }
+<!-- POP Up's  -->
+
+<ng-template #addingcvFile>
+  <div class="modal-header">
+    <label class="modal-title pull-left" style="font-size: 15px !important; font-weight: 600 !important;">
+      Upload CV File
+  </label>
+    <span (click)="close1()">
+      <i class="bx bx-x" style="font-size: 20px; cursor: pointer;"></i>
+    </span>
+  </div>
+  <div class="modal-body">
+    <div class="row p-2">
+      <div class="col-9">
+        <label>Select Quarter</label>
+      </div>
+      <div class="col-3 d-flex justify-content-left">
+        <input style="margin-bottom: 6% !important; margin-right: 4%;" type="radio" checked /> 
+        <label style="margin-right: 2%; ">{{uploadableQuarter}}</label>
+      </div>
+    </div>
+    <div class="row p-2">
+      <div class="col-9">
+        <label>Select Month</label>
+      </div>
+      <div class="col-3 d-flex justify-content-left">
+        <input style="margin-bottom: 6% !important; margin-right: 4%;" type="radio" checked />
+        <label style="margin-right: 2%;">{{uploadableMonths}}</label>
+      </div>
+      <div>
+        <input
+          value="Upload file"
+          class="file-name"
+          style="width: 100%; border: 1px dotted; border-radius: 4px; padding: 1%"
+          type="file"
+          accept=".csv"
+          (change)="onFileSelected($event)"
+        />
+        <span style="position: absolute; top: 55%; right: 6%; transform: translateY(-50%);">
+          <li class="bx bx-upload" style="font-size: 23px;"></li>
+        </span>
+        <span style="display: none; background: white !important;">
+          <a href="assets/files/MRP_download.csv">
+            <input
+              class="p-1 mt-2 btn btn-primary unicolor"
+              style="border: 1px dotted; border-radius: 4px; width: 100%; text-decoration: underline;"
+              type="button"
+              value="Click here to download error file"
+            />
+          </a>
+        </span>
+      </div>
+    </div>
+  </div>
+  <div class="modal-footer">
+    <div>
+      <span style="display: flex; justify-content: center; color: #ff2828">{{errorMessage}}</span>
+    </div>
+    <button type="button" class="btn btn-primary" style="width: 25%; background: #1f36c7;"
+      (click)="close1(); clearError();">
+      Cancel
+    </button>
+    <button [disabled]="!isFileSelected"
+      type="button" class="btn btn-primary" style="width: 25%; background: #1f36c7;" (click)="uploadFile()">
+      Submit
+    </button>
+  </div>
+</ng-template>
+
+
+<!-- handel error 201 provide line to user to download the file  -->
+<ng-template #handelError_Link_201>
+  <div class="modal-content">
+    <div class="modal-header">
+      <h4 style="visibility: hidden" class="modal-title pull-left"></h4>
+      <span (click)="close1()">
+        <i class="bx bx-x" style="font-size: 20px; cursor: pointer;"></i>
+      </span>
+    </div>
+    <div class="modal-body pt-0">
+      <div class="row mt-3 justify-content-center align-items-center">
+        <img src="assets/images/icons/Warning _TTS.svg" height="50px" alt="Warning">
+      </div>
+      <div class="row mt-3 justify-content-center" style="font-weight: 600; font-size: 20px; color: #3f4143;">
+        Uploaded file contains error 
+      </div>
+      <div class="row mt-3 justify-content-center" style="font-size: 16px; font-weight: 400; color: #3f4143;">
+        Kindly take relevant actions (Mentioned in Error File) and re-upload the file. <br>
+        <span style="font-size: 16px; color: #3f4143; font-weight: 400; display: flex; justify-content: center; align-items: center;">
+           <!-- Take relevant action and re-upload the file. -->
+        </span>
+      </div>
+      <div class="row mt-3 justify-content-center" style="font-size: 16px; font-weight: 600; color: #3f4143;">
+        Number of lines with errors: {{ errorCount }}/{{ totalCount }}
+      </div>
+      <div class="d-flex mt-3 justify-content-center gap-4" style="margin-bottom: 6%;">
+        <a [href]="errorFilelink">
+          <button style="background: #1f36c7; font-size: 16px;" type="button" (click)="downloadSuccessToast();" class="btn btn-primary">
+            <i class="bx bx-download" style="font-size: 20px;"></i>
+            Download error file
+          </button>
+        </a>
+      </div>
+    </div>
+  </div>
+</ng-template>
+
+
+<!-- All the simple error's handle by this popup  -->
+<ng-template #simpleErrorModal_202>
+  <div class="modal-content">
+    <div class="modal-header">
+      <h4 style="visibility: hidden" class="modal-title pull-left"></h4>
+      <span (click)="modalRef.hide()">
+        <i class="bx bx-x" style="font-size: 20px; cursor: pointer;"></i>
+      </span>
+    </div>
+    <div class="modal-body" style="padding-top: 0px;">
+      <div class="row mt-3 justify-content-center align-items-center">
+        <img src="assets/images/icons/Warning _TTS.svg" height="50px" alt="Warning">
+      </div>
+          <div class="row mt-3 justify-content-center" style="font-weight: bold;">
+            {{ simpleerrorMessage }}
+          </div>    
+      <div class="d-flex mt-3 justify-content-center gap-4">
+        <button style="width: 20%; background: #1f36c7;" type="button" class="btn btn-primary" (click)="modalRef.hide()">
+          Ok
+        </button>
+      </div>
+    </div>
+  </div>
+</ng-template>
+
+<!-- Reupload popup -->
+
+<ng-template #uploadingAnotherFile>
+  <div class="modal-content">
+    <div class="modal-header">
+      <h4 style="visibility: hidden" class="modal-title pull-left"></h4>
+      <span (click)="modalRef.hide()">
+        <i class="bx bx-x" style="font-size: 20px; cursor: pointer;"></i>
+      </span>
+    </div>
+    <div class="modal-body" style="padding-top: 0px; margin-bottom: 30px;">
+      <div class="row mt-3 justify-content-center align-items-center">
+        <img src="assets/images/icons/Warning _TTS.svg" height="50px" alt="Warning">
+      </div>
+
+      <div class="row mt-3 justify-content-center text-center" style="font-weight: bold;">
+        <div class="col-12">
+          Uploading another file will remove the existing data,
+        </div>
+        <div class="col-12">
+          as it is not signed off
+        </div>
+      </div>
+      
+
+      <div class="d-flex mt-3 justify-content-center gap-4">
+        <button
+        type="button"
+        class="btn btn-primary"
+        style="width: 25%; background: #1f36c7;"
+        (click)="delete_CV_Revision();">
+        Proceed
+      </button>
+      <button type="button" class="btn btn-primary" style="width: 25%; background: #1f36c7;" (click)="close1()">
+        Dismiss
+      </button>
+      </div>
+    </div>
+  </div>
+</ng-template>
+
+<!-- Signing off popup -->
+
+<ng-template #sendingForSignOff>
+  <div class="modal-content">
+    <div class="modal-header">
+      <h4 style="visibility: hidden" class="modal-title pull-left"></h4>
+      <span (click)="modalRef.hide()">
+        <i class="bx bx-x" style="font-size: 20px; cursor: pointer;"></i>
+      </span>
+    </div>
+    <div class="modal-body">
+      <div class="row justify-content-center align-items-center">
+        <img src="assets/images/icons/Sucess.svg" height="50px" alt="Success">
+      </div>
+      <div class="row mt-3 justify-content-center" style="padding-bottom: 2%; font-weight: 600; font-size: 20px; color: #3f4143;">
+        You have signed off the CV Change
+      </div>
+              
+      <div class="col-12 row mt-3" style="font-size: 16px; font-weight: 600; color:#3f4143; margin-left: 3%;">
+        <div class="col-6">
+          Month
+        </div>
+        <div class="col-2">:</div>
+        <div class="col-4" style="font-size: 16px; font-weight: 400; color:#3f4143" >
+          <p>{{ SingOffed_month }}</p>
+        </div>
+      </div>
+      <div class="col-12 row mt-3 " style="font-size: 16px; font-weight: 600; color:#3f4143; margin-left: 3%; ">
+        <div class="col-6">
+          Approval Cutoff Date
+        </div>
+        <div class="col-2" >:</div>
+        <div class="col-4" style="font-size: 16px; font-weight: 400; color:#3f4143" >
+          <p>{{ cut_off_date }}</p>
+        </div>
+      </div>
+      <div class="row mt-3 justify-content-center" style="font-weight: 400; font-size: 16px; color: #3f4143;">
+        <span class="d-flex justify-content-center" >
+          <img matTooltip="test" height="22px" style="padding-right: 1%;" src="assets/uicons/info_blue.svg" alt="info">
+          Once approved, updated changes can be viewed on </span>
+        <span class="d-flex justify-content-center">CV Revision page under the revision tab</span>
+      </div> 
+
+      <div class="d-flex mt-3 justify-content-center gap-4" style="margin-bottom: 6%;">
+        <button style="width: 25%; background: #1f36c7;" type="button" class="btn btn-primary" (click)="onTriggerMethod(dataforSignOff_Refresh);close();">
+          OK
+        </button>
+        <button style="width: 25%; background: #1f36c7;" type="button" class="btn btn-primary" (click)="ChangeNavigation()">
+          Track Request
+        </button>
+      </div>
+    </div>
+  </div>
+</ng-template>
+
+<ng-template #ConfirmSignOff>
+  <div class="modal-content">
+    <div class="modal-header">
+      <h4 style="visibility: hidden" class="modal-title pull-left"></h4>
+      <span style="display: none;" (click)="modalRef.hide()">
+        <i class="bx bx-x" style="font-size: 20px; cursor: pointer;"></i>
+      </span>
+    </div>
+    <div class="modal-body" style="padding-top: 0px; margin-bottom: 30px;">
+      <div class="row mt-3 justify-content-center align-items-center">
+        <img src="assets/images/icons/Warning _TTS.svg" height="50px" alt="Warning">
+      </div>
+      <div class="row mt-3 justify-content-center" style="font-weight: bold; font-size: large;">
+           You are signing off the CV Change
+      </div>
+      <div class="col-12 row mt-3 " style="font-size: 16px; font-weight: 600; color:#3f4143; margin-left: 3%; ">
+          <div class="col-4 d-flex justify-content-end">
+            Month
+          </div>
+          <div class="col-3 d-flex justify-content-center" >:</div>
+          <div class="col-4" style="font-size: 16px; font-weight: 400; color:#3f4143" >
+            <p>{{ uploadableMonths }}</p>
+          </div>
+      </div>
+        
+      <div class="d-flex mt-3 justify-content-center gap-4"> 
+        <button type="button" class="btn btn-primary" style="width: 25%; background: #1f36c7;" (click)="SignOff_CV();close1(); ">
+          Confirm
+        </button>
+      <button type="button" class="btn btn-primary" style="width: 25%; background: #1f36c7;" (click)="close1();">
+          Dismiss
+      </button>
+      </div>
+    </div>
+  </div>
+</ng-template>
+
+<ng-template #CheckCVDecreasedTemplate>
+  <div class="modal-content">
+    <div class="modal-header">
+      <h4 style="visibility: hidden" class="modal-title pull-left"></h4>
+      <span (click)="modalRef.hide()">
+        <i class="bx bx-x" style="font-size: 20px; cursor: pointer;"></i>
+      </span>
+    </div>
+    <div class="modal-body" style="padding-top: 0px; margin-bottom: 30px;">
+      <div class="row mt-3 justify-content-center align-items-center">
+        <img src="assets/images/icons/Warning _TTS.svg" height="50px" alt="Warning">
+      </div>
+      <div class="row mt-3 justify-content-center" style="font-weight: bold; font-size: large;">
+        Following combinations have lower CV values than DP values. 
+        <span class="second">
+          Do you want to proceed with signoff?
+           </span>
+      </div>
+      <div class="table-responsive mt-3" style="overflow-x: hidden; overflow-y: scroll; min-height: 50px; max-height: 150px;">
+        <!-- <cdk-virtual-scroll-viewport itemSize="50" class="table-responsive" style="height: 200px;"> -->
+          <table class="pop-up-table" >
+            <thead class="sticky-header">
+              <tr>
+               
+                <th>Account</th>
+                <th>Small C</th>
+                <th>BHP Tag</th>
+                <th>Month</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let data of CVRevsionDecreasedAccList">
+               
+                <td>{{ data.account }}</td>
+                <td>{{ data.small_c }}</td>
+                <td>{{ data.bhp_tag }}</td>
+                <td>{{ data.month.join(',') }}</td>
+              </tr>
+            </tbody>
+          </table>
+        <!-- </cdk-virtual-scroll-viewport> -->
+      </div>
+        
+      <div class="d-flex mt-3 justify-content-center gap-4"> 
+        <button type="button" class="btn btn-primary" style="width: 25%; background: #1f36c7;" (click)="SignOff_CV();close1(); ">
+          SignOff
+        </button>
+      <button type="button" class="btn btn-primary" style="width: 25%; background: #1f36c7;" (click)="close1();">
+          Modify CV
+      </button>
+      </div>
+    </div>
+  </div>
+</ng-template>

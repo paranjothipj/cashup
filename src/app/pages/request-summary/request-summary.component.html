@@ -1,0 +1,2889 @@
+<mat-tab-group [(selectedIndex)]="selectedTabIndex" (selectedTabChange)="onTabChange($event)">
+  <mat-tab label="Approved">
+    <!-- <div><button  (click)="open_CvRevisionApprove();">
+        test
+    </button></div> -->
+    @if(displayMessage_From_API?.length > 0){
+      <div class="container-fluid mt-2" style="border: 1px solid #e9ebef; border-radius: 8px; min-height: 300px;font-size: 25px;font-weight: 600;">    
+        <div class="center-container">
+          <div class="d-flex flex-column justify-content-center align-items-center nodata-display">
+            <label for="">{{displayMessage_From_API}}</label> 
+          </div>
+        </div>
+      </div>
+    } 
+    <div [hidden]="displayMessage_From_API?.length > 0">      
+      <div class="container-fluid mt-2" style="border: 1px solid #e9ebef; border-radius: 8px;">    
+          <div>
+            <div style="display: flex; justify-content: space-between; margin-bottom: 1%;">
+              <li class="bx bx-search" style="position: absolute; margin-top: 2%; margin-left: 1%;"></li>
+              <input style="width: 50%; margin-top: 1%; padding-left: 3%; border: 1px solid #1F36C7" type="text" class="form-control unicolor" (keyup)="filterfor_ParentTable($event.target.value)" placeholder="Search for Flipkart, 35093,..">
+            </div>
+            <div class="table-container" #tableContainer>
+              <table style="cursor: pointer;" mat-table [dataSource]="dataSource" class="mat-elevation-z8" matSort>
+                <!-- Month Column -->
+                <ng-container matColumnDef="request_id">
+                  <th mat-header-cell *matHeaderCellDef mat-sort-header mat-sort-header  class="resize-header" [style.width.px]="columnWidths[column]"> Request ID
+                    <span class="resize-handle" (mousedown)="onResizeStart($event, column)"></span>
+                  </th>
+                  <td mat-cell *matCellDef="let row" [matTooltip]="row.request_id"> {{row.request_id}}                
+                  </td>
+                </ng-container>
+
+                <ng-container matColumnDef="request_type">
+                  <th mat-header-cell *matHeaderCellDef mat-sort-header mat-sort-header  class="resize-header" [style.width.px]="columnWidths[column]"> Request Type
+                    <span class="resize-handle" (mousedown)="onResizeStart($event, column)"></span>
+                  </th>
+                  <td mat-cell *matCellDef="let row" [matTooltip]="row.request_type"> {{row.request_type}}                
+                  </td>
+                </ng-container>
+
+                <ng-container matColumnDef="email_id">
+                  <th mat-header-cell *matHeaderCellDef mat-sort-header mat-sort-header [class.hidden]="requester_hide"  class="resize-header" [style.width.px]="columnWidths[column]"> Requester
+                    <span class="resize-handle" (mousedown)="onResizeStart($event, column)"></span>
+                  </th>
+                  <td mat-cell *matCellDef="let row" [matTooltip]="row.email_id" [class.hidden]="requester_hide"> 
+                    {{ row.email_id.length > 15 ? row.email_id.substring(0, 15) + '...' : row.email_id }}               
+                  </td>
+                </ng-container>
+                <ng-container matColumnDef="approver_id">
+                  <th mat-header-cell *matHeaderCellDef mat-sort-header mat-sort-header  class="resize-header" [class.hidden]="approver_hide" [style.width.px]="columnWidths[column]"> Approver
+                    <span class="resize-handle" (mousedown)="onResizeStart($event, column)"></span>
+                  </th>
+                  <td mat-cell *matCellDef="let row" [matTooltip]="row.approver_id" [class.hidden]="approver_hide"> {{ row.approver_id?.length > 15 ? row?.approver_id.substring(0, 15) + '...' : row?.approver_id }}                
+                  </td>
+                </ng-container>
+                <ng-container matColumnDef="sub_category">
+                  <th mat-header-cell *matHeaderCellDef mat-sort-header mat-sort-header  class="resize-header" [style.width.px]="columnWidths[column]"> Small C 
+                    <span class="resize-handle" (mousedown)="onResizeStart($event, column)"></span>
+                  </th>
+                  <td mat-cell *matCellDef="let row" [matTooltip]="row.sub_category">
+                    {{ row.sub_category && row.sub_category?.length > 15 ? row.sub_category.substring(0, 15) + '...' : row.sub_category }}
+                  </td>
+                </ng-container>
+                <ng-container matColumnDef="csp_segment">
+                  <th mat-header-cell *matHeaderCellDef mat-sort-header mat-sort-header  class="resize-header" [style.width.px]="columnWidths[column]"> Account
+                    <span class="resize-handle" (mousedown)="onResizeStart($event, column)"></span>
+                  </th>
+                  <td mat-cell *matCellDef="let row" [matTooltip]="row.csp_segment"> 
+                    {{ row.csp_segment?.length > 15 ? row.csp_segment.substring(0, 15) + '...' : row.csp_segment }}               
+                  </td>
+                </ng-container>
+                <ng-container matColumnDef="requested_date">
+                  <th mat-header-cell *matHeaderCellDef mat-sort-header mat-sort-header  class="resize-header" [style.width.px]="columnWidths[column]"> Requested Date 
+                    <span class="resize-handle" (mousedown)="onResizeStart($event, column)"></span>
+                  </th>
+                  <td mat-cell *matCellDef="let row" [matTooltip]="row.requested_date"> {{row.requested_date}}                
+                  </td>
+                </ng-container>
+                <ng-container matColumnDef="action_date">
+                  <th mat-header-cell *matHeaderCellDef mat-sort-header mat-sort-header  class="resize-header" [style.width.px]="columnWidths[column]"> Action Date 
+                    <span class="resize-handle" (mousedown)="onResizeStart($event, column)"></span>
+                  </th>
+                  <td mat-cell *matCellDef="let row" [matTooltip]="row.action_date"> {{row.action_date}}                
+                  </td>
+                </ng-container>                
+                <ng-container matColumnDef="reason">
+                  <th mat-header-cell *matHeaderCellDef mat-sort-header mat-sort-header style="display: none !important;"  class="resize-header" [style.width.px]="columnWidths[column]"> Reason 
+                    <span class="resize-handle" (mousedown)="onResizeStart($event, column)"></span>
+                  </th>
+                  <td mat-cell *matCellDef="let row" [matTooltip]="row.reason" style="display: none !important;"> {{row.reason}}                
+                  </td>
+                </ng-container>
+                <ng-container matColumnDef="status">
+                  <th mat-header-cell *matHeaderCellDef mat-sort-header mat-sort-header  class="resize-header" [style.width.px]="columnWidths[column]"> Status 
+                    <span class="resize-handle" (mousedown)="onResizeStart($event, column)"></span>
+                  </th>
+                  <td mat-cell *matCellDef="let row" [matTooltip]="row.status"> {{row.status}}                
+                  </td>
+                </ng-container>
+                <ng-container matColumnDef="action">
+                  <th mat-header-cell *matHeaderCellDef mat-sort-header mat-sort-header  class="resize-header" [style.width.px]="columnWidths[column]"> Action 
+                    <span class="resize-handle" (mousedown)="onResizeStart($event, column)"></span>
+                  </th>
+                  <td mat-cell *matCellDef="let row" [matTooltip]=""> 
+                    @if(!Showfilter_dataApproved){
+                      <img (click)="applyFilterForParent_View(row,'')" src="assets/images/icons/view.svg" alt="view">
+                    }
+                    @else{
+                      <img (click)="applyFilterForParent_Hide(row.request_id)" src="assets/images/icons/Hide.svg" alt="hide"> &nbsp; &nbsp;
+                      <img (click)="applyFilterForParent_Hide(row.request_id)" src="assets/uicons/red_cross.svg" alt="close">
+                    }
+                </td>
+                </ng-container> 
+                <tr mat-header-row *matHeaderRowDef="displayedColumns_forParent; sticky: true"></tr>
+                <tr mat-row *matRowDef="let row; columns: displayedColumns_forParent;"></tr>          
+                <!-- Row shown when there is no matching data. -->
+                <tr class="mat-row" *matNoDataRow>
+                  <td class="mat-cell" colspan="8">No data matching the filter "{{input?.value}}"</td>
+                </tr>
+              </table>
+            </div> 
+            @if(OnClickrequestType != 'BUDGET SIGNOFF'){
+              <mat-paginator [length]="bhp_header?.length" #paginatorA [pageSizeOptions]="[25,50,75,100]" showFirstLastButtons aria-label="Select page of users"></mat-paginator>
+            }
+          </div>
+      </div>
+      <div [hidden]="(!Showfilter_dataApproved&&OnClickrequestType != 'BHP') || dataSourceForApproved?.data?.length==0 ||OnClickrequestType == 'BUDGET SIGNOFF'" class="container-fluid mt-2" style="border: 1px solid #e9ebef; border-radius: 8px;">    
+        <div>
+          <div style="display: flex; justify-content: space-between; margin-bottom: 1%;">
+            <li class="bx bx-search" style="position: absolute; margin-top: 2%; margin-left: 1%;"></li>
+            <input style="width: 50%; margin-top: 1%; padding-left: 3%; border: 1px solid #1F36C7" type="text" class="form-control unicolor" (keyup)="filterfor_ChildTable($event.target.value)" placeholder="Search for Flipkart, 35093,..">
+            <img matTooltip="Download Report" src="/assets/uicons/export_report.svg" 
+              (click)="exportToCsv()">
+          </div>
+          <div class="table-container" #tableContainer>
+            <table style="cursor: pointer;" mat-table [dataSource]="dataSourceForApproved" class="mat-elevation-z8 full-width-table" matSort>
+              <ng-container matColumnDef="customer_name">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header mat-sort-header  class="resize-header" [style.width.px]="columnWidths[column]"> Account  
+                  <span class="resize-handle" (mousedown)="onResizeStart($event, column)"></span>
+                </th>
+                <td mat-cell *matCellDef="let row" [matTooltip]="row.customer_name"> {{row.customer_name}}
+                </td>
+              </ng-container>
+              <ng-container matColumnDef="basepack">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header mat-sort-header  class="resize-header" [style.width.px]="columnWidths[column]"> Basepack 
+                  <span class="resize-handle" (mousedown)="onResizeStart($event, column)"></span>
+                </th>
+                <td mat-cell *matCellDef="let row" [matTooltip]="row.basepack"> 
+                  {{row.basepack}}
+                </td>
+              </ng-container>
+              <ng-container matColumnDef="basepack_desc">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header mat-sort-header  class="resize-header" [style.width.px]="columnWidths[column]"> BP Desc
+                  <span class="resize-handle" (mousedown)="onResizeStart($event, column)"></span>
+                </th>
+                <td mat-cell *matCellDef="let row" [matTooltip]="row.basepack_desc"> 
+                  {{ row.basepack_desc?.length > 15 ? row.basepack_desc.substring(0, 15) + '...' : row.basepack_desc }}
+                </td>
+              </ng-container>
+              <ng-container matColumnDef="business_unit">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header mat-sort-header  class="resize-header" [style.width.px]="columnWidths[column]"> Business Unit 
+                  <span class="resize-handle" (mousedown)="onResizeStart($event, column)"></span>
+                </th>
+                <td mat-cell *matCellDef="let row" [matTooltip]="row.business_unit"> {{ row.business_unit?.length > 15 ? row.business_unit.substring(0, 15) + '...' : row.business_unit }}
+                  
+                </td>
+              </ng-container>
+              <ng-container matColumnDef="sub_category">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header mat-sort-header  class="resize-header" [style.width.px]="columnWidths[column]"> Small C 
+                  <span class="resize-handle" (mousedown)="onResizeStart($event, column)"></span>
+                </th>
+                <td mat-cell *matCellDef="let row" [matTooltip]="row.sub_category"> {{ row.sub_category?.length > 15 ? row.sub_category?.substring(0, 15) + '...' : row.sub_category }}
+                </td>
+              </ng-container>
+              <ng-container matColumnDef="csp_segment">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header mat-sort-header  class="resize-header" [style.width.px]="columnWidths[column]"> CSP Segment 
+                  <span class="resize-handle" (mousedown)="onResizeStart($event, column)"></span>
+                </th>
+                <td mat-cell *matCellDef="let row" [matTooltip]="row.csp_segment"> 
+                  {{ row.csp_segment?.length > 15 ? row.csp_segment.substring(0, 15) + '...' : row.csp_segment }}
+                </td>
+              </ng-container>          
+              <ng-container matColumnDef="quarter">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header mat-sort-header  class="resize-header" [style.width.px]="columnWidths[column]"> Quarter 
+                  <span class="resize-handle" (mousedown)="onResizeStart($event, column)"></span>
+                </th>
+                <td mat-cell *matCellDef="let row" [matTooltip]="row.quarter"> 
+                  {{ row.quarter}}
+                </td>
+              </ng-container>          
+              <ng-container matColumnDef="month">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header mat-sort-header  class="resize-header" [style.width.px]="columnWidths[column]"> Month
+                  <span class="resize-handle" (mousedown)="onResizeStart($event, column)"></span>
+                </th>
+                <td mat-cell *matCellDef="let row" [matTooltip]="row.month"> 
+                  {{ row.month?.length > 15 ? row.month.substring(0, 15) + '...' : row.month }}
+                </td>
+              </ng-container>          
+              <ng-container matColumnDef="year">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header mat-sort-header  class="resize-header" [style.width.px]="columnWidths[column]"> Year
+                  <span class="resize-handle" (mousedown)="onResizeStart($event, column)"></span>
+                </th>
+                <td mat-cell *matCellDef="let row" [matTooltip]="row.year"> 
+                  {{ row.year}}
+                </td>
+              </ng-container>
+              <ng-container matColumnDef="exception_type">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header mat-sort-header  class="resize-header" [style.width.px]="columnWidths[column]" [ngClass]="foundIsexpectionHeader? '' : 'hidden'"> Remarks 
+                  <span class="resize-handle" (mousedown)="onResizeStart($event, column)"></span>
+                </th>
+                <td mat-cell *matCellDef="let row" [matTooltip]="row.exception_type" [ngClass]="foundIsexpectionHeader? '' : 'hidden'"> 
+                  {{ row.exception_type? row.exception_type: ''}}
+                </td>
+              </ng-container>
+              <tr mat-header-row *matHeaderRowDef="displayedColumns_forChild; sticky: true"></tr>
+              <tr mat-row *matRowDef="let row; columns: displayedColumns_forChild;"></tr>          
+              <!-- Row shown when there is no matching data. -->
+              <tr class="mat-row" *matNoDataRow>
+                <td class="mat-cell" colspan="8">No data matching the filter "{{input?.value}}"</td>
+              </tr>
+            </table>
+          </div>  
+          @if(OnClickrequestType != 'BUDGET SIGNOFF'){
+            <mat-paginator #php_details_approved_paginator [length]="php_details_approved_paginator?.data?.length" [pageSizeOptions]="[25,50,75,100]" showFirstLastButtons></mat-paginator>
+          }
+        </div>
+      </div>
+      @if(Showfilter_dataApproved && OnClickrequestType == 'BUDGET SIGNOFF'){
+        <div class="container-fluid mt-2" style="border: 1px solid #e9ebef; border-radius: 8px;">
+          @if (!showReraise)  {
+            <div class="page-header">
+              <h2 style="font-weight: 600;color: #1F36C7;">Approved CSP Segment(s)</h2>
+              <a type="button" class="request-snapshot-link" (click)="openSnapshot()">Request Snapshot</a>        
+            </div>
+          }  
+          <div class="page-header-val-laks" ><span ><h3 class="budget">Value in lakhs</h3> </span></div>     
+          <div class="table-container" #tableContainer>        
+          <div *ngFor="let request of budget_details" class="request-container">
+            <div class="header-container">
+              <!-- <input type="checkbox" (click)="selectAllRows($event.target.checked)" [checked] = "headerCheck" class="custom-checkbox"> -->
+              <h3 class="budget">Request ID : {{request.request_id}}</h3>
+              <h3 *ngIf="UserRoleId==2&&apiresponse.data.pod_count.pod_count.length>0" style="margin-left: 30px !important;" class="budget ml-3">POD submitted : {{apiresponse.data.pod_count.pod_count}}</h3>
+            </div>
+            <table mat-table [dataSource]="request.data" class="mat-elevation-z8 custom-table" style="border-collapse: collapse !important">
+              <!-- CSP BU Manager Column -->
+              <ng-container matColumnDef="csp_bu_name">
+                <th mat-header-cell *matHeaderCellDef> CSP BU Manager </th>
+                <td mat-cell *matCellDef="let element"> {{element.csp_bu_name}} </td>
+              </ng-container>    
+              <!-- CSP BU segment Column -->
+              <ng-container matColumnDef="csp_segment">
+                <th mat-header-cell *matHeaderCellDef> CSP BU segment </th>
+                <td mat-cell *matCellDef="let element"> {{element.csp_segment}} </td>
+              </ng-container>    
+              <!-- BHP tag Column -->
+              <ng-container matColumnDef="bhp_type">
+                <th mat-header-cell *matHeaderCellDef> BHP tag </th>
+                <td mat-cell *matCellDef="let element"> {{element.bhp_type}} </td>
+              </ng-container> 
+              <!-- TTS Columns -->
+              <ng-container matColumnDef="tts_m1">
+                <th mat-header-cell *matHeaderCellDef> % TTS M1 </th>
+                <td mat-cell *matCellDef="let element" class="text-end">  {{element.tts_m1}} </td>
+              </ng-container>    
+              <ng-container matColumnDef="tts_m2">
+                <th mat-header-cell *matHeaderCellDef> % TTS M2 </th>
+                <td mat-cell *matCellDef="let element" class="text-end"> {{element.tts_m2}} </td>
+              </ng-container>    
+              <ng-container matColumnDef="tts_m3">
+                <th mat-header-cell *matHeaderCellDef> % TTS M3 </th>
+                <td mat-cell *matCellDef="let element" class="text-end"> {{element.tts_m3}} </td>
+              </ng-container>    
+              <ng-container matColumnDef="tts_qtr">
+                <th mat-header-cell *matHeaderCellDef> % TTS Qtr </th>
+                <td mat-cell *matCellDef="let element" class="text-end"> {{element.tts_qtr}} </td>
+              </ng-container>    
+              <!-- Budget Columns -->
+              <ng-container matColumnDef="m1_budget">
+                <th mat-header-cell *matHeaderCellDef> M1 Budget</th>
+                <td mat-cell *matCellDef="let element" class="text-end"> {{element.m1_budget}} </td>
+              </ng-container>    
+              <ng-container matColumnDef="m2_budget">
+                <th mat-header-cell *matHeaderCellDef> M2 Budget</th>
+                <td mat-cell *matCellDef="let element" class="text-end"> {{element.m2_budget}} </td>
+              </ng-container>    
+              <ng-container matColumnDef="m3_budget">
+                <th mat-header-cell *matHeaderCellDef> M3 Budget</th>
+                <td mat-cell *matCellDef="let element" class="text-end"> {{element.m3_budget}} </td>
+              </ng-container>    
+              <ng-container matColumnDef="total_budget">
+                <th mat-header-cell *matHeaderCellDef> Total Budget</th>
+                <td mat-cell *matCellDef="let element" class="text-end"> {{element.total_budget}} </td>
+              </ng-container>    
+              <ng-container matColumnDef="m1_mgp">
+                <th mat-header-cell *matHeaderCellDef> M1 MGP </th>
+                <td mat-cell *matCellDef="let element" class="text-end"> {{element.m1_mgp}} </td>
+              </ng-container>    
+              <ng-container matColumnDef="m2_mgp">
+                <th mat-header-cell *matHeaderCellDef> M2 MGP </th>
+                <td mat-cell *matCellDef="let element" class="text-end"> {{element.m2_mgp}} </td>
+              </ng-container>    
+              <ng-container matColumnDef="m3_mgp">
+                <th mat-header-cell *matHeaderCellDef> M3 MGP </th>
+                <td mat-cell *matCellDef="let element" class="text-end"> {{element.m3_mgp}} </td>
+              </ng-container>    
+              <ng-container matColumnDef="total_qgp">
+                <th mat-header-cell *matHeaderCellDef> Total QGP </th>
+                <td mat-cell *matCellDef="let element" class="text-end"> {{element.total_qgp}} </td>
+              </ng-container>    
+              <!-- Header and Row Declarations -->
+              <tr mat-header-row *matHeaderRowDef="budgetDisplayedColumns; sticky: true"></tr>
+              <tr mat-row *matRowDef="let row; columns: budgetDisplayedColumns;" [ngClass]="{'highlight-row': row.bhp_type === 'ALL'}"></tr>
+            </table>
+          </div>
+          </div>
+        </div>
+      }
+      @if(OnClickrequestType == 'CV REVISION' && Showfilter_dataApproved){
+        <div  class="container-fluid mt-2" style="border: 1px solid #e9ebef; border-radius: 8px;"> 
+          @if (UserRoleId =='5')  {
+            <div class="page-header">
+              <h2 style="font-weight: 600;color: #1F36C7;">CV Detailed request</h2>
+              <a type="button" class="request-snapshot-link" (click)="openCvSnapshot()">Request Snapshot</a>        
+            </div>
+          }     
+          <div>
+            <div style="display: flex; justify-content: space-between; margin-bottom: 1%;">
+              <div style="display: flex; align-items: center; margin-top: 1%; width:50%">
+                <div style="position: relative; width: 100%;">
+                  <i class="bx bx-search" style="position: absolute; top: 50%; left: 1%; transform: translateY(-50%);"></i>
+                  <input style="width: 100%; padding-left: 2.5em; border: 1px solid #1F36C7" type="text" class="form-control unicolor" (keyup)="filterfor_ChildTable_CV($event.target.value)" placeholder="Search for Flipkart, 35093,..">
+                </div>
+              </div>             
+              <img matTooltip="Download Report" src="/assets/uicons/export_report.svg" 
+              (click)="exportToCsv()"
+              style="height:40px; width: 50px; margin-top: 1%; border: none;" class="btn " />
+            </div>
+            <div class="table-container" #tableContainer [hidden]="dataSourceForPending_CV?.data?.length == 0">
+              <table style="cursor: pointer;" mat-table [dataSource]="dataSourceForPending_CV" class="mat-elevation-z8" matSort>
+                <!-- Dynamically create columns -->
+                <ng-container *ngFor="let column of columnDefinitions" [matColumnDef]="column.columnDef">
+                  <th mat-header-cell *matHeaderCellDef mat-sort-header class="resize-header">
+                    {{ column.header }}
+                    <span class="resize-handle" (mousedown)="onResizeStart($event, column.columnDef)"></span>
+                  </th>
+                  <td mat-cell *matCellDef="let row" [matTooltip]="row[column.columnDef]">
+                    <!-- Check if the column is checkbox -->
+                    <ng-container *ngIf="column.columnDef === 'checkbox'">
+                      <input type="checkbox" [checked]="row.checkbox === 1" (change)="onCheckboxChange_CV($event.target.checked, row)" />
+                    </ng-container>
+                    <!-- Display data for other columns -->
+                    <ng-container *ngIf="column.columnDef !== 'checkbox'">
+                      {{ getFormatValue(column.cell(row),column.columnDef) }}
+                    </ng-container>
+                  </td>
+                </ng-container>
+                <!-- Table header and rows -->
+                <tr mat-header-row *matHeaderRowDef="displayedColumns_forChild_CV; sticky: true"></tr>
+                <tr mat-row *matRowDef="let row; columns: displayedColumns_forChild_CV;"></tr>
+                <!-- No data row -->
+                <tr class="mat-row" *matNoDataRow>
+                  <td class="mat-cell" colspan="{{ displayedColumns_forChild_CV.length }}">No data matching the filter "{{input?.value}}"</td>
+                </tr>
+              </table>
+            </div>
+            <mat-paginator [hidden]="dataSourceForPending_CV?.data?.length == 0" #php_details_pending_paginatorCV
+              [length]="dataSourceForPending_CV?.data?.length"
+              [pageSizeOptions]="[25, 50, 75, 100]" 
+              showFirstLastButtons>
+            </mat-paginator>
+          </div>
+        </div>
+      }
+      <!--Event Extension Start-->
+      @if(OnClickrequestType == 'EVENT EXTENSION' && Showfilter_dataApproved){
+        <div  class="container-fluid mt-2" style="border: 1px solid #e9ebef; border-radius: 8px;">    
+          <div>
+            <div style="display: flex; justify-content: space-between; margin-bottom: 1%;">
+              <div style="display: flex; align-items: center; margin-top: 1%; width:50%">
+                <div style="position: relative; width: 100%;">
+                  <i class="bx bx-search" style="position: absolute; top: 50%; left: 1%; transform: translateY(-50%);"></i>
+                  <input style="width: 100%; padding-left: 2.5em; border: 1px solid #1F36C7" type="text" class="form-control unicolor" (keyup)="filterfor_ChildTable_CV($event.target.value)" placeholder="Search for Flipkart, 35093,..">
+                </div>
+              </div>             
+              <img matTooltip="Download Report" src="/assets/uicons/export_report.svg" 
+              (click)="exportToCsv()"
+              style="height:40px; width: 50px; margin-top: 1%; border: none;" class="btn " />
+            </div>
+            <div class="table-container" #tableContainer [hidden]="dataSourceForPending_CV?.data?.length == 0">
+              <table style="cursor: pointer;" mat-table [dataSource]="dataSourceForPending_CV" class="mat-elevation-z8" matSort>
+                <!-- Dynamically create columns -->
+                <ng-container *ngFor="let column of columnDefinitions" [matColumnDef]="column.columnDef">
+                  <th mat-header-cell *matHeaderCellDef mat-sort-header class="resize-header">
+                    {{ column.header }}
+                    <span class="resize-handle" (mousedown)="onResizeStart($event, column.columnDef)"></span>
+                  </th>
+                  <td mat-cell *matCellDef="let row" [matTooltip]="row[column.columnDef]">
+                    <!-- Check if the column is checkbox -->
+                    <ng-container *ngIf="column.columnDef === 'checkbox'">
+                      <input type="checkbox" [checked]="row.checkbox === 1" (change)="onCheckboxChange_CV($event.target.checked, row)" />
+                    </ng-container>
+                    <!-- Display data for other columns -->
+                    <ng-container *ngIf="column.columnDef !== 'checkbox'">
+                      {{ column.cell(row) }}
+                    </ng-container>
+                  </td>
+                </ng-container>
+                <!-- Table header and rows -->
+                <tr mat-header-row *matHeaderRowDef="displayedColumns_forChild_CV; sticky: true"></tr>
+                <tr mat-row *matRowDef="let row; columns: displayedColumns_forChild_CV;"></tr>
+                <!-- No data row -->
+                <tr class="mat-row" *matNoDataRow>
+                  <td class="mat-cell" colspan="{{ displayedColumns_forChild_CV.length }}">No data matching the filter "{{input?.value}}"</td>
+                </tr>
+              </table>
+            </div>
+            <mat-paginator [hidden]="dataSourceForPending_CV?.data?.length == 0" #php_details_pending_paginatorCV
+              [length]="dataSourceForPending_CV?.data?.length"
+              [pageSizeOptions]="[25, 50, 75, 100]" 
+              showFirstLastButtons>
+            </mat-paginator>
+          </div>
+        </div>
+      }
+       <!--Event Extension Start-->
+      @if(OnClickrequestType == 'BUDGET REVISION' && Showfilter_dataApproved){
+        <div  class="container-fluid mt-2" style="border: 1px solid #e9ebef; border-radius: 8px;">    
+          <div>
+            <div style="display: flex; justify-content: space-between; margin-bottom: 1%;">
+              <div style="display: flex; align-items: center; margin-top: 1%; width:50%">
+                <div style="position: relative; width: 100%;">
+                  <i class="bx bx-search" style="position: absolute; top: 50%; left: 1%; transform: translateY(-50%);"></i>
+                  <input style="width: 100%; padding-left: 2.5em; border: 1px solid #1F36C7" type="text" class="form-control unicolor" (keyup)="filterfor_ChildTable_CV($event.target.value)" placeholder="Search for Flipkart, 35093,..">
+                </div>
+              </div>             
+              <img matTooltip="Download Report" src="/assets/uicons/export_report.svg" 
+              (click)="exportToCsv()"
+              style="height:40px; width: 50px; margin-top: 1%; border: none;" class="btn " />
+            </div>
+            <div class="table-container" #tableContainer [hidden]="dataSourceForPending_BudgetRevision?.data?.length == 0">
+              <table style="cursor: pointer;" mat-table [dataSource]="dataSourceForPending_BudgetRevision" class="mat-elevation-z8" matSort>
+
+                <!-- Dynamically create columns -->
+                <ng-container *ngFor="let column of columnDefinitions" [matColumnDef]="column.columnDef">
+                  <th mat-header-cell *matHeaderCellDef mat-sort-header class="resize-header">
+                    {{ column.header }}
+                    <span class="resize-handle" (mousedown)="onResizeStart($event, column.columnDef)"></span>
+                  </th>
+                  <td mat-cell *matCellDef="let row" [matTooltip]="row[column.columnDef]">
+                    <!-- Check if the column is checkbox -->
+                    <!-- <ng-container *ngIf="column.columnDef === 'checkbox'"> -->
+                      <!-- <input type="checkbox" [checked]="row.checkbox === 1" (change)="onCheckboxChange_CV($event.target.checked, row)" /> -->
+                    <!-- </ng-container> -->
+                    <!-- Display data for other columns -->
+                    <ng-container *ngIf="column.columnDef !== 'checkbox'">
+                      {{ column.cell(row) }}
+                    </ng-container>
+                  </td>
+                </ng-container>
+                <!-- Table header and rows -->
+                <tr mat-header-row *matHeaderRowDef="displayedColumns_forChild_Budget_Rev; sticky: true"></tr>
+                <tr mat-row *matRowDef="let row; columns: displayedColumns_forChild_Budget_Rev;"></tr>
+                <!-- No data row -->
+                <tr class="mat-row" *matNoDataRow>
+                  <td class="mat-cell" colspan="{{ displayedColumns_forChild_Budget_Rev.length }}">No data matching the filter "{{input?.value}}"</td>
+                </tr>
+              </table>
+            </div>
+            <mat-paginator [hidden]="dataSourceForPending_BudgetRevision?.data?.length == 0" #php_details_pending_paginatorCV
+              [length]="dataSourceForPending_BudgetRevision?.data?.length"
+              [pageSizeOptions]="[25, 50, 75, 100]" 
+              showFirstLastButtons>
+            </mat-paginator>
+                       
+          </div>
+        </div>
+      }
+    </div>
+  </mat-tab>
+
+   <!-- Pending Tab -->
+  <mat-tab label="Pending">
+    @if(displayMessage_From_API?.length > 0){
+      <div class="container-fluid mt-2 nodata-display" style="border: 1px solid #e9ebef; border-radius: 8px; min-height: 300px;font-size: 25px;font-weight: 600;">      
+        <div class="center-container">
+          <div class="d-flex flex-column justify-content-center align-items-center nodata-display">
+            <label for="">{{displayMessage_From_API}}</label> 
+          </div>
+        </div>
+      </div>
+    } 
+    <div [hidden]="displayMessage_From_API?.length > 0">
+      <div class="container-fluid mt-2" style="border: 1px solid #e9ebef; border-radius: 8px;">    
+        <div>
+          <div style="display: flex; justify-content: space-between; margin-bottom: 1%;">
+            <li class="bx bx-search" style="position: absolute; margin-top: 2%; margin-left: 1%;"></li>
+            <input style="width: 50%; margin-top: 1%; padding-left: 3%; border: 1px solid #1F36C7" type="text" class="form-control unicolor" (keyup)="filterfor_ParentTable($event.target.value)" placeholder="Search for Flipkart, 35093,..">
+          </div>
+          <div class="table-container" #tableContainer>
+            <table style="cursor: pointer;" mat-table [dataSource]="dataSource" class="mat-elevation-z8" matSort>
+              <!-- Month Column -->
+              <ng-container matColumnDef="request_id">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header mat-sort-header  class="resize-header" [style.width.px]="columnWidths[column]"> Request Id 
+                  <span class="resize-handle" (mousedown)="onResizeStart($event, column)"></span>
+                </th>
+                <td mat-cell *matCellDef="let row" [matTooltip]="row.request_id"> {{row.request_id}}           
+                </td>
+              </ng-container>
+              <ng-container matColumnDef="request_type">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header mat-sort-header  class="resize-header" [style.width.px]="columnWidths[column]"> Request Type
+                  <span class="resize-handle" (mousedown)="onResizeStart($event, column)"></span>
+                </th>
+                <td mat-cell *matCellDef="let row" [matTooltip]="row.request_type"> {{row.request_type}}                
+                </td>
+              </ng-container>
+              <ng-container matColumnDef="email_id">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header mat-sort-header [class.hidden]="requester_hide"  class="resize-header" [style.width.px]="columnWidths[column]"> Requester
+                  <span class="resize-handle" (mousedown)="onResizeStart($event, column)"></span>
+                </th>
+                <td mat-cell *matCellDef="let row" [matTooltip]="row.email_id" [class.hidden]="requester_hide"> {{ row.email_id.length > 15 ? row.email_id.substring(0, 15) + '...' : row.email_id }}               
+                </td>
+              </ng-container>
+              <ng-container matColumnDef="approver_id">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header mat-sort-header  class="resize-header" [class.hidden]="approver_hide" [style.width.px]="columnWidths[column]"> Approver
+                  <span class="resize-handle" (mousedown)="onResizeStart($event, column)"></span>
+                </th>
+                <td mat-cell *matCellDef="let row" [matTooltip]="row.approver_id" [class.hidden]="approver_hide"> {{ row.approver_id?.length > 15 ? row?.approver_id.substring(0, 15) + '...' : row?.approver_id }}                
+                </td>
+              </ng-container>
+              <ng-container matColumnDef="sub_category">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header mat-sort-header  class="resize-header" [style.width.px]="columnWidths[column]"> Small C 
+                  <span class="resize-handle" (mousedown)="onResizeStart($event, column)"></span>
+                </th>
+                <td mat-cell *matCellDef="let row" [matTooltip]="row.sub_category"> {{ row.sub_category?.length > 15 ? row.sub_category.substring(0, 15) + '...' : row.sub_category }}                
+                </td>
+              </ng-container>
+              <ng-container matColumnDef="csp_segment">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header mat-sort-header  class="resize-header" [style.width.px]="columnWidths[column]"> Account 
+                  <span class="resize-handle" (mousedown)="onResizeStart($event, column)"></span>
+                </th>
+                <td mat-cell *matCellDef="let row" [matTooltip]="row.csp_segment"> {{ row.csp_segment?.length > 15 ? row.csp_segment.substring(0, 15) + '...' : row.csp_segment }}                
+                </td>
+              </ng-container>
+              <ng-container matColumnDef="requested_date">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header mat-sort-header  class="resize-header" [style.width.px]="columnWidths[column]"> Requested Date 
+                  <span class="resize-handle" (mousedown)="onResizeStart($event, column)"></span>
+                </th>
+                <td mat-cell *matCellDef="let row" [matTooltip]="row.requested_date"> {{row.requested_date}}                
+                </td>
+              </ng-container>
+              <ng-container matColumnDef="action_date">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header mat-sort-header  class="resize-header" [style.width.px]="columnWidths[column]"> Action Date 
+                  <span class="resize-handle" (mousedown)="onResizeStart($event, column)"></span>
+                </th>
+                <td mat-cell *matCellDef="let row" [matTooltip]="row.action_date"> {{row.action_date}}                
+                </td>
+              </ng-container>
+              <ng-container matColumnDef="reason">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header mat-sort-header style="display: none !important;"  class="resize-header" [style.width.px]="columnWidths[column]"> Reason 
+                  <span class="resize-handle" (mousedown)="onResizeStart($event, column)"></span>
+                </th>
+                <td mat-cell *matCellDef="let row" [matTooltip]="row.reason" style="display: none !important;"> {{row.reason}}                
+                </td>
+              </ng-container>
+              <ng-container matColumnDef="status">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header mat-sort-header  class="resize-header" [style.width.px]="columnWidths[column]"> Status 
+                  <span class="resize-handle" (mousedown)="onResizeStart($event, column)"></span>
+                </th>
+                <td mat-cell *matCellDef="let row" [matTooltip]="row.status"> {{row.status}}                
+                </td>
+              </ng-container>               
+              <ng-container matColumnDef="action">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header mat-sort-header  class="resize-header" [style.width.px]="columnWidths[column]"> Action 
+                  <span class="resize-handle" (mousedown)="onResizeStart($event, column)"></span>
+                </th>
+                <td mat-cell *matCellDef="let row" [matTooltip]=""> 
+                @if(showApprove&&row.request_type != 'Budget Revision'){
+                  <button  [disabled]="disableButtons || showNext" [ngClass]="{'disabled-button': disableButtons || showNext}"  class="btn btn-primary approve" style="color: white !important; background: #039f82; " (click)="pending_Request_Approve(row)">Approve</button> &nbsp; &nbsp;
+                }
+                @if(showReject&&row.request_type != 'Budget Revision'){
+                  <button  [disabled]="disableButtons || showNext"   class="btn btn-primary reject" style="color: white !important; background: #ff2828; " (click)="pending_Request_Reject(row)">Reject</button> &nbsp; &nbsp;
+                }
+                @if(row.request_type == 'CV Revision' && CanApprove_CV){
+                  <button  [disabled]="disableButtons_CV || showNext" [ngClass]="{'disabled-button': disableButtons || showNext}"  class="btn btn-primary approve" style="color: white !important; background: #039f82; " (click)="pending_Request_Approve(row)">Approve</button> &nbsp; &nbsp;
+                }
+                @if(row.request_type == 'CV Revision'  && CanApprove_CV){
+                  <button  [disabled]="disableButtons_CV || showNext"   class="btn btn-primary reject" style="color: white !important; background: #ff2828; " (click)="pending_Request_Reject(row)">Reject </button> &nbsp; &nbsp;
+                }
+                @if(row.request_type == 'Budget Revision' && CanApprove_Budget_Revision){
+                  <button [disabled]="disableButtons_CV || showNext" [ngClass]="{'disabled-button': disableButtons || showNext}"  class="btn btn-primary approve" style="color: white !important; background: #039f82; " (click)="pending_Request_Approve(row)">Approve</button> &nbsp; &nbsp;
+                }
+                @if(row.request_type == 'Budget Revision'  && CanApprove_Budget_Revision){
+                  <button [disabled]="disableButtons_CV || showNext"   class="btn btn-primary reject" style="color: white !important; background: #ff2828; " (click)="pending_Request_Reject(row)">Reject</button> &nbsp; &nbsp;
+                }
+                @if(!CanCreate_BHP&&row.request_type != 'CV Revision' && row.request_type != 'Budget Revision' && showWithdraw && row.request_type !== 'Budget Signoff' && row.request_type !== 'CV Revision'){
+                    <button class="btn btn-primary" style="color: white !important; background: #ff2828; "matTooltipPosition="above" (click)="pending_Request_Withdraw(row)">Withdraw</button> &nbsp; &nbsp;
+                }
+                @if(row.request_type == 'BHP' && CanCreate_BHP){
+                  <button class="btn btn-primary" style="color: white !important; background: #ff2828; "matTooltipPosition="above" (click)="pending_Request_Withdraw(row)">Withdraw</button> &nbsp; &nbsp;
+                }
+                @if(row.request_type != 'CV Revision' && row.request_type != 'Budget Revision' && showWithdraw && row.request_type == 'Budget Signoff'){
+                  <button class="btn disableButtons btn-primary reraise" style="color: white !important; background: #B1B1B1; cursor: none;" matTooltipPosition="above" matTooltip="Withdraw is not available for Budget Signoff" >Withdraw</button> &nbsp; &nbsp;
+                }
+                @if(showApproveRejectEventExtension&&row.request_type == 'Event extension'){
+                  <button [disabled]="disableButtons || showNext" [ngClass]="{'disabled-button': disableButtons || showNext}"  class="btn btn-primary approve" style="color: white !important; background: #039f82; " (click)="pending_Request_Approve(row)">Approve</button> &nbsp; &nbsp;
+                }
+                @if(showApproveRejectEventExtension&&row.request_type == 'Event extension'){
+                  <button [disabled]="disableButtons || showNext"   class="btn btn-primary reject" style="color: white !important; background: #ff2828; " (click)="pending_Request_Reject(row)">Reject</button> &nbsp; &nbsp;
+                }
+
+                @if(!Showfilter_dataApproved){
+                  <img (click)="applyFilterForParent_View(row,'P'); selectAllRows(true)" src="assets/images/icons/view.svg" alt="view">
+                }
+                @else{
+                  <img (click)="applyFilterForParent_Hide(row.request_id, row.request_type, row.cv_revision)" src="assets/images/icons/Hide.svg" alt=""> &nbsp; &nbsp;
+                  <img (click)="applyFilterForParent_Hide(row.request_id, row.request_type, row.cv_revision)" src="assets/uicons/red_cross.svg" alt="close">
+                }
+              </td>
+              </ng-container> 
+              <tr mat-header-row *matHeaderRowDef="displayedColumns_forParent; sticky: true"></tr>
+              <tr mat-row *matRowDef="let row; columns: displayedColumns_forParent;"></tr>        
+              <!-- Row shown when there is no matching data. -->
+              <tr class="mat-row" *matNoDataRow>
+                <td class="mat-cell" colspan="8">No data matching the filter "{{input?.value}}"</td>
+              </tr>
+            </table>
+          </div>
+          @if(!Showfilter_dataApproved){
+            <mat-paginator [length]="bhp_header?.length" #paginatorP [pageSizeOptions]="[25,50,75,100]" showFirstLastButtons aria-label="Select page of users"></mat-paginator>
+          } 
+        </div>
+      </div>     
+      <div [hidden]="(!Showfilter_dataApproved&&OnClickrequestType != 'BHP') || !Showfilter_dataApproved || dataSourceForPending?.data?.length==0||OnClickrequestType == 'BUDGET SIGNOFF'" class="container-fluid mt-2" style="border: 1px solid #e9ebef; border-radius: 8px;">    
+        <div>
+          <div style="display: flex; justify-content: space-between; margin-bottom: 1%;">
+            <div style="display: flex; align-items: center; margin-top: 1%; width:50%">
+              @if(showApprove){
+                <img height="25px"  class="custom-tooltip" matTooltipPosition="above" matTooltip="Unselect Basepacks to be rejected" width="25px" src="assets/uicons/info_blue.svg" alt="info" class="custom-tooltip"  style="margin-right: 1%;">
+              }                
+              <div style="position: relative; width: 100%;">
+                <i class="bx bx-search" style="position: absolute; top: 50%; left: 1%; transform: translateY(-50%);"></i>
+                <input style="width: 100%; padding-left: 2.5em; border: 1px solid #1F36C7" type="text" class="form-control unicolor" (keyup)="filterfor_ChildTable($event.target.value)" placeholder="Search for Flipkart, 35093,..">
+              </div>
+            </div>             
+            <img matTooltip="Download Report" src="/assets/uicons/export_report.svg" 
+            (click)="exportToCsv()"
+            style="height:40px; width: 50px; margin-top: 1%; border: none;" class="btn " />
+          </div>
+          <div class="table-container" #tableContainer>
+            <table style="cursor: pointer;" mat-table [dataSource]="dataSourceForPending" class="mat-elevation-z8" matSort>
+              
+              <ng-container matColumnDef="customer_name">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header class="resize-header" [style.width.px]="columnWidths[column]">
+                  @if(showApprove){
+                    <input type="checkbox" id="selectHeader" (click)="selectAllRows($event.target.checked)" [checked] = "headerCheck"/>
+                  }
+                  <span style="margin-left: 21px;">Account</span>  
+                  <span class="resize-handle" (mousedown)="onResizeStart($event, column)"></span>
+                </th>
+                <td mat-cell *matCellDef="let row" [matTooltip]="row.customer_name">
+                  @if(showApprove){
+                  <input type="checkbox" [checked]="row.selected" (click)="toggleRowSelection(row)">
+                  }
+                  <span style="margin-left: 20px;">{{row.customer_name}}</span>
+                </td>
+              </ng-container> 
+              <ng-container matColumnDef="basepack">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header mat-sort-header  class="resize-header" [style.width.px]="columnWidths[column]"> Basepack 
+                  <span class="resize-handle" (mousedown)="onResizeStart($event, column)"></span>
+                </th>
+                <td mat-cell *matCellDef="let row" [matTooltip]="row.basepack"> 
+                  {{row.basepack}}
+                </td>
+              </ng-container> 
+              <ng-container matColumnDef="basepack_desc">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header mat-sort-header  class="resize-header" [style.width.px]="columnWidths[column]"> BP Desc
+                  <span class="resize-handle" (mousedown)="onResizeStart($event, column)"></span>
+                </th>
+                <td mat-cell *matCellDef="let row" [matTooltip]="row.basepack_desc"> 
+                  {{ row.basepack_desc?.length > 15 ? row.basepack_desc.substring(0, 15) + '...' : row.basepack_desc }}
+                </td>
+              </ng-container>
+              <ng-container matColumnDef="business_unit">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header mat-sort-header  class="resize-header" [style.width.px]="columnWidths[column]"> Business Unit 
+                  <span class="resize-handle" (mousedown)="onResizeStart($event, column)"></span>
+                </th>
+                <td mat-cell *matCellDef="let row" [matTooltip]="row.business_unit"> {{ row.business_unit?.length > 15 ? row.business_unit.substring(0, 15) + '...' : row.business_unit }}
+                </td>
+              </ng-container>
+              <ng-container matColumnDef="sub_category">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header mat-sort-header  class="resize-header" [style.width.px]="columnWidths[column]"> Small C 
+                  <span class="resize-handle" (mousedown)="onResizeStart($event, column)"></span>
+                </th>
+                <td mat-cell *matCellDef="let row" [matTooltip]="row.sub_category"> {{ row.sub_category?.length > 15 ? row.sub_category?.substring(0, 15) + '...' : row.sub_category }}
+                </td>
+              </ng-container>
+              <ng-container matColumnDef="csp_segment">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header mat-sort-header  class="resize-header" [style.width.px]="columnWidths[column]"> CSP Segment 
+                  <span class="resize-handle" (mousedown)="onResizeStart($event, column)"></span>
+                </th>
+                <td mat-cell *matCellDef="let row" [matTooltip]="row.csp_segment"> 
+                  {{ row.csp_segment?.length > 15 ? row.csp_segment.substring(0, 15) + '...' : row.csp_segment }}
+                </td>
+              </ng-container>
+        
+              <ng-container matColumnDef="quarter">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header mat-sort-header  class="resize-header" [style.width.px]="columnWidths[column]"> Quarter 
+                  <span class="resize-handle" (mousedown)="onResizeStart($event, column)"></span>
+                </th>
+                <td mat-cell *matCellDef="let row" [matTooltip]="row.quarter"> 
+                  {{ row.quarter}}
+                </td>
+              </ng-container>
+        
+              <ng-container matColumnDef="month">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header mat-sort-header  class="resize-header" [style.width.px]="columnWidths[column]"> Month
+                  <span class="resize-handle" (mousedown)="onResizeStart($event, column)"></span>
+                </th>
+                <td mat-cell *matCellDef="let row" [matTooltip]="row.month"> 
+                  {{ row.month?.length > 15 ? row.month.substring(0, 15) + '...' : row.month }}
+                </td>
+              </ng-container>
+        
+              <ng-container matColumnDef="year">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header mat-sort-header  class="resize-header" [style.width.px]="columnWidths[column]"> Year 
+                  <span class="resize-handle" (mousedown)="onResizeStart($event, column)"></span>
+                </th>
+                <td mat-cell *matCellDef="let row" [matTooltip]="row.year"> 
+                  {{ row.year}}
+                </td>
+              </ng-container>
+              <ng-container matColumnDef="exception_type">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header mat-sort-header  class="resize-header" [style.width.px]="columnWidths[column]" [ngClass]="foundIsexpectionHeader ? '' : 'hidden'"> Remarks 
+                  <span class="resize-handle" (mousedown)="onResizeStart($event, column)"></span>
+                </th>
+                <td mat-cell *matCellDef="let row" [matTooltip]="row.exception_type" [ngClass]="foundIsexpectionHeader ? '' : 'hidden'"> 
+                  {{ row.exception_type? row.exception_type: ''}}
+                </td>
+              </ng-container>
+              <tr mat-header-row *matHeaderRowDef="displayedColumns_forChild; sticky: true"></tr>
+              <tr mat-row *matRowDef="let row; columns: displayedColumns_forChild;"></tr>
+        
+              <!-- Row shown when there is no matching data. -->
+              <tr class="mat-row" *matNoDataRow>
+                <td class="mat-cell" colspan="8">No data matching the filter "{{input?.value}}"</td>
+              </tr>
+            </table>
+          </div>  
+          <mat-paginator [hidden]="dataSourceForPending?.data?.length==0" #php_details_pending_paginator [length]="dataSourceForPending?.data?.length"  [pageSizeOptions]="[25,50,75,100]" showFirstLastButtons></mat-paginator>            
+        </div>
+      </div>
+      @if(Showfilter_dataApproved && OnClickrequestType == 'BUDGET SIGNOFF'){
+        <div class="container-fluid mt-2" style="border: 1px solid #e9ebef; border-radius: 8px;">
+          @if(!showReraise){      
+            <div class="page-header" style="height: 50px;">   
+              <h2 style="font-weight: 600;color: #1F36C7;padding-top:15px"></h2>
+              <a type="button" class="request-snapshot-link" (click)="openSnapshot()">Request Snapshot</a>
+            </div>    
+          }      
+          <div class="page-header-val-laks" ><span ><h3 class="budget">Value in lakhs</h3> </span></div>
+          <div class="table-container" #tableContainer>        
+          <div *ngFor="let request of budget_details;let budiI =index;" class="request-container" style="width: fit-content;">
+            <!-- <div class="d-flex justify-content-between"> -->
+            <div class="header-container">
+            <!-- @if(!showReraise){
+                <input type="checkbox" (change)="onCheckboxChange(request.request_id, $event)"  [value]="request.request_id"  class="custom-checkbox">
+              }          -->
+              <h3 class="budget">Request ID : {{request.request_id}}</h3>
+              <h3 *ngIf="UserRoleId==2&&apiresponse.data.pod_count.pod_count.length>0" style="margin-left: 30px !important;" class="budget ml-3">POD submitted : {{apiresponse.data.pod_count.pod_count}}</h3>
+                
+              </div>
+            <table mat-table [dataSource]="request.data" class="mat-elevation-z8 custom-table" style="border-collapse: collapse !important">
+              <!-- CSP BU Manager Column -->
+              <ng-container matColumnDef="csp_bu_name">
+                <th mat-header-cell *matHeaderCellDef> CSP BU Manager </th>
+                <td mat-cell *matCellDef="let element"> 
+                  {{ element.csp_bu_name.length > 15 ? element.csp_bu_name.substring(0, 15) + '...' : element.csp_bu_name }}
+                </td>
+              </ng-container>
+
+              <!-- CSP BU segment Column -->
+              <ng-container matColumnDef="csp_segment">
+                <th mat-header-cell *matHeaderCellDef> CSP BU segment </th>
+                <td mat-cell *matCellDef="let element">               
+                  {{ element.csp_segment.length > 15 ? element.csp_segment.substring(0, 15) + '...' : element.csp_segment }}
+                </td>
+              </ng-container>
+              <!-- BHP tag Column -->
+              <ng-container matColumnDef="bhp_type">
+                <th mat-header-cell *matHeaderCellDef> BHP tag</th>
+                <td mat-cell *matCellDef="let element" > {{element.bhp_type}} </td>
+              </ng-container>
+              <!-- TTS Columns -->
+              <ng-container matColumnDef="tts_m1">
+                <th mat-header-cell *matHeaderCellDef> % TTS M1 </th>
+                <td mat-cell *matCellDef="let element" class="text-end"> {{element.tts_m1}} </td>
+              </ng-container>
+              <ng-container matColumnDef="tts_m2">
+                <th mat-header-cell *matHeaderCellDef> % TTS M2 </th>
+                <td mat-cell *matCellDef="let element" class="text-end"> {{element.tts_m2}} </td>
+              </ng-container>
+              <ng-container matColumnDef="tts_m3">
+                <th mat-header-cell *matHeaderCellDef> % TTS M3 </th>
+                <td mat-cell *matCellDef="let element" class="text-end"> {{element.tts_m3}} </td>
+              </ng-container>
+              <ng-container matColumnDef="tts_qtr">
+                <th mat-header-cell *matHeaderCellDef> % TTS Qtr </th>
+                <td mat-cell *matCellDef="let element" class="text-end"> {{element.tts_qtr}} </td>
+              </ng-container>
+              <!-- Budget Columns -->
+              <ng-container matColumnDef="m1_budget">
+                <th mat-header-cell *matHeaderCellDef> M1 Budget</th>
+                <td mat-cell *matCellDef="let element" class="text-end"> {{element.m1_budget}} </td>
+              </ng-container>
+              <ng-container matColumnDef="m2_budget">
+                <th mat-header-cell *matHeaderCellDef> M2 Budget</th>
+                <td mat-cell *matCellDef="let element" class="text-end"> {{element.m2_budget}} </td>
+              </ng-container>
+              <ng-container matColumnDef="m3_budget">
+                <th mat-header-cell *matHeaderCellDef> M3 Budget</th>
+                <td mat-cell *matCellDef="let element" class="text-end"> {{element.m3_budget}} </td>
+              </ng-container>
+              <ng-container matColumnDef="total_budget">
+                <th mat-header-cell *matHeaderCellDef> Total Budget</th>
+                <td mat-cell *matCellDef="let element" class="text-end"> {{element.total_budget}} </td>
+              </ng-container>
+              <ng-container matColumnDef="m1_mgp">
+                <th mat-header-cell *matHeaderCellDef> M1 MGP </th>
+                <td mat-cell *matCellDef="let element" class="text-end"> {{element.m1_mgp}} </td>
+              </ng-container>
+              <ng-container matColumnDef="m2_mgp">
+                <th mat-header-cell *matHeaderCellDef> M2 MGP </th>
+                <td mat-cell *matCellDef="let element" class="text-end"> {{element.m2_mgp}} </td>
+              </ng-container>
+              <ng-container matColumnDef="m3_mgp">
+                <th mat-header-cell *matHeaderCellDef> M3 MGP </th>
+                <td mat-cell *matCellDef="let element" class="text-end"> {{element.m3_mgp}} </td>
+              </ng-container>
+              <ng-container matColumnDef="total_qgp">
+                <th mat-header-cell *matHeaderCellDef> Total QGP</th>
+                <td mat-cell *matCellDef="let element" class="text-end"> {{element.total_qgp}} </td>
+              </ng-container>
+              <!-- Header and Row Declarations -->
+              <tr mat-header-row *matHeaderRowDef="budgetDisplayedColumns;"></tr>
+              <tr mat-row *matRowDef="let row; columns: budgetDisplayedColumns;" [ngClass]="{'highlight-row': row.bhp_type === 'ALL'}"></tr>
+            </table>
+          </div>
+          </div>
+        </div>
+      }
+      @if(showNext && Showfilter_dataApproved && OnClickrequestType == 'CV REVISION'){
+      <!-- @if(showNext && Showfilter_dataApproved && !showWithdraw && OnClickrequestType == 'CV REVISION'){ -->
+        <div style="position: fixed; bottom: 4%; right: 4%; z-index: 99999999; display: flex; justify-content: flex-end; align-items: center;">
+          <button
+            style="background-color: 1536c7 !important;"
+            type="button"
+            class="btn btn-primary"
+            style="background: #1f36c7 !important; width: 125px;"
+            (click)="pendingTicketPartialApprove()">
+            Next
+          </button>
+        </div>
+      }
+      @if(showNext && Showfilter_dataApproved && !showWithdraw && OnClickrequestType == 'BHP'){
+        <div style="position: fixed; bottom: 4%; right: 4%; z-index: 99999999; display: flex; justify-content: flex-end; align-items: center;">
+          <button
+            style="background-color: 1536c7 !important;"
+            type="button"
+            class="btn btn-primary"
+            style="background: #1f36c7 !important; width: 125px;"
+            (click)="pendingTicketPartialApprove()">
+            Next
+          </button>
+        </div>
+      }
+
+      <!-- This  button is for Budget Revision -->
+      @if(showNext && Showfilter_dataApproved && !showWithdraw && OnClickrequestType == 'BUDGET REVISION' && approving_CV_revision_Array.length > 1){
+        <div style="position: fixed; bottom: 4%; right: 4%; z-index: 99999999; display: flex; justify-content: flex-end; align-items: center;">
+          <button
+            style="background-color: 1536c7 !important;"
+            type="button"
+            class="btn btn-primary"
+            style="background: #1f36c7 !important; width: 125px;"
+            (click)="pendingTicketPartialApprove()">
+            Next
+          </button>
+        </div>
+      }
+      <!--Event Calendar Extension-->
+      @if(OnClickrequestType == 'EVENT EXTENSION' && Showfilter_dataApproved){
+        <div  class="container-fluid mt-2" style="border: 1px solid #e9ebef; border-radius: 8px;">    
+          <div>
+            <div style="display: flex; justify-content: space-between; margin-bottom: 1%;">
+              <div style="display: flex; align-items: center; margin-top: 1%; width:50%">
+                <!-- @if(CanApprove_CV){
+                  <img height="25px"  class="custom-tooltip" matTooltipPosition="above" matTooltip="Select account to be approved" width="25px" src="assets/uicons/info_blue.svg" alt="info" class="custom-tooltip"  style="margin-right: 1%;">
+                }                 -->
+                <div style="position: relative; width: 100%;">
+                  <i class="bx bx-search" style="position: absolute; top: 50%; left: 1%; transform: translateY(-50%);"></i>
+                  <input style="width: 100%; padding-left: 2.5em; border: 1px solid #1F36C7" type="text" class="form-control unicolor" (keyup)="filterfor_ChildTable_CV($event.target.value)" placeholder="Search for Flipkart, 35093,..">
+                </div>
+              </div>             
+              <img matTooltip="Download Report" src="/assets/uicons/export_report.svg" 
+              (click)="exportToCsv()"
+              style="height:40px; width: 50px; margin-top: 1%; border: none;" class="btn " />
+            </div>
+            <div class="table-container" #tableContainer [hidden]="dataSourceForPending_CV?.data?.length == 0">
+              <table style="cursor: pointer;" mat-table [dataSource]="dataSourceForPending_CV" class="mat-elevation-z8" matSort>
+                <ng-container *ngFor="let column of columnDefinitions" [matColumnDef]="column.columnDef">
+                  <th mat-header-cell *matHeaderCellDef mat-sort-header class="resize-header">
+                    @if(column.header=='account'){
+                      {{ column.header|titlecase }}
+                    } @else{
+                      {{ column.header }}
+                    }
+                    <span class="resize-handle" (mousedown)="onResizeStart($event, column.columnDef)"></span>
+                  </th>
+                  <td mat-cell *matCellDef="let row" [matTooltip]="row[column.columnDef]">
+                    <ng-container *ngIf="column.columnDef === 'checkbox'&&row['bhp_type']!='ALL'">
+                      <input type="checkbox" [checked]="row.checkbox === 1 " (change)="onCheckboxChange_CV($event.target.checked, row)" />
+                    </ng-container>
+                    <ng-container *ngIf="column.columnDef !== 'checkbox'">
+                      {{ column.cell(row) }} 
+                    </ng-container>
+                  </td>
+                </ng-container>
+                <tr mat-header-row *matHeaderRowDef="displayedColumns_forChild_CV; sticky: true"></tr>
+                <tr mat-row *matRowDef="let row; columns: displayedColumns_forChild_CV;"></tr>
+                <tr class="mat-row" *matNoDataRow>
+                  <td class="mat-cell" colspan="{{ displayedColumns_forChild_CV.length }}">No data matching the filter "{{input?.value}}"</td>
+                </tr>
+              </table>
+            </div>
+            <mat-paginator [hidden]="dataSourceForPending_CV?.data?.length == 0" #php_details_pending_paginatorCV
+              [length]="dataSourceForPending_CV?.data?.length"
+              [pageSizeOptions]="[25, 50, 75, 100]" 
+              showFirstLastButtons>
+            </mat-paginator>
+          </div>
+        </div>
+      }
+      <!--Event Calendar Extension-->
+
+      @if(OnClickrequestType == 'CV REVISION' && Showfilter_dataApproved){
+        <div  class="container-fluid mt-2" style="border: 1px solid #e9ebef; border-radius: 8px;">  
+          @if (UserRoleId =='5')  {
+            <div class="page-header">
+              <h2 style="font-weight: 600;color: #1F36C7;">CV Detailed request</h2>
+              <a type="button" class="request-snapshot-link" (click)="openCvSnapshot()">Request Snapshot</a>        
+            </div>
+          }    
+          <div>
+            <div style="display: flex; justify-content: space-between; margin-bottom: 1%;">
+              <div style="display: flex; align-items: center; margin-top: 1%; width:50%">
+                @if(CanApprove_CV){
+                  <img height="25px"  class="custom-tooltip" matTooltipPosition="above" matTooltip="Select account to be approved" width="25px" src="assets/uicons/info_blue.svg" alt="info" class="custom-tooltip"  style="margin-right: 1%;">
+                }                
+                <div style="position: relative; width: 100%;">
+                  <i class="bx bx-search" style="position: absolute; top: 50%; left: 1%; transform: translateY(-50%);"></i>
+                  <input style="width: 100%; padding-left: 2.5em; border: 1px solid #1F36C7" type="text" class="form-control unicolor" (keyup)="filterfor_ChildTable_CV($event.target.value)" placeholder="Search for Flipkart, 35093,..">
+                </div>
+              </div>             
+              <img matTooltip="Download Report" src="/assets/uicons/export_report.svg" 
+              (click)="exportToCsv()"
+              style="height:40px; width: 50px; margin-top: 1%; border: none;" class="btn " />
+            </div>
+            <div class="table-container" #tableContainer [hidden]="dataSourceForPending_CV?.data?.length == 0">
+              <table style="cursor: pointer;" mat-table [dataSource]="dataSourceForPending_CV" class="mat-elevation-z8" matSort>
+
+
+                <!-- Dynamically create columns -->
+                <ng-container *ngFor="let column of columnDefinitions" [matColumnDef]="column.columnDef">
+                  <th mat-header-cell *matHeaderCellDef mat-sort-header class="resize-header">
+                    @if(column.header=='account'){
+                      {{ column.header|titlecase }}
+                    } @else{
+                      {{ column.header }}
+                    }
+                    <span class="resize-handle" (mousedown)="onResizeStart($event, column.columnDef)"></span>
+                  </th>
+                  <td mat-cell *matCellDef="let row" [matTooltip]="row[column.columnDef]">
+                    <!-- Check if the column is checkbox -->
+                    <ng-container *ngIf="column.columnDef === 'checkbox'&&row['bhp_type']!='ALL'">
+                      <input type="checkbox" [checked]="row.checkbox === 1 " (change)="onCheckboxChange_CV($event.target.checked, row)" />
+                    </ng-container>
+                    <!-- Display data for other columns -->
+                    <ng-container *ngIf="column.columnDef !== 'checkbox'">
+                      <!-- {{ column.cell(row) }}  -->
+                      {{ getFormatValue(column.cell(row),column.columnDef) }}
+                    </ng-container>
+                  </td>
+                </ng-container>
+                <!-- Table header and rows -->
+                <tr mat-header-row *matHeaderRowDef="displayedColumns_forChild_CV; sticky: true"></tr>
+                <tr mat-row *matRowDef="let row; columns: displayedColumns_forChild_CV;"></tr>
+            
+                <!-- No data row -->
+                <tr class="mat-row" *matNoDataRow>
+                  <td class="mat-cell" colspan="{{ displayedColumns_forChild_CV.length }}">No data matching the filter "{{input?.value}}"</td>
+                </tr>
+              </table>
+            </div>
+            
+            <mat-paginator [hidden]="dataSourceForPending_CV?.data?.length == 0" #php_details_pending_paginatorCV
+              [length]="dataSourceForPending_CV?.data?.length"
+              [pageSizeOptions]="[25, 50, 75, 100]" 
+              showFirstLastButtons>
+            </mat-paginator>
+                       
+          </div>
+        </div>
+      }
+      @if(OnClickrequestType == 'BUDGET REVISION' && Showfilter_dataApproved){
+        <div  class="container-fluid mt-2" style="border: 1px solid #e9ebef; border-radius: 8px;">    
+          <div>
+            <div style="display: flex; justify-content: space-between; margin-bottom: 1%;">
+              <div style="display: flex; align-items: center; margin-top: 1%; width:50%">
+                @if(CanApprove_Budget_Revision){
+                  <img height="25px"  class="custom-tooltip" matTooltipPosition="above" matTooltip="Select smallC to be approved" width="25px" src="assets/uicons/info_blue.svg" alt="info" class="custom-tooltip"  style="margin-right: 1%;">
+                }                
+                <div style="position: relative; width: 100%;">
+                  <i class="bx bx-search" style="position: absolute; top: 50%; left: 1%; transform: translateY(-50%);"></i>
+                  <input style="width: 100%; padding-left: 2.5em; border: 1px solid #1F36C7" type="text" class="form-control unicolor" (keyup)="filterfor_ChildTable_CV($event.target.value)" placeholder="Search for Flipkart, 35093,..">
+                </div>
+              </div>             
+              <img matTooltip="Download Report" src="/assets/uicons/export_report.svg" 
+              (click)="exportToCsv()"
+              style="height:40px; width: 50px; margin-top: 1%; border: none;" class="btn " />
+            </div>
+            <div class="table-container" #tableContainer [hidden]="dataSourceForPending_BudgetRevision?.data?.length == 0">
+              <table style="cursor: pointer;" mat-table [dataSource]="dataSourceForPending_BudgetRevision" class="mat-elevation-z8" matSort>
+                <!-- Dynamically create columns -->
+                <ng-container *ngFor="let column of columnDefinitions" [matColumnDef]="column.columnDef">
+                  <th mat-header-cell *matHeaderCellDef mat-sort-header class="resize-header">
+                    {{ column.header }}
+                    <span class="resize-handle" (mousedown)="onResizeStart($event, column.columnDef)"></span>
+                  </th>
+                  <td mat-cell *matCellDef="let row" [matTooltip]="row[column.columnDef]">
+                    <!-- Check if the column is checkbox -->
+                    <ng-container *ngIf="column.columnDef === 'checkbox' && row['bhp_tag']!='ALL'">
+                      <input type="checkbox" [checked]="row.checkbox === 1" (change)="onCheckboxChange_CV($event.target.checked, row)" />
+                    </ng-container>
+                    <!-- Display data for other columns -->
+                    <ng-container *ngIf="column.columnDef !== 'checkbox'">
+                      {{ column.cell(row) }}
+                    </ng-container>
+                  </td>
+                </ng-container>
+                <!-- Table header and rows -->
+                <tr mat-header-row *matHeaderRowDef="displayedColumns_forChild_Budget_Rev; sticky: true"></tr>
+                <tr mat-row *matRowDef="let row; columns: displayedColumns_forChild_Budget_Rev;"></tr>
+            
+                <!-- No data row -->
+                <tr class="mat-row" *matNoDataRow>
+                  <td class="mat-cell" colspan="{{ displayedColumns_forChild_Budget_Rev.length }}">No data matching the filter "{{input?.value}}"</td>
+                </tr>
+              </table>
+            </div>            
+            <mat-paginator [hidden]="dataSourceForPending_BudgetRevision?.data?.length == 0" #php_details_pending_paginatorCV
+              [length]="dataSourceForPending_BudgetRevision?.data?.length"
+              [pageSizeOptions]="[25, 50, 75, 100]" 
+              showFirstLastButtons>
+            </mat-paginator>                       
+          </div>
+        </div>
+      }
+    </div>
+  </mat-tab>
+  
+  <!-- Rejected Tab -->
+  <mat-tab label="Rejected" (click)="filterTabNext()">
+    @if(displayMessage_From_API?.length > 0){
+      <div class="container-fluid mt-2 nodata-display" style="border: 1px solid #e9ebef; border-radius: 8px;">    
+        <div class="center-container">
+          <div class="d-flex flex-column justify-content-center align-items-center nodata-display">
+            <label for="">{{displayMessage_From_API}}</label> 
+          </div>
+        </div>
+      </div>
+    }   
+    <div [hidden]="displayMessage_From_API?.length > 0">
+      <div class="container-fluid mt-2" style="border: 1px solid #e9ebef; border-radius: 8px;">    
+        <div>
+          <div style="display: flex; justify-content: space-between; margin-bottom: 1%;">
+            <li class="bx bx-search" style="position: absolute; margin-top: 2%; margin-left: 1%;"></li>
+            <input style="width: 50%; margin-top: 1%; padding-left: 3%; border: 1px solid #1F36C7" type="text" class="form-control unicolor" (keyup)="filterfor_ParentTable($event.target.value)" placeholder="Search for Flipkart, 35093,..">
+          </div>
+          <div class="table-container" #tableContainer [hidden]="dataSource?.data?.length==0">
+            <table style="cursor: pointer;" mat-table [dataSource]="dataSource" class="mat-elevation-z8" matSort>
+              <!-- Month Column -->
+              <ng-container matColumnDef="request_id">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header mat-sort-header  class="resize-header" [style.width.px]="columnWidths[column]"> Request ID 
+                  <span class="resize-handle" (mousedown)="onResizeStart($event, column)"></span>
+                </th>
+                <td mat-cell *matCellDef="let row" [matTooltip]="row.request_id"> {{row.request_id}}                
+                </td>
+              </ng-container>
+
+              <ng-container matColumnDef="request_type">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header mat-sort-header  class="resize-header" [style.width.px]="columnWidths[column]"> Request Type
+                  <span class="resize-handle" (mousedown)="onResizeStart($event, column)"></span>
+                </th>
+                <td mat-cell *matCellDef="let row" [matTooltip]="row.request_type"> {{row.request_type}}                
+                </td>
+              </ng-container>
+
+              <ng-container matColumnDef="email_id">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header mat-sort-header [class.hidden]="requester_hide"  class="resize-header" [style.width.px]="columnWidths[column]"> Requester
+                  <span class="resize-handle" (mousedown)="onResizeStart($event, column)"></span>
+                </th>
+                <td mat-cell *matCellDef="let row" [matTooltip]="row.email_id" [class.hidden]="requester_hide"> {{ row.email_id.length > 15 ? row.email_id.substring(0, 15) + '...' : row.email_id }}               
+                </td>
+              </ng-container>
+
+              <ng-container matColumnDef="approver_id">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header mat-sort-header  class="resize-header" [class.hidden]="approver_hide" [style.width.px]="columnWidths[column]"> Approver
+                  <span class="resize-handle" (mousedown)="onResizeStart($event, column)"></span>
+                </th>
+                <td mat-cell *matCellDef="let row" [matTooltip]="row.approver_id" [class.hidden]="approver_hide"> {{ row.approver_id?.length > 15 ? row?.approver_id.substring(0, 15) + '...' : row?.approver_id }}                
+                </td>
+              </ng-container>
+
+              <ng-container matColumnDef="sub_category">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header mat-sort-header  class="resize-header" [style.width.px]="columnWidths[column]"> Small C 
+                  <span class="resize-handle" (mousedown)="onResizeStart($event, column)"></span>
+                </th>
+                <td mat-cell *matCellDef="let row" [matTooltip]="row.sub_category"> {{ row.sub_category?.length > 15 ? row.sub_category.substring(0, 15) + '...' : row.sub_category }}                
+                </td>
+              </ng-container>
+
+              <ng-container matColumnDef="csp_segment">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header mat-sort-header  class="resize-header" [style.width.px]="columnWidths[column]"> Account 
+                  <span class="resize-handle" (mousedown)="onResizeStart($event, column)"></span>
+                </th>
+                <td mat-cell *matCellDef="let row" [matTooltip]="row.csp_segment"> {{ row.csp_segment?.length > 15 ? row.csp_segment.substring(0, 15) + '...' : row.csp_segment }}                
+                </td>
+              </ng-container>
+
+              <ng-container matColumnDef="requested_date">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header mat-sort-header  class="resize-header" [style.width.px]="columnWidths[column]"> Requested Date 
+                  <span class="resize-handle" (mousedown)="onResizeStart($event, column)"></span>
+                </th>
+                <td mat-cell *matCellDef="let row" [matTooltip]="row.requested_date"> {{row.requested_date}}                
+                </td>
+              </ng-container>
+
+              <ng-container matColumnDef="action_date">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header mat-sort-header  class="resize-header" [style.width.px]="columnWidths[column]"> Action Date 
+                  <span class="resize-handle" (mousedown)="onResizeStart($event, column)"></span>
+                </th>
+                <td mat-cell *matCellDef="let row" [matTooltip]="row.action_date"> {{row.action_date}}                
+                </td>
+              </ng-container>  
+
+              <ng-container matColumnDef="reason">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header mat-sort-header class="resize-header" [style.width.px]="columnWidths[column]"> Reason 
+                  <span class="resize-handle" (mousedown)="onResizeStart($event, column)"></span>
+                </th>
+                <td mat-cell *matCellDef="let row" [matTooltip]="row.reason"> 
+                  <!-- {{row.reason}} -->
+                  {{ (row.reason?.length ?? 0) > 15 ? (row.reason?.substring(0, 15) ?? '') + '...' : row.reason ?? '' }}
+                </td>
+              </ng-container>
+
+              <ng-container matColumnDef="status">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header mat-sort-header  class="resize-header" [style.width.px]="columnWidths[column]"> Status 
+                  <span class="resize-handle" (mousedown)="onResizeStart($event, column)"></span>
+                </th>
+                <td mat-cell *matCellDef="let row" [matTooltip]="row.status"> {{row.status}}                
+                </td>
+              </ng-container> 
+              
+              <ng-container matColumnDef="action">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header mat-sort-header  class="resize-header" [style.width.px]="columnWidths[column]"> Action 
+                  <span class="resize-handle" (mousedown)="onResizeStart($event, column)"></span>
+                </th>
+                <td mat-cell *matCellDef="let row" [matTooltip]=""> 
+                  @if(row.request_type != 'CV Revision' && showReraise && row &&row.request_type != 'Budget Signoff'&&row.request_type != 'Budget Revision' &&row.request_type != 'Event extension'){ 
+                    <button [disabled]="(getValuesOfRequestHeader(row?.request_id,'is_active') == 0) ? true : false || showNext" class="btn btn-primary reraise" style="color: white !important; background: #ff2828; " (click)="rejected_Request_Reraise(row);selectAllRows(true);initialdata_for_selectedRows();">Re-raise</button> &nbsp; &nbsp;
+                  }
+                  @if(row.request_type != 'CV Revision' && showReraise &&row&&row.request_type == 'Budget Signoff' &&row.request_type != 'Event extension'){
+                    <button class="btn btn-primary reraise" style="color: white !important; background: #B1B1B1; cursor: none;" matTooltipPosition="above" matTooltip="Re-raise is not available for Budget Signoff" >Re-raise</button> &nbsp; &nbsp;
+                  }                  
+                  @if(!Showfilter_dataApproved){
+                    <img (click)="applyFilterForParent_View(row,'RR');" src="assets/images/icons/view.svg" alt="view">
+                  }
+                  @else{
+                    <img (click)="applyFilterForParent_Hide(row.request_id)" src="assets/images/icons/Hide.svg" alt=""> &nbsp; &nbsp;
+                    <img (click)="applyFilterForParent_Hide(row.request_id)" src="assets/uicons/red_cross.svg" alt="close">
+                  }
+              </td>
+              </ng-container>
+              <tr mat-header-row *matHeaderRowDef="displayedColumns_forParent; sticky: true"></tr>
+              <tr mat-row *matRowDef="let row; columns: displayedColumns_forParent"></tr>        
+              <!-- Row shown when there is no matching data. -->
+              <tr class="mat-row" *matNoDataRow>
+                <td class="mat-cell" colspan="8">No data matching the filter "{{input?.value}}"</td>
+              </tr>
+            </table>
+          </div>
+          @if(!Showfilter_dataApproved){
+            <mat-paginator [length]="bhp_header?.length" #paginatorR [pageSizeOptions]="[25,50,75,100]" showFirstLastButtons aria-label="Select page of users"></mat-paginator>
+          } 
+        </div>
+      </div>
+      <div [hidden]="(!Showfilter_dataApproved&&OnClickrequestType != 'BHP') || !Showfilter_dataApproved || dataSourceForRejected?.data?.length==0||OnClickrequestType == 'BUDGET SIGNOFF'" class="container-fluid mt-2" style="border: 1px solid #e9ebef; border-radius: 8px;">    
+        <div>
+          <div style="display: flex; justify-content: space-between; margin-bottom: 1%;">
+            <div style="display: flex; align-items: center; margin-top: 1%; width:50%">
+              @if(!showApprove && visiable_View){
+                <img height="25px" id="blueicon" matTooltipPosition="above" matTooltip="Select basepacks to be sent for approval" width="25px" src="assets/uicons/info_blue.svg" alt="info" class="custom-tooltip" title="Unselect Basepacks to be rejected" style="margin-right: 1%; ">
+                @if(showApprove && visiable_View){
+                  <img height="25px" id="blueicon" matTooltipPosition="above" matTooltip="Unselect Basepacks to be rejected" width="25px" src="assets/uicons/info_blue.svg" alt="info" class="custom-tooltip" title="Unselect Basepacks to be rejected" style="margin-right: 1%; "> 
+                }
+              }
+              <div style="position: relative; width: 100%;">
+                <i class="bx bx-search" style="position: absolute; top: 50%; left: 1%; transform: translateY(-50%);"></i>
+                <input style="width: 100%; padding-left: 2.5em; border: 1px solid #1F36C7" type="text" class="form-control unicolor" (keyup)="filterfor_ChildTable($event.target.value)" placeholder="Search for Flipkart, 35093,..">
+              </div>
+            </div>             
+            <img matTooltip="Download Report" src="/assets/uicons/export_report.svg" 
+            (click)="exportToCsv()">
+          </div>
+          <div class="table-container" #tableContainer>
+            <table style="cursor: pointer;" mat-table [dataSource]="dataSourceForRejected" class="mat-elevation-z8" matSort>
+              <!-- Customer Name Column -->
+              <!-- Customer Name Column -->
+              <ng-container matColumnDef="customer_name">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header class="resize-header" [style.width.px]="columnWidths[column]">
+                  @if(!showApprove && visiable_View){
+                    <input type="checkbox" id="selectHeader" (click)="selectAllRows($event.target.checked)" [checked] = "headerCheck"/>                    }
+                  <span style="margin-left: 21px;">Account</span>  
+                  <span class="resize-handle" (mousedown)="onResizeStart($event, column)"></span>
+                </th>
+                <td mat-cell *matCellDef="let row" [matTooltip]="row.customer_name">
+                  @if(!showApprove && visiable_View){
+                    <input type="checkbox" [checked]="row.selected" (click)="toggleRowSelection(row)">                    }
+                  <span style="margin-left: 20px;">{{row.customer_name}}</span>
+                </td>
+              </ng-container>
+              <!-- Quarter Column -->
+              <ng-container matColumnDef="basepack">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header mat-sort-header  class="resize-header" [style.width.px]="columnWidths[column]"> Basepack 
+                  <span class="resize-handle" (mousedown)="onResizeStart($event, column)"></span>
+                </th>
+                <td mat-cell *matCellDef="let row" [matTooltip]="row.basepack">
+                  {{row.basepack}}
+                </td>
+              </ng-container>      
+        
+              <!-- Base Pack Description Column -->
+              <ng-container matColumnDef="basepack_desc">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header mat-sort-header  class="resize-header" [style.width.px]="columnWidths[column]"> BP Desc
+                  <span class="resize-handle" (mousedown)="onResizeStart($event, column)"></span>
+                </th>
+                <td mat-cell *matCellDef="let row" [matTooltip]="row.basepack_desc"> 
+                  <!-- {{row.basepack_desc}} -->
+                  {{ row.basepack_desc?.length > 15 ? row.basepack_desc.substring(0, 15) + '...' : row.basepack_desc }}
+                </td>
+              </ng-container>
+        
+              <!-- Business Unit Column -->
+              <ng-container matColumnDef="business_unit">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header mat-sort-header  class="resize-header" [style.width.px]="columnWidths[column]"> Business Unit 
+                  <span class="resize-handle" (mousedown)="onResizeStart($event, column)"></span>
+                </th>
+                <td mat-cell *matCellDef="let row" [matTooltip]="row.business_unit"> {{ row.business_unit?.length > 15 ? row.business_unit.substring(0, 15) + '...' : row.business_unit }}
+                  <!-- {{ row.businessGroup?.length > 15 ? row.businessGroup.substring(0, 15) + '...' : row.businessGroup }} -->
+                </td>
+              </ng-container>            
+              <!-- Small C Column -->
+              <ng-container matColumnDef="sub_category">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header mat-sort-header  class="resize-header" [style.width.px]="columnWidths[column]"> Small C 
+                  <span class="resize-handle" (mousedown)="onResizeStart($event, column)"></span>
+                </th>
+                <td mat-cell *matCellDef="let row" [matTooltip]="row.sub_category"> {{ row.sub_category?.length > 15 ? row.sub_category?.substring(0, 15) + '...' : row.sub_category }}
+                </td>
+              </ng-container>
+              <ng-container matColumnDef="csp_segment">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header mat-sort-header  class="resize-header" [style.width.px]="columnWidths[column]"> CSP Segment 
+                  <span class="resize-handle" (mousedown)="onResizeStart($event, column)"></span>
+                </th>
+                <td mat-cell *matCellDef="let row" [matTooltip]="row.csp_segment"> 
+                  {{ row.csp_segment?.length > 15 ? row.csp_segment.substring(0, 15) + '...' : row.csp_segment }}
+                </td>
+              </ng-container>            
+              <ng-container matColumnDef="quarter">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header mat-sort-header  class="resize-header" [style.width.px]="columnWidths[column]"> Quarter 
+                  <span class="resize-handle" (mousedown)="onResizeStart($event, column)"></span>
+                </th>
+                <td mat-cell *matCellDef="let row" [matTooltip]="row.quarter"> 
+                  {{ row.quarter}}
+                </td>
+              </ng-container>            
+              <ng-container matColumnDef="month">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header mat-sort-header  class="resize-header" [style.width.px]="columnWidths[column]"> Month
+                  <span class="resize-handle" (mousedown)="onResizeStart($event, column)"></span>
+                </th>
+                <td mat-cell *matCellDef="let row" [matTooltip]="row.month"> 
+                  {{ row.month?.length > 15 ? row.month.substring(0, 15) + '...' : row.month }}
+                </td>
+              </ng-container>            
+              <ng-container matColumnDef="year">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header mat-sort-header  class="resize-header" [style.width.px]="columnWidths[column]"> Year 
+                  <span class="resize-handle" (mousedown)="onResizeStart($event, column)"></span>
+                </th>
+                <td mat-cell *matCellDef="let row" [matTooltip]="row.year"> 
+                  {{ row.year}}
+                </td>
+              </ng-container>                
+                <ng-container matColumnDef="exception_type">
+                  <th mat-header-cell *matHeaderCellDef mat-sort-header mat-sort-header  class="resize-header" [style.width.px]="columnWidths[column]" [ngClass]="foundIsexpectionHeader? '' : 'hidden'"> Remarks 
+                    <span class="resize-handle" (mousedown)="onResizeStart($event, column)"></span>
+                  </th>
+                  <td mat-cell *matCellDef="let row" [matTooltip]="row.exception_type" [ngClass]="foundIsexpectionHeader? '' : 'hidden'"> 
+                    {{ row.exception_type? row.exception_type: ''}}
+                  </td>
+                </ng-container> 
+              <tr mat-header-row *matHeaderRowDef="displayedColumns_forChild; sticky: true"></tr>
+              <tr mat-row *matRowDef="let row; columns: displayedColumns_forChild;"></tr>
+              <!-- Row shown when there is no matching data. -->
+              <tr class="mat-row" *matNoDataRow>
+                <td class="mat-cell" colspan="8">No data matching the filter "{{input?.value}}"</td>
+              </tr>
+            </table>
+          </div>
+        <mat-paginator #php_details_rejected_paginator [length]="dataSourceForRejected?.data?.length" [pageSizeOptions]="[25,50,75,100]" showFirstLastButtons></mat-paginator>          </div>
+      </div>
+      @if(Showfilter_dataApproved && OnClickrequestType == 'BUDGET SIGNOFF'){
+        <div class="container-fluid mt-2" style="border: 1px solid #e9ebef; border-radius: 8px;">
+        
+          @if(!showReraise){    
+              <div class="page-header">
+                <h2 style="font-weight: 600;color: #1F36C7;">Rejected CSP Segment(s)</h2>
+                <a type="button" class="request-snapshot-link" (click)="openSnapshot()">Request Snapshot</a>        
+              </div>
+            }
+          <div class="page-header-val-laks" ><span ><h3 class="budget">Value in lakhs</h3> </span></div>
+          <div class="table-container" #tableContainer>
+          <div *ngFor="let request of budget_details" class="request-container">
+            <div class="header-container">
+              <!-- <input type="checkbox" (click)="selectAllRows($event.target.checked)" [checked] = "headerCheck" class="custom-checkbox"> -->
+            <h3 class="budget">Request ID : {{request.request_id}}</h3> 
+              <span style="margin-left: 80%;"> <h3 class="budget">Value in lakhs</h3></span>
+            </div>        
+            <table mat-table [dataSource]="request.data" class="mat-elevation-z8 custom-table" style="border-collapse: collapse !important">
+              <!-- CSP BU Manager Column -->
+              <ng-container matColumnDef="csp_bu_name">
+                <th mat-header-cell *matHeaderCellDef> CSP BU Manager </th>
+                <td mat-cell *matCellDef="let element"> {{element.csp_bu_name}} </td>
+              </ng-container>
+    
+              <!-- CSP BU segment Column -->
+              <ng-container matColumnDef="csp_segment">
+                <th mat-header-cell *matHeaderCellDef> CSP BU segment </th>
+                <td mat-cell *matCellDef="let element"> {{element.csp_segment}} </td>
+              </ng-container>
+    
+              <!-- BHP tag Column -->
+              <ng-container matColumnDef="bhp_type">
+                <th mat-header-cell *matHeaderCellDef> BHP tag</th>
+                <td mat-cell *matCellDef="let element" > {{element.bhp_type}} </td>
+              </ng-container>
+              
+    
+              <!-- TTS Columns -->
+              <ng-container matColumnDef="tts_m1">
+                <th mat-header-cell *matHeaderCellDef> % TTS M1 </th>
+                <td mat-cell *matCellDef="let element" class="text-end"> {{element.tts_m1}} </td>
+              </ng-container>
+    
+              <ng-container matColumnDef="tts_m2">
+                <th mat-header-cell *matHeaderCellDef> % TTS M2 </th>
+                <td mat-cell *matCellDef="let element" class="text-end"> {{element.tts_m2}} </td>
+              </ng-container>
+    
+              <ng-container matColumnDef="tts_m3">
+                <th mat-header-cell *matHeaderCellDef> % TTS M3 </th>
+                <td mat-cell *matCellDef="let element" class="text-end"> {{element.tts_m3}} </td>
+              </ng-container>
+    
+              <ng-container matColumnDef="tts_qtr">
+                <th mat-header-cell *matHeaderCellDef> % TTS Qtr </th>
+                <td mat-cell *matCellDef="let element" class="text-end"> {{element.tts_qtr}} </td>
+              </ng-container>
+    
+              <!-- Budget Columns -->
+              <ng-container matColumnDef="m1_budget">
+                <th mat-header-cell *matHeaderCellDef> M1 Budget</th>
+                <td mat-cell *matCellDef="let element" class="text-end"> {{element.m1_budget}} </td>
+              </ng-container>
+    
+              <ng-container matColumnDef="m2_budget">
+                <th mat-header-cell *matHeaderCellDef> M2 Budget</th>
+                <td mat-cell *matCellDef="let element" class="text-end"> {{element.m2_budget}} </td>
+              </ng-container>
+    
+              <ng-container matColumnDef="m3_budget">
+                <th mat-header-cell *matHeaderCellDef> M3 Budget</th>
+                <td mat-cell *matCellDef="let element" class="text-end"> {{element.m3_budget}} </td>
+              </ng-container>
+    
+              <ng-container matColumnDef="total_budget">
+                <th mat-header-cell *matHeaderCellDef> Total Budget</th>
+                <td mat-cell *matCellDef="let element" class="text-end"> {{element.total_budget}} </td>
+              </ng-container>
+    
+              <ng-container matColumnDef="m1_mgp">
+                <th mat-header-cell *matHeaderCellDef> M1 MGP </th>
+                <td mat-cell *matCellDef="let element" class="text-end"> {{element.m1_mgp}} </td>
+              </ng-container>
+    
+              <ng-container matColumnDef="m2_mgp">
+                <th mat-header-cell *matHeaderCellDef> M2 MGP </th>
+                <td mat-cell *matCellDef="let element" class="text-end"> {{element.m2_mgp}} </td>
+              </ng-container>
+    
+              <ng-container matColumnDef="m3_mgp">
+                <th mat-header-cell *matHeaderCellDef> M3 MGP </th>
+                <td mat-cell *matCellDef="let element" class="text-end"> {{element.m3_mgp}} </td>
+              </ng-container>
+    
+              <ng-container matColumnDef="total_qgp">
+                <th mat-header-cell *matHeaderCellDef> Total QGP </th>
+                <td mat-cell *matCellDef="let element" class="text-end"> {{element.total_qgp}} </td>
+              </ng-container>
+    
+              <!-- Header and Row Declarations -->
+              <tr mat-header-row *matHeaderRowDef="budgetDisplayedColumns; sticky: true"></tr>
+              <tr mat-row *matRowDef="let row; columns: budgetDisplayedColumns;" [ngClass]="{'highlight-row': row.bhp_type === 'ALL'}"></tr>
+            </table>
+          </div>
+          </div>
+        </div>
+      }
+      @if(OnClickrequestType == 'CV REVISION' && Showfilter_dataApproved){
+        <div  class="container-fluid mt-2" style="border: 1px solid #e9ebef; border-radius: 8px;">   
+          @if (UserRoleId =='5')  {
+            <div class="page-header">
+              <h2 style="font-weight: 600;color: #1F36C7;">CV Detailed request</h2>
+              <a type="button" class="request-snapshot-link" (click)="openCvSnapshot()">Request Snapshot</a>        
+            </div>
+          }   
+          <div>
+            <div style="display: flex; justify-content: space-between; margin-bottom: 1%;">
+              <div style="display: flex; align-items: center; margin-top: 1%; width:50%">
+                <!-- @if(showApprove){
+                  <img height="25px"  class="custom-tooltip" matTooltipPosition="above" matTooltip="Unselect Basepacks to be rejected" width="25px" src="assets/uicons/info_blue.svg" alt="info" class="custom-tooltip"  style="margin-right: 1%;">
+                }                 -->
+                <div style="position: relative; width: 100%;">
+                  <i class="bx bx-search" style="position: absolute; top: 50%; left: 1%; transform: translateY(-50%);"></i>
+                  <input style="width: 100%; padding-left: 2.5em; border: 1px solid #1F36C7" type="text" class="form-control unicolor" (keyup)="filterfor_ChildTable_CV($event.target.value)" placeholder="Search for Flipkart, 35093,..">
+                </div>
+              </div>             
+              <img matTooltip="Download Report" src="/assets/uicons/export_report.svg" 
+              (click)="exportToCsv()"
+              style="height:40px; width: 50px; margin-top: 1%; border: none;" class="btn " />
+            </div>
+            <div class="table-container" #tableContainer [hidden]="dataSourceForPending_CV?.data?.length == 0">
+              <table style="cursor: pointer;" mat-table [dataSource]="dataSourceForPending_CV" class="mat-elevation-z8" matSort>
+
+
+                <!-- Dynamically create columns -->
+                <ng-container *ngFor="let column of columnDefinitions" [matColumnDef]="column.columnDef">
+                  <th mat-header-cell *matHeaderCellDef mat-sort-header class="resize-header">
+                    {{ column.header }}
+                    <span class="resize-handle" (mousedown)="onResizeStart($event, column.columnDef)"></span>
+                  </th>
+                  <td mat-cell *matCellDef="let row" [matTooltip]="row[column.columnDef]">
+                    <!-- Check if the column is checkbox -->
+                    <ng-container *ngIf="column.columnDef === 'checkbox'">
+                      <input type="checkbox" [checked]="row.checkbox === 1" (change)="onCheckboxChange_CV($event.target.checked, row)" />
+                    </ng-container>
+                    <!-- Display data for other columns -->
+                    <ng-container *ngIf="column.columnDef !== 'checkbox'">
+                      <!-- {{ column.cell(row) }} -->
+                      {{ getFormatValue(column.cell(row),column.columnDef) }}
+                    </ng-container>
+                  </td>
+                </ng-container>
+
+
+            
+                <!-- Table header and rows -->
+                <tr mat-header-row *matHeaderRowDef="displayedColumns_forChild_CV; sticky: true"></tr>
+                <tr mat-row *matRowDef="let row; columns: displayedColumns_forChild_CV;"></tr>
+            
+                <!-- No data row -->
+                <tr class="mat-row" *matNoDataRow>
+                  <td class="mat-cell" colspan="{{ displayedColumns_forChild_CV.length }}">No data matching the filter "{{input?.value}}"</td>
+                </tr>
+              </table>
+            </div>
+            
+            <mat-paginator [hidden]="dataSourceForPending_CV?.data?.length == 0" #php_details_pending_paginatorCV
+              [length]="dataSourceForPending_CV?.data?.length"
+              [pageSizeOptions]="[25, 50, 75, 100]" 
+              showFirstLastButtons>
+            </mat-paginator>
+                       
+          </div>
+        </div>
+      }
+      @if(OnClickrequestType == 'EVENT EXTENSION' && Showfilter_dataApproved){
+        <div  class="container-fluid mt-2" style="border: 1px solid #e9ebef; border-radius: 8px;">    
+          <div>
+            <div style="display: flex; justify-content: space-between; margin-bottom: 1%;">
+              <div style="display: flex; align-items: center; margin-top: 1%; width:50%">
+                <div style="position: relative; width: 100%;">
+                  <i class="bx bx-search" style="position: absolute; top: 50%; left: 1%; transform: translateY(-50%);"></i>
+                  <input style="width: 100%; padding-left: 2.5em; border: 1px solid #1F36C7" type="text" class="form-control unicolor" (keyup)="filterfor_ChildTable_CV($event.target.value)" placeholder="Search for Flipkart, 35093,..">
+                </div>
+              </div>             
+              <img matTooltip="Download Report" src="/assets/uicons/export_report.svg" 
+              (click)="exportToCsv()"
+              style="height:40px; width: 50px; margin-top: 1%; border: none;" class="btn " />
+            </div>
+            <div class="table-container" #tableContainer [hidden]="dataSourceForPending_CV?.data?.length == 0">
+              <table style="cursor: pointer;" mat-table [dataSource]="dataSourceForPending_CV" class="mat-elevation-z8" matSort>
+                <ng-container *ngFor="let column of columnDefinitions" [matColumnDef]="column.columnDef">
+                  <th mat-header-cell *matHeaderCellDef mat-sort-header class="resize-header">
+                    {{ column.header }}
+                    <span class="resize-handle" (mousedown)="onResizeStart($event, column.columnDef)"></span>
+                  </th>
+                  <td mat-cell *matCellDef="let row" [matTooltip]="row[column.columnDef]">
+                    <ng-container *ngIf="column.columnDef === 'checkbox'">
+                      <input type="checkbox" [checked]="row.checkbox === 1" (change)="onCheckboxChange_CV($event.target.checked, row)" />
+                    </ng-container>
+                    <!-- Display data for other columns -->
+                    <ng-container *ngIf="column.columnDef !== 'checkbox'">
+                      {{ column.cell(row) }}
+                    </ng-container>
+                  </td>
+                </ng-container>
+                <!-- Table header and rows -->
+                <tr mat-header-row *matHeaderRowDef="displayedColumns_forChild_CV; sticky: true"></tr>
+                <tr mat-row *matRowDef="let row; columns: displayedColumns_forChild_CV;"></tr>
+                <!-- No data row -->
+                <tr class="mat-row" *matNoDataRow>
+                  <td class="mat-cell" colspan="{{ displayedColumns_forChild_CV.length }}">No data matching the filter "{{input?.value}}"</td>
+                </tr>
+              </table>
+            </div>
+            <mat-paginator [hidden]="dataSourceForPending_CV?.data?.length == 0" #php_details_pending_paginatorCV
+              [length]="dataSourceForPending_CV?.data?.length"
+              [pageSizeOptions]="[25, 50, 75, 100]" 
+              showFirstLastButtons>
+            </mat-paginator>
+                       
+          </div>
+        </div>
+      }
+
+      @if(OnClickrequestType == 'BUDGET REVISION' && Showfilter_dataApproved){
+        <div  class="container-fluid mt-2" style="border: 1px solid #e9ebef; border-radius: 8px;">    
+          <div>
+            <div style="display: flex; justify-content: space-between; margin-bottom: 1%;">
+              <div style="display: flex; align-items: center; margin-top: 1%; width:50%">
+                <!-- @if(showApprove){
+                  <img height="25px"  class="custom-tooltip" matTooltipPosition="above" matTooltip="Unselect Basepacks to be rejected" width="25px" src="assets/uicons/info_blue.svg" alt="info" class="custom-tooltip"  style="margin-right: 1%;">
+                }                 -->
+                <div style="position: relative; width: 100%;">
+                  <i class="bx bx-search" style="position: absolute; top: 50%; left: 1%; transform: translateY(-50%);"></i>
+                  <input style="width: 100%; padding-left: 2.5em; border: 1px solid #1F36C7" type="text" class="form-control unicolor" (keyup)="filterfor_ChildTable_CV($event.target.value)" placeholder="Search for Flipkart, 35093,..">
+                </div>
+              </div>             
+              <img matTooltip="Download Report" src="/assets/uicons/export_report.svg" 
+              (click)="exportToCsv()"
+              style="height:40px; width: 50px; margin-top: 1%; border: none;" class="btn " />
+            </div>
+            <div class="table-container" #tableContainer [hidden]="dataSourceForPending_BudgetRevision?.data?.length == 0">
+              <table style="cursor: pointer;" mat-table [dataSource]="dataSourceForPending_BudgetRevision" class="mat-elevation-z8" matSort>
+
+
+                <!-- Dynamically create columns -->
+                <ng-container *ngFor="let column of columnDefinitions" [matColumnDef]="column.columnDef">
+                  <th mat-header-cell *matHeaderCellDef mat-sort-header class="resize-header">
+                    {{ column.header }}
+                    <span class="resize-handle" (mousedown)="onResizeStart($event, column.columnDef)"></span>
+                  </th>
+                  <td mat-cell *matCellDef="let row" [matTooltip]="row[column.columnDef]">
+                    <!-- Check if the column is checkbox -->
+                    <!-- <ng-container *ngIf="column.columnDef === 'checkbox'">
+                      <input type="checkbox" [checked]="row.checkbox === 1" (change)="onCheckboxChange_CV($event.target.checked, row)" />
+                    </ng-container> -->
+                    <!-- Display data for other columns -->
+                    <ng-container *ngIf="column.columnDef !== 'checkbox'">
+                      {{ column.cell(row) }}
+                    </ng-container>
+                  </td>
+                </ng-container>
+
+
+            
+                <!-- Table header and rows -->
+                <tr mat-header-row *matHeaderRowDef="displayedColumns_forChild_Budget_Rev; sticky: true"></tr>
+                <tr mat-row *matRowDef="let row; columns: displayedColumns_forChild_Budget_Rev;"></tr>
+            
+                <!-- No data row -->
+                <tr class="mat-row" *matNoDataRow>
+                  <td class="mat-cell" colspan="{{ displayedColumns_forChild_Budget_Rev.length }}">No data matching the filter "{{input?.value}}"</td>
+                </tr>
+              </table>
+            </div>
+            
+            <mat-paginator [hidden]="dataSourceForPending_BudgetRevision?.data?.length == 0" #php_details_pending_paginatorCV
+              [length]="dataSourceForPending_BudgetRevision?.data?.length"
+              [pageSizeOptions]="[25, 50, 75, 100]" 
+              showFirstLastButtons>
+            </mat-paginator>
+                       
+          </div>
+        </div>
+      }     
+      @if(showNext && Showfilter_dataApproved && showWithdraw && OnClickrequestType == 'BHP'){
+        <div style="position: fixed; bottom: 4%; right: 4%; z-index: 99999999; display: flex; justify-content: flex-end; align-items: center;">
+          <button
+            style="background-color: 1536c7 !important;"
+            type="button"
+            class="btn btn-primary"
+            style="background: #1f36c7 !important; width: 125px;"
+            (click)="rejectedTicketPartialReraise()">
+            Next
+          </button>
+        </div>
+      } 
+    </div>
+  </mat-tab>
+
+    <!-- Withdrawn Tab -->
+    <mat-tab label="Withdrawn">
+      @if(displayMessage_From_API?.length > 0){
+        <div class="container-fluid mt-2" style="border: 1px solid #e9ebef; border-radius: 8px;">    
+          <div class="center-container">
+            <div class="d-flex flex-column justify-content-center align-items-center nodata-display">
+              <label for="">{{displayMessage_From_API}}</label> 
+            </div>
+          </div>
+        </div>
+      }
+       <!-- @else { -->
+      <div [hidden]="displayMessage_From_API?.length > 0">
+        <div class="container-fluid mt-2" style="border: 1px solid #e9ebef; border-radius: 8px;">    
+            <div>
+              <div style="display: flex; justify-content: space-between; margin-bottom: 1%;">
+                <li class="bx bx-search" style="position: absolute; margin-top: 2%; margin-left: 1%;"></li>
+                <input style="width: 50%; margin-top: 1%; padding-left: 3%; border: 1px solid #1F36C7" type="text" class="form-control unicolor" (keyup)="filterfor_ParentTable($event.target.value)" placeholder="Search for Flipkart, 35093,..">
+              
+              </div>
+              <div class="table-container" #tableContainer>
+                <table style="cursor: pointer;" mat-table [dataSource]="dataSource" class="mat-elevation-z8" matSort>
+                  <!-- Month Column -->
+                  <ng-container matColumnDef="request_id">
+                    <th mat-header-cell *matHeaderCellDef mat-sort-header mat-sort-header  class="resize-header" [style.width.px]="columnWidths[column]"> Request ID 
+                      <span class="resize-handle" (mousedown)="onResizeStart($event, column)"></span>
+                    </th>
+                    <td mat-cell *matCellDef="let row" [matTooltip]="row.request_id"> {{row.request_id}}                
+                    </td>
+                  </ng-container>
+
+                  <ng-container matColumnDef="request_type">
+                    <th mat-header-cell *matHeaderCellDef mat-sort-header mat-sort-header  class="resize-header" [style.width.px]="columnWidths[column]"> Request Type
+                      <span class="resize-handle" (mousedown)="onResizeStart($event, column)"></span>
+                    </th>
+                    <td mat-cell *matCellDef="let row" [matTooltip]="row.request_type"> {{row.request_type}}                
+                    </td>
+                  </ng-container>
+      
+                  <ng-container matColumnDef="email_id">
+                    <th mat-header-cell *matHeaderCellDef mat-sort-header mat-sort-header [class.hidden]="requester_hide"  class="resize-header" [style.width.px]="columnWidths[column]"> Requester
+                      <span class="resize-handle" (mousedown)="onResizeStart($event, column)"></span>
+                    </th>
+                    <td mat-cell *matCellDef="let row" [matTooltip]="row.email_id" [class.hidden]="requester_hide"> {{ row.email_id.length > 15 ? row.email_id.substring(0, 15) + '...' : row.email_id }}               
+                    </td>
+                  </ng-container>
+      
+                  <ng-container matColumnDef="approver_id">
+                    <th mat-header-cell *matHeaderCellDef mat-sort-header mat-sort-header  class="resize-header" [class.hidden]="approver_hide" [style.width.px]="columnWidths[column]"> Approver
+                      <span class="resize-handle" (mousedown)="onResizeStart($event, column)"></span>
+                    </th>
+                    <td mat-cell *matCellDef="let row" [matTooltip]="row.approver_id" [class.hidden]="approver_hide"> {{ row.approver_id?.length > 15 ? row?.approver_id.substring(0, 15) + '...' : row?.approver_id }}                
+                    </td>
+                  </ng-container>
+      
+                  <ng-container matColumnDef="sub_category">
+                    <th mat-header-cell *matHeaderCellDef mat-sort-header mat-sort-header  class="resize-header" [style.width.px]="columnWidths[column]"> Small C 
+                      <span class="resize-handle" (mousedown)="onResizeStart($event, column)"></span>
+                    </th>
+                    <td mat-cell *matCellDef="let row" [matTooltip]="row.sub_category"> {{ row.sub_category?.length > 15 ? row.sub_category.substring(0, 15) + '...' : row.sub_category }}                
+                    </td>
+                  </ng-container>
+      
+                  <ng-container matColumnDef="csp_segment">
+                    <th mat-header-cell *matHeaderCellDef mat-sort-header mat-sort-header  class="resize-header" [style.width.px]="columnWidths[column]"> Account 
+                      <span class="resize-handle" (mousedown)="onResizeStart($event, column)"></span>
+                    </th>
+                    <td mat-cell *matCellDef="let row" [matTooltip]="row.csp_segment"> {{ row.csp_segment?.length > 15 ? row.csp_segment.substring(0, 15) + '...' : row.csp_segment }}                
+                    </td>
+                  </ng-container>
+      
+                  <ng-container matColumnDef="requested_date">
+                    <th mat-header-cell *matHeaderCellDef mat-sort-header mat-sort-header  class="resize-header" [style.width.px]="columnWidths[column]"> Requested Date 
+                      <span class="resize-handle" (mousedown)="onResizeStart($event, column)"></span>
+                    </th>
+                    <td mat-cell *matCellDef="let row" [matTooltip]="row.requested_date"> {{row.requested_date}}                
+                    </td>
+                  </ng-container>
+      
+                  <ng-container matColumnDef="action_date">
+                    <th mat-header-cell *matHeaderCellDef mat-sort-header mat-sort-header  class="resize-header" [style.width.px]="columnWidths[column]"> Withdrawn Date
+                      <span class="resize-handle" (mousedown)="onResizeStart($event, column)"></span>
+                    </th>
+                    <td mat-cell *matCellDef="let row" [matTooltip]="row.action_date"> {{row.action_date}}                
+                    </td>
+                  </ng-container> 
+                  
+                  <ng-container matColumnDef="reason">
+                    <th mat-header-cell *matHeaderCellDef mat-sort-header mat-sort-header style="display: none !important;"  class="resize-header" [style.width.px]="columnWidths[column]"> Reason 
+                      <span class="resize-handle" (mousedown)="onResizeStart($event, column)"></span>
+                    </th>
+                    <td mat-cell *matCellDef="let row" [matTooltip]="row.reason" style="display: none !important;"> {{row.reason}}                
+                    </td>
+                  </ng-container>
+
+                  <ng-container matColumnDef="status">
+                    <th mat-header-cell *matHeaderCellDef mat-sort-header mat-sort-header  class="resize-header" [style.width.px]="columnWidths[column]"> Status 
+                      <span class="resize-handle" (mousedown)="onResizeStart($event, column)"></span>
+                    </th>
+                    <td mat-cell *matCellDef="let row" [matTooltip]="row.status"> {{row.status}}                
+                    </td>
+                  </ng-container> 
+                  
+                  <ng-container matColumnDef="action">
+                    <th mat-header-cell *matHeaderCellDef mat-sort-header mat-sort-header  class="resize-header" [style.width.px]="columnWidths[column]"> Action 
+                      <span class="resize-handle" (mousedown)="onResizeStart($event, column)"></span>
+                    </th>
+                    <td mat-cell *matCellDef="let row" [matTooltip]=""> 
+                      @if(!Showfilter_dataApproved){
+                        <img (click)="applyFilterForParent_View(row,'')" src="assets/images/icons/view.svg" alt="view">
+                      }
+                      @else{
+                        <img (click)="applyFilterForParent_Hide(row.request_id)" src="assets/images/icons/Hide.svg" alt="hide"> &nbsp; &nbsp;
+                        <img (click)="applyFilterForParent_Hide(row.request_id)" src="assets/uicons/red_cross.svg" alt="close">
+                      }
+                  </td>
+                  </ng-container> 
+                  
+      
+                  <tr mat-header-row *matHeaderRowDef="displayedColumns_forParent; sticky: true"></tr>
+                  <tr mat-row *matRowDef="let row; columns: displayedColumns_forParent;"></tr>
+            
+                  <!-- Row shown when there is no matching data. -->
+                  <tr class="mat-row" *matNoDataRow>
+                    <td class="mat-cell" colspan="8">No data matching the filter "{{input?.value}}"</td>
+                  </tr>
+                </table>
+              </div>        
+              @if(!Showfilter_dataApproved){
+                <mat-paginator [length]="bhp_header?.length" #paginatorW [pageSizeOptions]="[25,50,75,100]" showFirstLastButtons aria-label="Select page of users"></mat-paginator>
+              }
+            </div>
+        </div>
+        <!-- @if(Showfilter_dataApproved){ -->
+          <div [hidden]="!Showfilter_dataApproved ||dataSourceForWithdraw?.data?.length==0 " class="container-fluid mt-2" style="border: 1px solid #e9ebef; border-radius: 8px;">    
+              <div>
+                <div style="display: flex; justify-content: space-between; margin-bottom: 1%;">
+                  <li class="bx bx-search" style="position: absolute; margin-top: 2%; margin-left: 1%;"></li>
+                  <input style="width: 50%; margin-top: 1%; padding-left: 3%; border: 1px solid #1F36C7" type="text" class="form-control unicolor" (keyup)="filterfor_ChildTable($event.target.value)" placeholder="Search for Flipkart, 35093,..">
+                  <img matTooltip="Download Report" src="/assets/uicons/export_report.svg" 
+                  (click)="exportToCsv()">
+                </div>
+                <div class="table-container" #tableContainer>
+                  <table style="cursor: pointer;" mat-table [dataSource]="dataSourceForWithdraw" class="mat-elevation-z8" matSort>
+                    <!-- Month Column -->
+                    <ng-container matColumnDef="customer_name">
+                      <th mat-header-cell *matHeaderCellDef mat-sort-header mat-sort-header  class="resize-header" [style.width.px]="columnWidths[column]"> Account  
+                        <span class="resize-handle" (mousedown)="onResizeStart($event, column)"></span>
+                      </th>
+                      <td mat-cell *matCellDef="let row" [matTooltip]="row.customer_name"> {{row.customer_name}}
+                      </td>
+                    </ng-container>
+                    <!-- Quarter Column -->
+                    <ng-container matColumnDef="basepack">
+                      <th mat-header-cell *matHeaderCellDef mat-sort-header mat-sort-header  class="resize-header" [style.width.px]="columnWidths[column]"> Basepack 
+                        <span class="resize-handle" (mousedown)="onResizeStart($event, column)"></span>
+                      </th>
+                      <td mat-cell *matCellDef="let row" [matTooltip]="row.basepack"> 
+                        {{row.basepack}}
+                      </td>
+                    </ng-container>  
+                    <!-- Base Pack Description Column -->
+                    <ng-container matColumnDef="basepack_desc">
+                      <th mat-header-cell *matHeaderCellDef mat-sort-header mat-sort-header  class="resize-header" [style.width.px]="columnWidths[column]"> BP Desc
+                        <span class="resize-handle" (mousedown)="onResizeStart($event, column)"></span>
+                      </th>
+                      <td mat-cell *matCellDef="let row" [matTooltip]="row.basepack_desc"> 
+                        {{ row.basepack_desc?.length > 15 ? row.basepack_desc.substring(0, 15) + '...' : row.basepack_desc }}
+                      </td>
+                    </ng-container>
+                    <!-- Business Unit Column -->
+                    <ng-container matColumnDef="business_unit">
+                      <th mat-header-cell *matHeaderCellDef mat-sort-header mat-sort-header  class="resize-header" [style.width.px]="columnWidths[column]"> Business Unit 
+                        <span class="resize-handle" (mousedown)="onResizeStart($event, column)"></span>
+                      </th>
+                      <td mat-cell *matCellDef="let row" [matTooltip]="row.business_unit"> {{ row.business_unit?.length > 15 ? row.business_unit.substring(0, 15) + '...' : row.business_unit }}
+                       
+                      </td>
+                    </ng-container>
+                    <!-- Small C Column -->
+                    <ng-container matColumnDef="sub_category">
+                      <th mat-header-cell *matHeaderCellDef mat-sort-header mat-sort-header  class="resize-header" [style.width.px]="columnWidths[column]"> Small C 
+                        <span class="resize-handle" (mousedown)="onResizeStart($event, column)"></span>
+                      </th>
+                      <td mat-cell *matCellDef="let row" [matTooltip]="row.sub_category"> {{ row.sub_category?.length > 15 ? row.sub_category.substring(0, 15) + '...' : row.sub_category }}
+                      </td>
+                    </ng-container>
+                    <!-- CSP Segment Column -->
+                    <ng-container matColumnDef="csp_segment">
+                      <th mat-header-cell *matHeaderCellDef mat-sort-header mat-sort-header  class="resize-header" [style.width.px]="columnWidths[column]"> CSP Segment 
+                        <span class="resize-handle" (mousedown)="onResizeStart($event, column)"></span>
+                      </th>
+                      <td mat-cell *matCellDef="let row" [matTooltip]="row.csp_segment"> 
+                        {{ row.csp_segment?.length > 15 ? row.csp_segment.substring(0, 15) + '...' : row.csp_segment }}
+                      </td>
+                    </ng-container>
+                    <ng-container matColumnDef="quarter">
+                      <th mat-header-cell *matHeaderCellDef mat-sort-header mat-sort-header  class="resize-header" [style.width.px]="columnWidths[column]"> Requested Date
+                        <span class="resize-handle" (mousedown)="onResizeStart($event, column)"></span>
+                      </th>
+                      <td mat-cell *matCellDef="let row" [matTooltip]="row.quarter"> 
+                        {{ row.quarter}}
+                      </td>
+                    </ng-container>            
+                    <ng-container matColumnDef="month">
+                      <th mat-header-cell *matHeaderCellDef mat-sort-header mat-sort-header  class="resize-header" [style.width.px]="columnWidths[column]"> Action Date
+                        <span class="resize-handle" (mousedown)="onResizeStart($event, column)"></span>
+                      </th>
+                      <td mat-cell *matCellDef="let row" [matTooltip]="row.month"> 
+                        {{ row.month?.length > 15 ? row.month.substring(0, 15) + '...' : row.month }}
+                      </td>
+                    </ng-container>            
+                    <ng-container matColumnDef="year">
+                      <th mat-header-cell *matHeaderCellDef mat-sort-header mat-sort-header  class="resize-header" [style.width.px]="columnWidths[column]"> Action 
+                        <span class="resize-handle" (mousedown)="onResizeStart($event, column)"></span>
+                      </th>
+                      <td mat-cell *matCellDef="let row" [matTooltip]="row.year"> 
+                        {{ row.year}}
+                      </td>
+                    </ng-container>
+                    <ng-container matColumnDef="exception_type">
+                      <th mat-header-cell *matHeaderCellDef mat-sort-header mat-sort-header  class="resize-header" [style.width.px]="columnWidths[column]" [ngClass]="foundIsexpectionHeader? '' : 'hidden'"> Remarks 
+                        <span class="resize-handle" (mousedown)="onResizeStart($event, column)"></span>
+                      </th>
+                      <td mat-cell *matCellDef="let row" [matTooltip]="row.exception_type" [ngClass]="foundIsexpectionHeader? '' : 'hidden'"> 
+                        {{ row.exception_type? row.exception_type: ''}}
+                      </td>
+                    </ng-container>            
+                    <tr mat-header-row *matHeaderRowDef="displayedColumns_forChild; sticky: true"></tr>
+                    <tr mat-row *matRowDef="let row; columns: displayedColumns_forChild;"></tr>            
+                    <!-- Row shown when there is no matching data. -->
+                    <tr class="mat-row" *matNoDataRow>
+                      <td class="mat-cell" colspan="8">No data matching the filter "{{input?.value}}"</td>
+                    </tr>
+                  </table>
+                </div>
+                <mat-paginator #php_details_withdraw_paginator [length]="dataSourceForWithdraw?.data?.length" [pageSizeOptions]="[25,50,75,100]" showFirstLastButtons></mat-paginator>
+              </div>
+          </div>
+        <!-- } -->
+      </div>
+  <!-- }     -->
+    </mat-tab>
+
+</mat-tab-group>
+
+
+
+
+
+<!-- All the Templates were handling here -->
+
+<!-- Only for CSP_BU Reraise -->
+<ng-template #uploadedsuccessful_ForReraise>
+    <div class="modal-content">
+      <div class="modal-header">
+        <h4 style="visibility: hidden" class="modal-title pull-left"></h4>
+  
+        <span class="" (click)="modalRef.hide()">
+          <i class="bx bx-x" style="font-size: 20px;"></i
+        ></span>
+      </div>
+      <div class="modal-body">
+        <div class="row mt-3 justify-content-center align-items-center">
+          <img src="assets/images/icons/Sucess.svg" height="50px" alt="Success">
+        </div>
+        <div class="row mt-3 justify-content-center" style="font-weight: bold;">
+          Your file is Uploaded Successfully
+        </div>
+        <div class="row mt-3 justify-content-center"
+          style="font-size: 11px; font-weight: bold">
+          Basepacks approved {{this.bhp_details.length}}/{{this.bhp_details.length}}
+        </div>
+        <div class="d-flex mt-3 justify-content-center gap-4">
+          <button style="width: 20%; background: #1f36c7;" type="button" class="btn btn-primary" (click)="modalRef.hide()">
+            Ok
+          </button>
+        </div>
+      </div>
+    </div>
+  </ng-template>
+  
+  <!-- Only for CSP-BU User -->
+  <ng-template #handelError_ForReraise>
+    <div class="modal-content">
+      <div class="modal-header">
+        <h4 style="visibility: hidden" class="modal-title pull-left"></h4>
+        <span class="" style="cursor: pointer;" >
+          <i  (click)="close()" class="bx bx-x" style="font-size: 20px;"></i
+        ></span>
+      </div>
+      <div class="modal-body pt-0">
+        <div class="row mt-3 justify-content-center align-items-center">
+          <img src="assets/images/icons/Warning _TTS.svg" height="50px" alt="Success">
+        </div>
+        <div class="row mt-3 justify-content-center" style="font-weight: bold;">
+          Uploaded file contains error 
+        </div>
+        <div class="row mt-3 justify-content-center"
+           style="font-size: 11px; font-weight: bold">
+            Download the error file with errors highlighted. <br>
+            <span style="display: flex; justify-content: center; align-items: center;">Take relevant action and re-upload the file </span>
+        </div>
+        <div class="row mt-3 justify-content-center"
+          style="font-size: 11px; font-weight: bold">
+          Number of line with errors : 50/50
+        </div>
+        <div class="d-flex mt-3 justify-content-center gap-4">
+          <a [href]="errorFilelink">
+            <button style="background: #1f36c7;" type="button" (click)="downloadSuccessToast();" class="btn btn-primary">
+              <li class="bx bx-download"></li>
+              Download error File
+            </button>
+          </a>
+        </div>
+      </div>
+    </div>
+  </ng-template>
+
+  <ng-template #withdrawRequestID>
+    <div class="modal-content">
+      <div class="modal-header">
+        <h4 style="visibility: hidden" class="modal-title pull-left"></h4>
+        <span class="" style="cursor: pointer;" >
+          <i  (click)="close()" class="bx bx-x" style="font-size: 20px;"></i
+        ></span>
+      </div>
+      <div class="modal-body pt-0">
+        <div class="row mt-3 justify-content-center align-items-center">
+          <img src="assets/images/icons/Warning _TTS.svg" height="50px" alt="Success">
+        </div>
+        <div class="row mt-3 justify-content-center" style="font-weight: 600; font-size: 20px; color: #3f4143;">
+          You are withdrawing request ID #{{withdrawningRequestId}}
+        </div>
+      </div>
+      <div class="modal-footer">
+        <div style="margin-bottom: 6%; display: flex; width: 100%; justify-content: center;">
+           <button
+           [disabled]="preventMultipleAPI_Calls"
+          type="button"
+          class="btn btn-primary"
+          (click)="All_Requestshandler({},'withdraw')"
+          style="width: 25%; background: #1f36c7; font-size: 14px !important; margin-left: 2%;">
+          Withdraw
+        </button>
+        <button
+        style="background: #1f36c7; font-size: 16px !important;"
+          type="button"
+          class="btn btn-primary"
+          style="width: 25%; background: #1f36c7; font-size: 14px !important; margin-left: 4%;"
+          (click)="modalRef.hide()">
+          Dismiss
+        </button>     
+        </div>
+  
+      </div>
+    </div>
+  </ng-template>
+
+  <ng-template #reraisingRequestID>
+    <div class="modal-content">
+      <div class="modal-header">
+        <h4 style="visibility: hidden" class="modal-title pull-left"></h4>
+        <span class="" style="cursor: pointer;">
+          <i  (click)="close()" class="bx bx-x" style="font-size: 20px;"></i
+        ></span>
+      </div>
+      <div class="modal-body pt-0">
+        <div class="row justify-content-center align-items-center">
+          <img src="assets/images/icons/Warning _TTS.svg" height="50px" alt="Success">
+        </div>
+        <div class="row mt-3 justify-content-center" style="font-weight: 600; font-size: 20px; color: #3f4143;">
+          You are re-raising request
+        </div>
+        <div class="row p-2 align-items-center" style="margin-left: 4%; margin-top: 1.5%;">
+          <div class="col d-flex justify-content-between align-items-center">
+            <div class="col-6">
+              <label for="" style="font-size: 16px; font-weight: 500; margin-left: 50%">Quarter</label>
+            </div>
+            <div class="col-6">
+            <div class="d-flex align-items-center" style="margin-left: 10%">
+              <input selected type="radio" checked style="margin-right: 8px;" />
+              <label for="" style="font-size: 16px; margin-bottom: 0px !important;">{{reRaiseQuater}}</label>
+            </div>
+            </div>
+          </div>
+        </div>
+        
+        <div class="row p-2 align-items-center" style="margin-left: 4%;">
+          <div class="col d-flex justify-content-between align-items-center">
+            <div class="col-6">
+              <label for="" style="font-size: 16px; font-weight: 500; margin-left: 50%">Month</label>
+            </div>
+            <div class="col-6">
+            <div class="d-flex align-items-center" style="margin-left: 10%">
+              <input selected type="radio" checked style="margin-right: 8px;" />
+              <label for="" style="font-size: 16px; margin-bottom: 0px !important;">{{reRaiseMonth}}</label>
+            </div>
+            </div>
+
+          </div>
+        </div>
+        @if(this.selectedRows.length > 0 ){
+          <div class="row justify-content-center"
+                style="font-size: 16px; font-weight: 600; margin-left: 0%;">
+                Basepacks being sent for approval :  {{selectedRows.length}}/{{detailsCount }}
+          </div>
+        }@else{
+          <div class="row justify-content-center"
+                style="font-size: 16px; font-weight: 600; margin-left: 0%;">
+                Basepacks being sent for approval :  {{detailsCount}}/{{detailsCount }} 
+          </div>
+        }
+      </div>
+      <div class="modal-footer">
+        <div style="margin-bottom: 6%; display: flex; width: 100%; justify-content: center;">
+           <button
+          type="button"
+          class="btn btn-primary"
+          (click)="All_Requestshandler({},'reraise')"
+          style="width: 25%; background: #1f36c7; font-size: 14px !important; margin-left: 2%;">
+          Submit
+        </button>
+        <button
+        style="background: #1f36c7; font-size: 16px !important;"
+          type="button"
+          class="btn btn-primary"
+          style="width: 25%; background: #1f36c7; font-size: 14px !important; margin-left: 4%;"
+          (click)="modalRef.hide()">
+          Dismiss
+        </button>     
+        </div>
+  
+      </div>
+    </div>
+  </ng-template>
+
+  <ng-template #reRaiseRequestBHP>
+    <div class="modal-content">
+      <div class="modal-header">
+        <h4 style="visibility: hidden" class="modal-title pull-left"></h4>
+  
+        <span class="" (click)="modalRef.hide()">
+          <i class="bx bx-x" style="font-size: 20px;"></i
+        ></span>
+      </div>
+      <div class="modal-body">
+        <div class="row justify-content-center align-items-center">
+          <img src="assets/images/icons/Sucess.svg" height="50px" alt="Success">
+        </div>
+        <div class="row mt-3 justify-content-center" style="font-weight: 600; font-size: 20px; color: #3f4143;">
+          Your file is Uploaded Successfully
+        </div>
+        <div class="row mt-3 justify-content-center" style="font-weight: 400; font-size: 16px; color: #3f4143; display: flex; align-items: center;">
+          Request Id (35077) Sent to xyzUnilever.com for Approval
+        </div>               
+        <div class="row mt-3 justify-content-between" style="font-size: 11px; font-weight: bold; font-size: 16px; font-weight: 600; color:#3f4143">
+          <div style="margin-left: 5%;" class="col-auto">
+            Approver Name :
+          </div>
+          <div style="margin-right: 5%; font-size: 16px; font-weight: 400; color:#3f4143" class="col-auto">
+            <p>Anand</p>
+          </div>
+        </div>
+
+        <div class="row mt-3 justify-content-between" style="font-size: 11px; font-weight: bold; font-size: 16px; font-weight: 600; color:#3f4143">
+          <div style="margin-left: 5%;" class="col-auto">
+            Approval Cutoff Date :
+          </div>
+          <div style="margin-right: 5%; font-size: 16px; font-weight: 400; color:#3f4143" class="col-auto">
+            <p>14/06/2024</p>
+          </div>
+        </div>
+
+        <div class="row mt-3 justify-content-between" style="font-size: 11px; font-weight: bold; font-size: 16px; font-weight: 600; color:#3f4143">
+          <div style="margin-left: 5%;" class="col-auto">
+            Basepacks Sent for Approval :
+          </div>
+          <div style="margin-right: 5%; font-size: 16px; font-weight: 400; color:#3f4143" class="col-auto">
+            {{totalCount}}/{{totalCount}}
+          </div>
+        </div>
+        
+        <div class="d-flex mt-3 justify-content-center gap-4" style="margin-bottom: 6%;">
+          <button style="width: 25%; background: #1f36c7;" type="button" class="btn btn-primary" (click)="modalRef.hide();goToRequestSummary()">
+            Track Request
+          </button>
+        </div>
+      </div>
+    </div>
+  </ng-template>
+
+  <ng-template #rejectAllBasepacks>
+    <div class="modal-content">
+      <div class="modal-header">
+        <h4 style="visibility: hidden" class="modal-title pull-left"></h4>
+        <span class="" style="cursor: pointer;" >
+          <i  (click)="close()" class="bx bx-x" style="font-size: 20px;"></i
+        ></span>
+      </div>
+      <div class="modal-body pt-0">
+        <div class="row mt-3 justify-content-center align-items-center">
+          <img src="assets/images/icons/Warning _TTS.svg" height="50px" alt="Success">
+        </div>
+        <div class="row mt-3 justify-content-center" style="font-weight: 600; font-size: 20px; color: #3f4143;">
+          You are Rejecting {{detailsCount}}/{{detailsCount}} Basepacks
+        </div>
+      </div>
+      <div class="modal-footer">
+        <div style="margin-bottom: 6%; display: flex; width: 100%; justify-content: center;">
+           <button
+          type="button"
+          class="btn btn-primary"
+          (click)="approveAllBasepacks_API()"
+          style="width: 25%; background: #1f36c7; font-size: 14px !important; margin-left: 2%;">
+          Approve
+        </button>
+        <button
+        style="background: #1f36c7; font-size: 16px !important;"
+          type="button"
+          class="btn btn-primary"
+          style="width: 25%; background: #1f36c7; font-size: 14px !important; margin-left: 4%;"
+          (click)="modalRef.hide()">
+          Dismiss
+        </button>     
+        </div>
+      </div>
+    </div>
+  </ng-template>
+
+   <!-- Full Approve  -->
+  <ng-template #approveAllBasepacks>
+    <div class="modal-content">
+      <div class="modal-header">
+        <h4 style="visibility: hidden" class="modal-title pull-left"></h4>
+        <span class="" style="cursor: pointer;">
+          <i  (click)="close()" class="bx bx-x" style="font-size: 20px;"></i
+        ></span>
+      </div>
+      <div class="modal-body pt-0">
+        <div class="row mt-3 justify-content-center align-items-center">
+          <img src="assets/images/icons/Warning _TTS.svg" height="50px" alt="Success">
+        </div>
+        <div class="row mt-3 justify-content-center" style="font-weight: 600; font-size: 20px; color: #3f4143;">
+          You are approving {{detailsCount}}/{{detailsCount}} basepacks
+        </div>
+      </div>
+      <div class="modal-footer">
+        <div style="margin-bottom: 6%; display: flex; width: 100%; justify-content: center;">
+           <button
+           [disabled]="preventMultipleAPI_Calls"
+          type="button"
+          class="btn btn-primary"
+          (click)="All_Requestshandler({},'approve')"
+          style="min-width: 25%; background: #1f36c7; font-size: 14px !important; margin-left: 2%;">
+          Approve
+        </button>
+        <button
+        style="background: #1f36c7; font-size: 16px !important;"
+          type="button"
+          class="btn btn-primary"
+          style="min-width: 25%; background: #1f36c7; font-size: 14px !important; margin-left: 4%;"
+          (click)="modalRef.hide()">
+          Dismiss
+        </button>     
+        </div>
+      </div>
+    </div>
+  </ng-template>
+
+  <ng-template #partialApprove>
+    <div class="modal-content">
+      <div class="modal-header">
+        <h4 style="visibility: hidden" class="modal-title pull-left"></h4>
+        <span class="" style="cursor: pointer;">
+          <i  (click)="close()" class="bx bx-x" style="font-size: 20px;"></i
+        ></span>
+      </div>
+      <div class="modal-body pt-0 pb-0">
+        <div class="row justify-content-center align-items-center">
+          <img src="assets/images/icons/Warning _TTS.svg" height="50px" alt="Success">
+        </div>
+        <div class="row mt-3 justify-content-center" style="font-weight: 900; font-size: 18px; color: #3f4143;">
+          You are approving {{selectedRows.length}}/{{detailsCount}} basepacks
+        </div>
+        <div class="row mt-1 justify-content-center"
+           style="font-size: 13px; font-weight: 400; color: #3f4143;">
+            Rejected basepacks for this request: {{ detailsCount -  selectedRows.length}}/{{detailsCount}}
+        </div>
+        <div class="row mt-3 justify-content-start"
+             style=" padding-left: 6%;font-size: 15px; font-weight: 600; color: #3f4143;margin-bottom: 11px;">
+              Providing reason for rejecting basepacks
+        </div>
+        <div class="form-outline">
+          <textarea class="form-control" #reason name="reason" style="margin-left: 18px;width:90%" id="textAreaExample1" rows="4" placeholder="Enter the reason for selected basepack rejection" (input)="onReasonChange(reason.value)"></textarea>
+        </div>
+        <div class="modal-footer" style="padding-bottom: 0px !important;">
+          <div style="display: flex; width: 100%; justify-content: center;">
+            <button
+            type="button"
+            class="btn btn-primary"
+            [disabled]="reason.value.length < 2 || preventMultipleAPI_Calls"
+            (click)="All_Requestshandler({},'partialapprove')"
+            style="min-width: 25%; background: #1f36c7; font-size: 14px !important; margin-left: 2%;">
+            Submit
+          </button>
+          <button
+          style="background: #1f36c7; font-size: 16px !important;"
+            type="button"
+            class="btn btn-primary"
+            style="min-width: 25%; background: #1f36c7; font-size: 14px !important; margin-left: 4%;"
+            (click)="modalRef.hide()">
+            Dismiss
+          </button>     
+          </div>
+        </div>` 
+      </div>
+    </div>
+  </ng-template>
+
+  <!-- For Full Rejection basepacks calling this popup -->
+  <ng-template #partialFullReject>
+    <div class="modal-content">
+      <div class="modal-header">
+        <h4 style="visibility: hidden" class="modal-title pull-left"></h4>
+        <span class="" style="cursor: pointer;">
+          <i  (click)="close()" class="bx bx-x" style="font-size: 20px;"></i
+        ></span>
+      </div>
+      <div class="modal-body pt-0 pb-0">
+        <div class="row justify-content-center align-items-center">
+          <img src="assets/images/icons/Warning _TTS.svg" height="50px" alt="Success">
+        </div>
+        <div class="row mt-3 justify-content-center" style="font-weight: 900; font-size: 18px; color: #3f4143;">
+          You are rejecting {{detailsCount}}/{{detailsCount}} basepacks
+        </div>
+        <div class="row mt-3 justify-content-center" style="font-weight: 900; font-size: 18px; color: #3f4143;">
+          Rejected base packs for this request : {{detailsCount}}/{{detailsCount}} 
+        </div>      
+        <!-- <div class="row mt-1 justify-content-center"
+           style="font-size: 13px; font-weight: 400; color: #3f4143;">
+            Rejected Base packs for this Request: {{rejectingBasepacks}}/{{this.bhp_details.length}}
+        </div> -->
+        <div class="row mt-3 justify-content-start"
+             style=" padding-left: 6%;font-size: 15px; font-weight: 600; color: #3f4143;margin-bottom: 11px;">
+              Provide reason for rejecting basepacks
+        </div>
+        <div class="form-outline">
+          <textarea #reasonInput class="form-control" style="margin-left: 18px;width:90%" id="textAreaExample1" rows="4" placeholder="Enter the reason for selected backpack Rejection" (input)="onReasonChange(reasonInput.value)"></textarea>
+        </div>
+        <div class="modal-footer">
+          <div style="display: flex; width: 100%; justify-content: center;">
+            <button
+              type="button"
+              class="btn btn-primary"
+              [disabled]="!reason || reason.length <= 1 || preventMultipleAPI_Calls"
+              (click)="All_Requestshandler({},'reject')"
+              style="width: 25%; background: #1f36c7; font-size: 14px !important; margin-left: 2%;">
+              Reject
+            </button>
+            <button
+              style="background: #1f36c7; font-size: 16px !important;"
+              type="button"
+              class="btn btn-primary"
+              style="width: 25%; background: #1f36c7; font-size: 14px !important; margin-left: 4%;"
+              (click)="modalRef.hide()">
+              Dismiss
+            </button>
+          </div>
+        </div>
+        
+      </div>
+    </div>
+  </ng-template>
+
+  <!-- <div>
+    <button class="btn btn-primary floating-btn">Next</button>
+  </div> -->
+
+  <ng-template #budgetrequestSnapshot>    
+    <div class="modal-content" style="min-width: fit-content;min-height: 335px; margin-left: -40%; overflow-y: scroll;">
+      <div class="modal-header">
+        <h4 style="visibility: hidden" class="modal-title pull-left"></h4>
+        <span class="" style="cursor: pointer;">          
+          <i  (click)="close()" class="bx bx-x" style="font-size: 20px;"></i
+        ></span>
+      </div>
+      <div class="modal-body pt-0 pb-0" style="overflow-y: hidden; overflow-x: scroll;">
+        <span class="val-laks-in-pop">Value in lakhs</span>
+        <table mat-table [dataSource]="snapshotData" class="mat-elevation-z8 table-data bodercolapse" >
+          <ng-container matColumnDef="small_c">
+            <th mat-header-cell *matHeaderCellDef> Small C </th>
+            <td mat-cell *matCellDef="let element"> {{element.small_c}} </td>
+          </ng-container>
+
+        <!-- BHP Tag Column -->
+        <ng-container matColumnDef="bhp_type">
+          <th mat-header-cell *matHeaderCellDef> BHP Tag </th>
+          <td mat-cell *matCellDef="let element" > {{element.bhp_type}} </td>
+        </ng-container>
+  
+        <!-- TTS Columns -->
+        <ng-container matColumnDef="tts_m1">
+          <th mat-header-cell *matHeaderCellDef> % TTS M1 </th>
+          <td class="textright" mat-cell *matCellDef="let element"> {{element.tts_m1}} </td>
+        </ng-container>
+  
+        <ng-container matColumnDef="tts_m2">
+          <th mat-header-cell *matHeaderCellDef> % TTS M2 </th>
+          <td class="textright" mat-cell *matCellDef="let element"> {{element.tts_m2}} </td>
+        </ng-container>
+  
+        <ng-container matColumnDef="tts_m3">
+          <th mat-header-cell *matHeaderCellDef> % TTS M3 </th>
+          <td class="textright" mat-cell *matCellDef="let element"> {{element.tts_m3}} </td>
+        </ng-container>
+  
+        <ng-container matColumnDef="tts_qtr">
+          <th mat-header-cell *matHeaderCellDef> % TTS Qtr </th>
+          <td class="textright" mat-cell *matCellDef="let element"> {{element.tts_qtr}} </td>
+        </ng-container>
+  
+        <!-- Budget Columns -->
+        <ng-container matColumnDef="m1_budget">
+          <th mat-header-cell *matHeaderCellDef> M1 Budget <br> </th>
+          <td class="textright" mat-cell *matCellDef="let element"> {{element.m1_budget}} </td>
+        </ng-container>
+  
+        <ng-container matColumnDef="m2_budget">
+          <th mat-header-cell *matHeaderCellDef> M2 Budget <br></th>
+          <td class="textright" mat-cell *matCellDef="let element"> {{element.m2_budget}} </td>
+        </ng-container>
+  
+        <ng-container matColumnDef="m3_budget">
+          <th mat-header-cell *matHeaderCellDef> M3 Budget <br></th>
+          <td class="textright" mat-cell *matCellDef="let element"> {{element.m3_budget}} </td>
+        </ng-container>
+  
+        <ng-container matColumnDef="total_budget">
+          <th mat-header-cell *matHeaderCellDef> Total Budget <br></th>
+          <td class="textright" mat-cell *matCellDef="let element"> {{element.total_budget}} </td>
+        </ng-container>
+  
+        <!-- Header and Row Declarations -->
+        <tr mat-header-row *matHeaderRowDef="budget_snapshotColumns"></tr>
+        <tr mat-row *matRowDef="let row; columns: budget_snapshotColumns;"  [ngClass]="{'highlight-row': row.bhp_type == 'ALL'}"></tr>
+      </table>
+    </div>
+    </div>
+    <!-- </mat-dialog-content>    
+    <mat-dialog-actions>
+      <button mat-button mat-dialog-close>Close</button>
+    </mat-dialog-actions> -->
+  </ng-template>
+
+  <ng-template #budgetapprovalModal>
+    <div class="modal-content" style="border-radius: 8px; box-shadow: 0px 4px 8px rgba(0, 0, 0, 0.1);">
+      <div class="modal-header">
+        <h4 style="visibility: hidden" class="modal-title pull-left"></h4>
+        <span class="" style="cursor: pointer;">
+          <i  (click)="close()" class="bx bx-x" style="font-size: 20px;"></i
+        ></span>
+      </div>
+      <div class="modal-body" style="padding: 20px;">
+        <div class="row justify-content-center align-items-center">
+          <img src="assets/images/icons/Warning _TTS.svg" height="50px" alt="Success">
+        </div>
+        <div *ngIf="whichButtonClicked == 'Approve'">
+          <div style="display: flex; justify-content: center; align-items: center; font-size: x-large !important;">
+            <label style="font-size: 18px;font-weight: 600;" >You are approving following budgets</label>          
+          </div>
+          <div *ngFor="let data of listbudgetsignoffCSPPopup" class="budget-item row mt-2" style="margin-bottom: 10px;">
+            <div class="col-6" style="text-align: right;">Approved Small C :
+              <!-- {{data.nu}}  -->
+            </div>
+            <div class="col-6" style="text-align: left;">{{data.csp_seq}}</div>
+          </div>
+        </div>  
+        <div *ngIf="whichButtonClicked == 'Reject'">
+          <div style="display: flex; justify-content: center; align-items: center; font-size: x-large !important;">
+            <label  style="font-size: 18px;font-weight: 600;" for="">You are rejecting following budgets</label>            
+          </div>
+          <div *ngFor="let data of listbudgetsignoffCSPPopup" class="budget-item row" style="margin-bottom: 10px;">
+            <div class="col-6" style="text-align: right;">Rejected Small C :
+              <!-- {{data.nu}}  -->
+            </div>
+            <div class="col-6" style="text-align: left;">{{data.csp_seq}} </div>
+          </div>
+        </div>
+
+        <div *ngIf="whichButtonClicked == 'Partial'">
+          <div style="display: flex; justify-content: center; align-items: center; font-size: x-large !important;">
+            <label  style="font-size: 18px;font-weight: 600;" for="">You are approving budgets</label>            
+          </div>
+          <div *ngFor="let data of selectedCspSeqs" class="budget-item row" style="margin-bottom: 10px;" >
+            <div class="col-6" style="text-align: right;">Approved Small C {{data.nu}} :</div>
+            <div class="col-6" style="text-align: left;">{{data.csp_seq}}</div>
+          </div>
+          <div style="display: flex; justify-content: center; align-items: center; font-size: x-large !important;" >
+            <label  style="font-size: 18px;font-weight: 600;" for="">You are rejecting following budgets</label>            
+          </div>
+          <div *ngFor="let data of notSelectedCspSeqs" class="budget-item row" style="margin-bottom: 10px;" >
+            <div class="col-6" style="text-align: right;">Rejected Segment {{data.nu}} :</div>
+            <div class="col-6" style="text-align: left;">{{data.csp_seq}}</div>
+          </div>
+        </div>
+        
+        <div *ngIf="whichButtonClicked == 'Partial'" class="hold-budget" style="display: flex; align-items: center; margin-left: 28%;">
+          <img height="25px" class="custom-tooltip" matTooltipPosition="below" 
+          matTooltip="Approved budget form this request will be shared for approval again once rejected small c submit the revised Budget" 
+          width="25px" src="assets/uicons/info_blue.svg" alt="info" style="margin-right: 1%;">
+          <label for="hold-budget" style="margin-left: 5px; margin-bottom: 0px !important;">Approved Budget will be on hold</label>
+        </div>
+        <div class="modal-footer" style="display: flex; justify-content: center; align-items: center; margin-top: 20px;">
+
+          <div class="modal-buttons" style="display: flex; gap: 10px; justify-content: center;align-items: center;">
+
+            <button *ngIf="whichButtonClicked == 'Approve'" style="background: #1f36c7; font-size: 16px !important;"type="button"
+              class="btn btn-primary" style="min-width: 52%; background: #1f36c7; font-size: 14px !important; margin-left: 4%;"
+              (click)="All_Requestshandler({},'approve')">
+              Confirm
+            </button> 
+            <button *ngIf="whichButtonClicked == 'Reject'" style="background: #1f36c7; font-size: 16px !important;"type="button"
+              class="btn btn-primary" style="min-width: 52%; background: #1f36c7; font-size: 14px !important; margin-left: 4%;"
+              (click)="All_Requestshandler({},'reject')">
+              Confirm
+            </button>
+            <button *ngIf="whichButtonClicked == 'Partial'" style="background: #1f36c7; font-size: 16px !important;"type="button"
+              class="btn btn-primary" style="min-width: 52%; background: #1f36c7; font-size: 14px !important; margin-left: 4%;"
+              (click)="All_Requestshandler({},'partialapprove')">
+              Confirm
+            </button>    
+            <button
+            style="background: #1f36c7; font-size: 16px !important;"
+              type="button"
+              class="btn btn-primary"
+              style="min-width: 52%; background: #1f36c7; font-size: 14px !important; margin-left: 4%;"
+              (click)="modalRef.hide()">
+              Dismiss
+            </button>  
+          </div>
+        </div>
+      </div>
+    </div>
+  </ng-template>
+  
+
+  <ng-template #uploadedsuccessful_OnlyForReraise>
+    <div class="modal-content">
+      <div class="modal-header">
+        <h4 style="visibility: hidden" class="modal-title pull-left"></h4>
+        <span (click)="modalRef.hide()">
+          <i class="bx bx-x" style="font-size: 20px; cursor: pointer;"></i>
+        </span>
+      </div>
+      <div class="modal-body">
+        <div class="row justify-content-center align-items-center">
+          <img src="assets/images/icons/Sucess.svg" height="50px" alt="Success">
+        </div>
+        <div class="row mt-3 justify-content-center" style="padding-bottom: 2%; font-weight: 600; font-size: 20px; color: #3f4143;">
+          Your file is uploaded successfully
+        </div>
+        <div class="row mt-3 justify-content-center" style="font-weight: 400; font-size: 16px; color: #3f4143;">
+          Request Id ({{ Res_request_id }}) sent to <a style="display: contents !important;" [href]="createMailToLink(approver_mail_id, request_id)">{{Res_approver_mail_id}}</a> for approval
+        </div>               
+        <div class="row mt-3 justify-content-between" style="font-size: 16px; font-weight: 600; color:#3f4143">
+          <div style="margin-left: 5%;" class="col-auto">
+            Approver Name:
+          </div>
+          <div style="margin-right: 5%; font-size: 16px; font-weight: 400; color:#3f4143" class="col-auto">
+            <p>{{ Res_approver_name }}</p>
+          </div>
+        </div>
+        <div class="row mt-3 justify-content-between" style="font-size: 16px; font-weight: 600; color:#3f4143">
+          <div style="margin-left: 5%;" class="col-auto">
+            Approval Cutoff Date:
+          </div>
+          <div style="margin-right: 5%; font-size: 16px; font-weight: 400; color:#3f4143" class="col-auto">
+            <p>{{ Res_cut_off_date | date: 'dd/MM/yyyy' }}</p>
+          </div>
+        </div>
+        <div class="row mt-3 justify-content-between" style="font-size: 16px; font-weight: 600; color:#3f4143">
+          <div style="margin-left: 5%;" class="col-auto">
+            Basepacks Sent for Approval:
+          </div>
+          <div style="margin-right: 5%; font-size: 16px; font-weight: 400; color:#3f4143" class="col-auto">
+            {{ Reraise_apiresponse.data.RRBasepackCount }}/{{ Res_totalCount }}
+          </div>
+        </div>
+        <div class="d-flex mt-3 justify-content-center gap-4" style="margin-bottom: 6%;">
+          <button style="width: 25%; background: #1f36c7;" type="button" class="btn btn-primary" (click)="ChangeNavigation()">
+            Track Request
+          </button>
+        </div>
+      </div>
+    </div>
+  </ng-template>
+
+  <ng-template #cvRevisionApprove>
+    <div class="modal-content">
+      <div class="modal-header">
+        <h4 style="visibility: hidden" class="modal-title pull-left"></h4>
+        <span (click)="modalRef.hide()">
+          <i class="bx bx-x" style="font-size: 20px; cursor: pointer;"></i>
+        </span>
+      </div>
+      <div class="modal-body">
+        <div class="row justify-content-center align-items-center">
+          <img src="assets/images/icons/Warning _TTS.svg" height="50px" alt="Warning">
+        </div>
+        <div class="row mt-3 justify-content-center" style="padding-bottom: 2%; font-weight: 600; font-size: 20px; color: #3f4143;">
+          @if (whichButtonClicked=='Reject'){
+            You are rejecting CV revision             
+          }@else{
+            You are approving CV revision 
+          }
+        </div>               
+        <div class="col-12 row mt-3" style="font-size: 16px; font-weight: 600; color:#3f4143; margin-left: 3%;">
+          <div class="col-5 centerScreen">
+            <p>Month</p>
+          </div>
+          <div class="col-2 centerScreen">:</div>
+          <div class="col-5 centerScreen" style="font-size: 16px; font-weight: 400; color:#3f4143" >
+            <p>{{currentMonth}}</p>
+          </div>
+        </div>
+        <div class="col-12 row mt-2 " style="font-size: 16px; font-weight: 600; color:#3f4143; margin-left: 3%; ">
+          <div class="col-5 centerScreen">
+            <p>Account </p>
+          </div>
+          <div class="col-2 centerScreen" >:</div>
+          <div class="col-5 centerScreen" style="font-size: 16px; font-weight: 400; color:#3f4143" >
+            <p>
+              {{approving_CV_revision_Array[0].customer_name}}
+            </p>
+          </div>
+        </div>
+        <div class="col-12 row mt-2 " style="font-size: 16px; font-weight: 600; color:#3f4143; margin-left: 3%; ">
+          <div class="col-5 centerScreen">
+            <p>Small C</p>
+          </div>
+          <div class="col-2 centerScreen" >:</div>
+          <div class="col-5 centerScreen" style="font-size: 16px; font-weight: 400; color:#3f4143" >
+            <p>{{approving_CV_revision_Array[0].small_c}}</p>
+          </div>
+        </div>
+        <div class="col-12 row mt-3" style="font-size: 16px; font-weight: 600; color:#3f4143; margin-left: 3%;">
+          <div class="col-5 centerScreen">
+            <p>BHP Tag</p>
+          </div>
+          <div class="col-2 centerScreen" >:</div>
+          <div class="col-5 centerScreen" style="font-size: 16px; font-weight: 400; color:#3f4143" >
+            
+            @if (approving_CV_revision_Array[0]?.bhp_type && approving_CV_revision_Array[0]?.bhp_type!='ALL'){
+              {{ approving_CV_revision_Array[0].bhp_type }}
+            }
+            @if (approving_CV_revision_Array[1]?.bhp_type && approving_CV_revision_Array[1]?.bhp_type!='ALL'){
+              ,
+            }
+            @if (approving_CV_revision_Array[1]?.bhp_type && approving_CV_revision_Array[1]?.bhp_type!='ALL'){
+              {{ approving_CV_revision_Array[1].bhp_type }}
+            }
+            @if (approving_CV_revision_Array[2]?.bhp_type && approving_CV_revision_Array[2]?.bhp_type!='ALL'){
+            ,  
+            }
+            @if (approving_CV_revision_Array[2]?.bhp_type && approving_CV_revision_Array[2]?.bhp_type!='ALL'){
+              {{ approving_CV_revision_Array[2].bhp_type }}
+            }
+           
+          </div>
+          <div *ngIf="decrease_Or_Increase == 1" class="row mt-3 justify-content-center" style="font-weight: 400; font-size: 16px; color: #3f4143;">
+            <span class="d-flex justify-content-center" >
+              <img matTooltip="In case of in-action, CV will revert to revised MGP as per DP changes (if any) and budget will be as per the revised MGP"
+                   height="22px" style="padding-right: 1%;" src="assets/uicons/info_blue.svg" alt="info">
+               Budget should be matched or promos have to be</span>
+            <span class="d-flex justify-content-center" style="margin-left: 6%;"> reduced mandatorily else revision will be reverted</span>
+            <!-- <span class="d-flex justify-content-center"></span> -->
+          </div> 
+        </div>
+        
+        @if(approving_CV_revision_Array.length > 1 && !fullReject_CV && !showNext){
+        <!-- Full Approve -->
+        <div class="d-flex mt-3 justify-content-center gap-4" style="margin-bottom: 6%;">
+          <button style="width: 25%; background: #1f36c7;" type="button" class="btn btn-primary" (click)="All_Requestshandler({},'approve')">
+            Confirm
+          </button>
+          <button style="width: 25%; background: #1f36c7;" type="button" class="btn btn-primary" (click)="close()">
+            Dismiss
+          </button>
+        </div>
+        } @else {
+          <div class="col-12 row mt-3 " style="font-size: 16px; font-weight: 600; color:#3f4143; margin-left: 3%; ">
+            <div class="col-12 pb-2">
+              Provide reason for rejecting CV revision for BHP tag
+            </div>
+            <div class="col-12 row" style="font-size: 16px; font-weight: 400; color:#3f4143" >
+              <textarea placeholder="Enter the reason for rejecting BHP/Non-BHP" class="form-control" [(ngModel)]="reasonForRejection_CV_Revision" id="_CV_Revision" name="_CV_Revision" style="padding: 4%; border-radius: 8px; animation: false;"  name="reasonForRejection_CV_Revision" id="reasonForRejection_CV_Revision"></textarea>
+            </div>
+          </div>
+          <div class="d-flex mt-3 justify-content-center gap-4" style="margin-bottom: 6%;">
+            @if(!fullReject_CV || showNext){
+              <button [disabled]="reasonForRejection_CV_Revision.length < 2" style="width: 25%; background: #1f36c7;" type="button" class="btn btn-primary" (click)="All_Requestshandler({},'partialapprove')">
+                Partially Approve
+              </button>
+            } @else { 
+              <button [disabled]="reasonForRejection_CV_Revision.length < 2" style="width: 25%; background: #1f36c7;" type="button" class="btn btn-primary" (click)="All_Requestshandler({},'reject')">
+                Confirm
+              </button>
+            }
+            <button style="width: 25%; background: #1f36c7;" type="button" class="btn btn-primary" (click)="close()">
+              Dismiss
+            </button>
+          </div>
+        }
+
+      </div>
+    </div>
+  </ng-template>
+
+  <ng-template #budgetRevisionApprove>
+    <div class="modal-content">
+      <div class="modal-header">
+        <h4 style="visibility: hidden" class="modal-title pull-left"></h4>
+        <span (click)="modalRef.hide()">
+          <i class="bx bx-x" style="font-size: 20px; cursor: pointer;"></i>
+        </span>
+      </div>
+      <div class="modal-body">
+        <div class="row justify-content-center align-items-center">
+          <img src="assets/images/icons/Warning _TTS.svg" height="50px" alt="Warning">
+        </div>
+        <div class="row mt-3 justify-content-center" style="padding-bottom: 2%; font-weight: 600; font-size: 20px; color: #3f4143;">
+          You are approving Budget revision
+        </div>               
+        <div class="col-12 row mt-3" style="font-size: 16px; font-weight: 600; color:#3f4143; margin-left: 3%;">
+          <div class="col-5 centerScreen">
+            <p>Month</p>
+          </div>
+          <div class="col-2 centerScreen">:</div>
+          <div class="col-5 centerScreen" style="font-size: 16px; font-weight: 400; color:#3f4143" >
+            <p>{{currentMonth}}</p>
+          </div>
+        </div>
+        <div class="col-12 row mt-2 " style="font-size: 16px; font-weight: 600; color:#3f4143; margin-left: 3%; ">
+          <div class="col-5 centerScreen">
+            <p>Small C</p>
+          </div>
+          <div class="col-2 centerScreen" >:</div>
+          <div class="col-5 centerScreen" style="font-size: 16px; font-weight: 400; color:#3f4143" >
+            <p>{{approving_CV_revision_Array[0].small_c}}</p>
+          </div>
+        </div>
+        <div class="col-12 row mt-3" style="font-size: 16px; font-weight: 600; color:#3f4143; margin-left: 3%;">
+          <div class="col-5 centerScreen">
+            <p>BHP Tag</p>
+          </div>
+          <div class="col-2 centerScreen" >:</div>
+          <div class="col-5 centerScreen" style="font-size: 16px; font-weight: 400; color:#3f4143">
+            <span *ngIf="approving_CV_revision_Array[0]?.bhp_type !== 'ALL'">
+              {{ approving_CV_revision_Array[0]?.bhp_type }}
+              <span *ngIf=" approving_CV_revision_Array[1]?.bhp_type !== 'ALL' && approving_CV_revision_Array.length > 2 && approving_CV_revision_Array[1]?.bhp_type !== 'ALL' || approving_CV_revision_Array[2]?.bhp_type !== 'ALL'">
+                ,
+              </span>
+            </span>
+            
+            <span *ngIf="approving_CV_revision_Array[1]?.bhp_type !== 'ALL'">
+              {{ approving_CV_revision_Array[1]?.bhp_type }}
+              <span *ngIf="approving_CV_revision_Array[2]?.bhp_type !== 'ALL' && approving_CV_revision_Array.length > 2 && approving_CV_revision_Array[2]?.bhp_type !== 'ALL'">
+                ,
+              </span>
+            </span>
+            
+            <span *ngIf="approving_CV_revision_Array[2]?.bhp_type !== 'ALL'">
+              {{ approving_CV_revision_Array[2]?.bhp_type }}
+            </span>
+          </div>
+          
+        </div>
+        
+        @if(approving_CV_revision_Array.length > 2 && fullReject_CV && reasonForRejection_Budget_Revision?.length == 0){
+        <!-- Full Approve -->
+        <div class="d-flex mt-3 justify-content-center gap-4" style="margin-bottom: 6%;">
+          <button style="width: 25%; background: #1f36c7;" type="button" class="btn btn-primary" (click)="All_Requestshandler({},'approve')">
+            Confirm 
+          </button>
+          <button style="width: 25%; background: #1f36c7;" type="button" class="btn btn-primary" (click)="close()">
+            Dismiss
+          </button>
+        </div>
+        } @else {
+          <div class="col-12 row mt-3 " style="font-size: 16px; font-weight: 600; color:#3f4143; margin-left: 3%; ">
+            <div class="col-12 pb-2">
+              Provide reason for rejecting Budget Revision for BHP Tag 
+            </div>
+            <div class="col-12 row" style="font-size: 16px; font-weight: 400; color:#3f4143" >
+              <textarea class="form-control" [(ngModel)]="reasonForRejection_Budget_Revision" id="_CV_Revision" name="_CV_Revision" style="padding: 4%; border-radius: 8px; animation: false;"  name="reasonForRejection_CV_Revision" id="reasonForRejection_CV_Revision"></textarea>
+            </div>
+          </div>
+          <div class="d-flex mt-3 justify-content-center gap-4" style="margin-bottom: 6%;">
+            @if(fullReject_CV || showNext){
+              <button [disabled]="reasonForRejection_Budget_Revision.length < 2" style="width: 25%; background: #1f36c7;" type="button" class="btn btn-primary" (click)="All_Requestshandler({},'partialapprove')">
+                Partially Approve
+              </button>
+            } @else { 
+              <button [disabled]="reasonForRejection_Budget_Revision.length < 2" style="width: 25%; background: #1f36c7;" type="button" class="btn btn-primary" (click)="All_Requestshandler({},'reject')">
+                Confirm
+              </button>
+            }
+            <button style="width: 25%; background: #1f36c7;" type="button" class="btn btn-primary" (click)="close()">
+              Dismiss
+            </button>
+          </div>
+        }
+
+      </div>
+    </div>
+  </ng-template>
+
+  @if (actionIsLoading) {
+    <div  class="overlay">
+      <img src="assets/images/loadinggif/LoadingGIF.gif" alt="Loading..." class="loading-gif">
+    </div>
+  }
+  <ng-template #EventCaledarExtensionApprove>
+    <div class="modal-content">
+      <div class="modal-header">
+        <h4 style="visibility: hidden" class="modal-title pull-left"></h4>
+        <span (click)="modalRef.hide()">
+          <i class="bx bx-x" style="font-size: 20px; cursor: pointer;"></i>
+        </span>
+      </div>
+      <div class="modal-body">
+        <div class="row justify-content-center align-items-center">
+          <img src="assets/images/icons/Warning _TTS.svg" height="50px" alt="Warning">
+        </div>
+        @if(whichButtonClicked != 'Reject'){
+        <div class="row mt-3 justify-content-center" style="padding-bottom: 2%; font-weight: 600; font-size: 20px; color: #3f4143;">
+          You are approving Event extension
+        </div>               
+        <div class="col-12 row mt-3" style="font-size: 16px; font-weight: 600; color:#3f4143; margin-left: 3%;">
+          <div class="col-5 centerScreen">
+            <p>Month</p>
+          </div>
+          <div class="col-2 centerScreen">:</div>
+          <div class="col-5" style="font-size: 16px; font-weight: 400; color:#3f4143" >
+            <p>{{currentMonth}}</p>
+          </div>
+        </div>
+        <div class="col-12 row mt-2 " style="font-size: 16px; font-weight: 600; color:#3f4143; margin-left: 3%; ">
+          <div class="col-5 centerScreen">
+            <p>Small C</p>
+          </div>
+          <div class="col-2 centerScreen" >:</div>
+          <div class="col-5" style="font-size: 16px; font-weight: 400; color:#3f4143" >
+            <p>{{calendarApproveRejectData.sub_category}}</p>
+          </div>
+        </div>
+        <!-- <div class="col-12 row mt-3" style="font-size: 16px; font-weight: 600; color:#3f4143; margin-left: 3%;">
+          <div class="col-5 centerScreen">
+            <p>BHP Tag</p>
+          </div>
+          <div class="col-2 centerScreen" >:</div>
+          <div class="col-5" style="font-size: 16px; font-weight: 400; color:#3f4143" >
+            <p>All</p>
+          </div>
+        </div> -->
+        <div class="d-flex mt-3 justify-content-center gap-4" style="margin-bottom: 6%;">
+          <button style="width: 25%; background: #1f36c7;" type="button" class="btn btn-primary" (click)="All_Requestshandler({},'approve')">
+            Confirm
+          </button>
+          <button style="width: 25%; background: #1f36c7;" type="button" class="btn btn-primary" (click)="close()">
+            Dismiss
+          </button>
+        </div>
+        } @else {
+          <div class="row mt-3 justify-content-center" style="padding-bottom: 2%; font-weight: 600; font-size: 20px; color: #3f4143;">
+            You are rejecting the event extension request.
+          </div>  
+          <div class="col-12 row mt-3 " style="font-size: 16px; font-weight: 600; color:#3f4143; margin-left: 3%; ">
+            <div class="col-12 pb-2">
+              Provide the reason for rejection
+            </div>
+            <div class="col-12 row" style="font-size: 16px; font-weight: 400; color:#3f4143" >
+              <textarea placeholder="Enter the reason for rejecting event extension" class="form-control" [(ngModel)]="reasonForRejection_CV_Revision" id="_CV_Revision" name="_CV_Revision" style="padding: 4%; border-radius: 8px; animation: false;"  name="reasonForRejection_CV_Revision" id="reasonForRejection_CV_Revision"></textarea>
+            </div>
+          </div>
+          <div class="d-flex mt-3 justify-content-center gap-4" style="margin-bottom: 6%;">
+           
+              <button [disabled]="reasonForRejection_CV_Revision.length < 2" style="width: 25%; background: #1f36c7;" type="button" class="btn btn-primary" (click)="All_Requestshandler({},'reject')">
+                Confirm
+              </button>
+         
+            <button style="width: 25%; background: #1f36c7;" type="button" class="btn btn-primary" (click)="close()">
+              Dismiss
+            </button>
+          </div>
+        }
+      </div>
+    </div>
+  </ng-template>
+
+
+
+  <ng-template #cvRequestSnapshot>    
+    <div class="modal-content" style="min-width: fit-content;min-height: 335px; margin-left: -50%; overflow-y: scroll;">
+      <div class="modal-header">
+        <h4 style="visibility: hidden" class="modal-title pull-left"></h4>
+        <span class="" style="cursor: pointer;">          
+          <i  (click)="close()" class="bx bx-x" style="font-size: 20px;"></i
+        ></span>
+      </div>
+      <div class="modal-body pt-0 pb-0" style="overflow-y: hidden; overflow-x: scroll;">
+        <span class="val-laks-in-pop">Value in lakhs</span>
+        <table mat-table [dataSource]="dataSourceForPending_CV.data" class="mat-elevation-z8 table-data bodercolapse" >
+        <ng-container matColumnDef="customer_name">
+          <th mat-header-cell *matHeaderCellDef> Account </th>
+          <td mat-cell *matCellDef="let element"> {{element.customer_name}} </td>
+        </ng-container>
+        <ng-container matColumnDef="small_c">
+          <th mat-header-cell *matHeaderCellDef> Small C </th>
+          <td mat-cell *matCellDef="let element"> {{element.small_c}} </td>
+        </ng-container>
+        <ng-container matColumnDef="bhp_type">
+          <th mat-header-cell *matHeaderCellDef> BHP Tag </th>
+          <td mat-cell *matCellDef="let element" > {{element.bhp_type}} </td>
+        </ng-container>
+        <ng-container matColumnDef="gsv_month_ach">
+          <th mat-header-cell *matHeaderCellDef>GSV MTD ach</th>
+          <td class="textright" mat-cell *matCellDef="let element"> {{getFormatValue(element.gsv_month_ach,'gsv_month_ach')}} </td>
+        </ng-container>
+  
+        <ng-container matColumnDef="gsv_qtr_ach">
+          <th mat-header-cell *matHeaderCellDef>GSV QTD ach </th>
+          <td class="textright" mat-cell *matCellDef="let element"> {{getFormatValue(element.gsv_qtr_ach,'gsv_qtr_ach')}} </td>
+        </ng-container>
+  
+        <ng-container matColumnDef="btd_month">
+          <th mat-header-cell *matHeaderCellDef>BTD month </th>
+          <td class="textright" mat-cell *matCellDef="let element"> {{getFormatValue(element.btd_month,'btd_month')}} </td>
+        </ng-container>
+  
+        <ng-container matColumnDef="btd_qtr">
+          <th mat-header-cell *matHeaderCellDef> BTD qtr </th>
+          <td class="textright" mat-cell *matCellDef="let element"> {{getFormatValue(element.btd_qtr,'btd_qtr')}} </td>
+        </ng-container>
+        <ng-container matColumnDef="rr_projection_month">
+          <th mat-header-cell *matHeaderCellDef> RR projection month<br> </th>
+          <td class="textright" mat-cell *matCellDef="let element"> {{getFormatValue(element.rr_projection_month,'rr_projection_month')}} %</td>
+        </ng-container>
+        <ng-container matColumnDef="rr_projection_qtr">
+          <th mat-header-cell *matHeaderCellDef> RR projection qtr<br> </th>
+          <td class="textright" mat-cell *matCellDef="let element"> {{getFormatValue(element.rr_projection_qtr,'rr_projection_qtr')}} % </td>
+        </ng-container>
+        <tr mat-header-row *matHeaderRowDef="CV_snapshotColumns"></tr>
+        <tr mat-row *matRowDef="let row; columns: CV_snapshotColumns;"  [ngClass]="{'highlight-row': row.bhp_type == 'ALL'}"></tr>
+      </table>
+    </div>
+    </div>
+  </ng-template>

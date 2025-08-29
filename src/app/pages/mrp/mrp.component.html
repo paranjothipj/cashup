@@ -1,0 +1,483 @@
+@if(displayMessage.length > 0){
+<div class="container-fluid mt-2"
+  style="border: 1px solid #e9ebef; border-radius: 8px; background: white; padding: 20px; height: 80vh; font-size: x-large; display: flex; justify-content: center; align-items: center;">
+  <div class="d-flex flex-column justify-content-center align-items-center">
+    <label for="" class="no-rords" *ngIf="!isUploadEnabled">No records to show</label>
+    <label for="" class="no-rords" *ngIf="canCreate && isUploadEnabled">Upload MRP list for this month</label>
+    <label for="" class="no-rords" *ngIf="canApprove && !canCreate &&isUploadEnabled">MRP list not uploaded for this
+      month</label>
+    @if(canCreate && showUpload_Button){
+    <button type="button" class="btn btn-primary mt-2" style="background-color: #1F36C7; color: white;"
+      (click)="openUploadModal('MRP')">
+      <i class="bx bx-upload font-size-16 align-middle me-2"></i> Upload File
+    </button>
+    }
+  </div>
+</div>
+} @else {
+
+<div class="container-fluid mt-2" style="border: 1px solid #e9ebef; border-radius: 8px;">
+  <div>
+    <div style="display: flex; justify-content: flex-end; margin-bottom: 10px;">
+      <img src="assets/images/reset-filter.svg" alt="Reset Filter Icon"
+        [style.pointer-events]="isFilterActive ? 'auto' : 'auto'" [style.opacity]="isFilterActive ? '1' : '0.5'"
+        style="width: 30px; height: auto; cursor: pointer; margin-top: 1%; margin-right: 1%;" (click)="applyFilter([])"
+        matTooltip="Reset Filters">
+      <img matTooltip="Download Report" src="/assets/uicons/export_report.svg" (click)="exportToCsv()"
+        style="height:40px; width: 50px; margin-top: 1%; border: none;" class="btn " />
+    </div>
+    <cdk-virtual-scroll-viewport itemSize="1" class="table-container">
+      <table style="cursor: pointer;" mat-table [dataSource]="dataSource" class="full-width-table mat-elevation-z8"
+        matSort>
+        <!-- Month Column -->
+        <ng-container matColumnDef="month">
+          <th mat-header-cell *matHeaderCellDef  class="resize-header"
+            [style.width.px]="columnWidths['month']">
+            <div style="position: relative; display: flex; align-items: center; margin-left: 10px;">
+              <span style="margin-right: 10px;">Month</span>
+              <img [src]="getFilterCount('month') === 0 ? 'assets/images/drop-down.svg' : 'assets/images/table-filter.svg'"
+              [matMenuTriggerFor]="month" #menuTriggerMonth="matMenuTrigger"
+              (click)="$event.stopPropagation();onMenuOpen()"
+              [ngStyle]="getFilterCount('month') === 0 
+                        ? {'margin-right': '10px'} 
+                        : {'width': '15px', 'height': '15px', 'cursor': 'pointer', 'margin-right': '10px'}">
+              <div (click)="onResizeToggle($event, 'month')"
+                matTooltip="Click to expand" matTooltipPosition="above"
+                style="width: 3px; height: 15px; background-color:#0000004f;margin: 10px;"></div>
+                <div mat-sort-header matTooltip="sort" matTooltipPosition="above"></div>
+
+            </div>
+            
+            <mat-menu xPosition="after" yPosition="below" #month="matMenu" [overlapTrigger]="false"
+              class="mat-menu-custom" (closed)="onMenuClose()">
+              <div class="sticky-search">
+                <input id="month" type="text" placeholder="Search" class="searchBox" matInput
+                  [(ngModel)]="searchTerms['month']" (input)="onInputChange($event.target.value, 'month')"
+                  (click)="$event.stopPropagation()" required (keydown)="$event.stopPropagation()" />
+              </div>
+              <cdk-virtual-scroll-viewport *ngIf="showMatMenu"  itemSize="1" class="lazy-menu">
+                <ng-container *cdkVirtualFor="let option of getFilteredOptions('month')">
+                  <button mat-menu-item 
+                  (click)="$event.stopPropagation(); toggleSelection(option, 'month')">
+                  <mat-checkbox [checked]="isSelected(option, 'month')" color="primary">{{ option }}</mat-checkbox>
+                </button>
+                </ng-container>
+            </cdk-virtual-scroll-viewport>
+              <div class="sticky-apply">
+                <button id="apply-month" class="btn btn-primary" [disabled]="!isApplyButtonEnabled('month')"
+                  (click)="applySelectedOptions('month', menuTriggerMonth); month.closeMenu()">
+                  Apply
+                </button>
+              </div>
+            </mat-menu>
+
+          </th>
+          <td mat-cell *matCellDef="let row" [matTooltip]="row.month"
+            [ngClass]="{'truncate': isTextTruncated(row.month, columnWidths['month'])}">
+            {{ getDisplayText(row.month, columnWidths['month']) }}
+          </td>
+        </ng-container>
+
+        <!-- Quarter Column -->
+        <ng-container matColumnDef="quarter">
+          <th mat-header-cell *matHeaderCellDef  class="resize-header"
+            [style.width.px]="columnWidths['quarter']">
+            <div style="position: relative; display: flex; align-items: center; margin-left: 10px;">
+              <span style="margin-right: 10px;">Quarter</span>
+              <img [src]="getFilterCount('quarter') === 0 ? 'assets/images/drop-down.svg' : 'assets/images/table-filter.svg'"
+              [matMenuTriggerFor]="quarter" #menuTriggerQuarter="matMenuTrigger"
+              (click)="$event.stopPropagation();onMenuOpen()"
+              [ngStyle]="getFilterCount('quarter') === 0 
+                        ? {'margin-right': '10px'} 
+                        : {'width': '15px', 'height': '15px', 'cursor': 'pointer', 'margin-right': '10px'}">
+         
+              <div (click)="onResizeToggle($event, 'quarter')"
+               matTooltip="Click to expand" matTooltipPosition="above"
+                style="width: 3px; height: 15px; background-color:#0000004f;margin: 10px;"></div>
+                <div mat-sort-header matTooltip="sort" matTooltipPosition="above"></div>
+            </div>
+            <mat-menu #quarter="matMenu" [overlapTrigger]="false" class="mat-menu-custom" (closed)="onMenuClose()">
+              <div class="sticky-search">
+                <input id="quarter" type="text" placeholder="Search" class="searchBox" matInput
+                  [(ngModel)]="searchTerms['quarter']" (input)="onInputChange($event.target.value, 'quarter')"
+                  (click)="$event.stopPropagation()" required (keydown)="$event.stopPropagation()" />
+              </div>
+              <cdk-virtual-scroll-viewport *ngIf="showMatMenu"  itemSize="1" class="lazy-menu">
+                <ng-container *cdkVirtualFor="let option of getFilteredOptions('quarter')">
+                  <button mat-menu-item 
+                  (click)="$event.stopPropagation(); toggleSelection(option,'quarter')">
+                  <mat-checkbox [checked]="isSelected(option, 'quarter')" color="primary">{{ option }}</mat-checkbox>
+                </button>
+                </ng-container>
+            </cdk-virtual-scroll-viewport>
+              <div class="sticky-apply">
+                <button class="btn btn-primary" [disabled]="!isApplyButtonEnabled('quarter')"
+                  (click)="applySelectedOptions('quarter', quarter)">
+                  Apply
+                </button>
+              </div>
+            </mat-menu>
+          </th>
+          <td mat-cell *matCellDef="let row" [matTooltip]="row.quarter"
+            [ngClass]="{'truncate': isTextTruncated(row.quarter, columnWidths['quarter'])}">
+            {{ getDisplayText(row.quarter, columnWidths['quarter']) }}
+          </td>
+        </ng-container>
+
+        <!-- Base Pack Column -->
+        <ng-container matColumnDef="basePack">
+          <th mat-header-cell *matHeaderCellDef  [style.width.px]="columnWidths['basePack']">
+            <div style="position: relative; display: flex; align-items: center; margin-left: 10px;">
+              <span style="margin-right: 10px;">Basepack</span>
+              <img [src]="getFilterCount('basePack') === 0 ? 'assets/images/drop-down.svg' : 'assets/images/table-filter.svg'"
+              [matMenuTriggerFor]="basePack" #menuTriggerBasePack="matMenuTrigger"
+              (click)="$event.stopPropagation();onMenuOpen()"
+              [ngStyle]="getFilterCount('basePack') === 0 
+                        ? {'margin-right': '10px'} 
+                        : {'width': '15px', 'height': '15px', 'cursor': 'pointer', 'margin-right': '10px'}">
+         
+              <div (click)="onResizeToggle($event, 'basePack')"
+              matTooltip="Click to expand" matTooltipPosition="above"
+                style="width: 3px; height: 15px; background-color:#0000004f;margin: 10px;"></div>
+                <div mat-sort-header matTooltip="sort" matTooltipPosition="above"></div>
+            </div>
+            <mat-menu #basePack="matMenu" [overlapTrigger]="false" class="mat-menu-custom" (closed)="onMenuClose()"
+              (opened)="onMenuOpen()">
+              <div class="sticky-search">
+                <input id="basePack" type="text" placeholder="Search" class="searchBox" matInput
+                  [(ngModel)]="searchTerms['basePack']" (input)="onInputChange($event.target.value, 'basePack')"
+                  (click)="$event.stopPropagation()" (keydown)="$event.stopPropagation()" required />
+              </div>
+              <cdk-virtual-scroll-viewport *ngIf="showMatMenu"   itemSize="1" class="lazy-menu scrollable">
+                <ng-container *cdkVirtualFor="let option of getFilteredOptions('basePack')">
+              <button mat-menu-item 
+                (click)="$event.stopPropagation(); toggleSelection(option,'basePack')">
+                <mat-checkbox [checked]="isSelected(option, 'basePack')" color="primary">{{ option }}</mat-checkbox>
+              </button>
+            </ng-container>
+            </cdk-virtual-scroll-viewport>
+              <div class="sticky-apply">
+                <button class="btn btn-primary" [disabled]="!isApplyButtonEnabled('basePack')"
+                  (click)="applySelectedOptions('basePack', basePack)">
+                  Apply
+                </button>
+              </div>
+            </mat-menu>
+          </th>
+          <td mat-cell *matCellDef="let row" [matTooltip]="row.basePack"
+            [ngClass]="{'truncate': isTextTruncated(row.basePack, columnWidths['basePack'])}">
+            {{ getDisplayText(row.basePack, columnWidths['basePack']) }}
+          </td>
+        </ng-container>
+
+        <!-- Base Pack Description Column -->
+        <ng-container matColumnDef="basePackDescription">
+          <th  mat-header-cell *matHeaderCellDef  class="resize-header"
+            [style.width.px]="columnWidths['basePackDescription']">
+            <div style="position: relative; display: flex; align-items: center; margin-left: 10px;">
+              <span style="margin-right: 10px;">BP Desc</span>
+              <img [src]="getFilterCount('basePackDescription') === 0 ? 'assets/images/drop-down.svg' : 'assets/images/table-filter.svg'"
+              [matMenuTriggerFor]="basePackDescription" #menuTriggerBPDesc="matMenuTrigger"
+              (click)="$event.stopPropagation();onMenuOpen()"
+              [ngStyle]="getFilterCount('basePackDescription') === 0 
+                        ? {'margin-right': '10px'} 
+                        : {'width': '15px', 'height': '15px', 'cursor': 'pointer', 'margin-right': '10px'}">
+         
+              <div (click)="$event.stopPropagation();onResizeToggle($event, 'basePackDescription')"
+              matTooltip="Click to expand" matTooltipPosition="above"
+                style="width: 3px; height: 15px; background-color:#0000004f;margin: 10px;"></div>
+                <div mat-sort-header matTooltip="sort" matTooltipPosition="above"></div>
+            </div>
+            <mat-menu #basePackDescription="matMenu" [overlapTrigger]="false" class="mat-menu-custom"
+              (closed)="onMenuClose()">
+              <div class="sticky-search">
+                <input id="basePackDescription" type="text" placeholder="Search" class="searchBox" matInput
+                  [(ngModel)]="searchTerms['basePackDescription']"
+                  (input)="onInputChange($event.target.value, 'basePackDescription')" (click)="$event.stopPropagation()"
+                  required (keydown)="$event.stopPropagation()" />
+              </div>
+              <cdk-virtual-scroll-viewport *ngIf="showMatMenu"  itemSize="1" class="lazy-menu">
+                <ng-container *cdkVirtualFor="let option of getFilteredOptions('basePackDescription')">
+                  <button mat-menu-item 
+                  (click)="$event.stopPropagation(); toggleSelection(option,'basePackDescription')">
+                  <mat-checkbox [checked]="isSelected(option, 'basePackDescription')" color="primary">{{ option }}
+                  </mat-checkbox>
+                </button>
+                </ng-container>
+            </cdk-virtual-scroll-viewport>
+              <div class="sticky-apply">
+                <button class="btn btn-primary" [disabled]="!isApplyButtonEnabled('basePackDescription')"
+                  (click)="applySelectedOptions('basePackDescription', basePackDescription)">
+                  Apply
+                </button>
+              </div>
+            </mat-menu>
+          </th>
+          <td mat-cell *matCellDef="let row" [matTooltip]="row.basePackDescription"
+            [ngClass]="{'truncate': isTextTruncated(row.basePackDescription, columnWidths['basePackDescription'])}">
+            {{ getDisplayText(row.basePackDescription, columnWidths['basePackDescription']) }}
+          </td>
+        </ng-container>
+
+        <!-- Business Group Column -->
+        <ng-container matColumnDef="businessGroup">
+          <th mat-header-cell *matHeaderCellDef  class="resize-header"
+            [style.width.px]="columnWidths['businessGroup']">
+            <div style="position: relative; display: flex; align-items: center; margin-left: 10px;">
+              <span style="margin-right: 10px;">Business Group</span>
+              <img [src]="getFilterCount('businessGroup') === 0 ? 'assets/images/drop-down.svg' : 'assets/images/table-filter.svg'"
+              [matMenuTriggerFor]="businessGroup" #menuTrigger="matMenuTrigger"
+              (click)="$event.stopPropagation();onMenuOpen()"
+              [ngStyle]="getFilterCount('businessGroup') === 0 
+                        ? {'margin-right': '10px'} 
+                        : {'width': '15px', 'height': '15px', 'cursor': 'pointer', 'margin-right': '10px'}">
+         
+              <div (click)="onResizeToggle($event, 'businessGroup')"
+                matTooltip="Click to expand" matTooltipPosition="above"
+                style="width: 3px; height: 15px; background-color:#0000004f;margin: 10px;"></div>
+                <div mat-sort-header matTooltip="sort" matTooltipPosition="above"></div>
+            </div>
+            <mat-menu #businessGroup="matMenu" [overlapTrigger]="false" [closeOnSelect]="false" class="mat-menu-custom"
+              (closed)="onMenuClose()">
+              <div class="sticky-search">
+                <input id="businessGroup" type="text" placeholder="Search" class="searchBox" matInput
+                  [(ngModel)]="searchTerms['businessGroup']"
+                  (input)="onInputChange($event.target.value, 'businessGroup')" (click)="$event.stopPropagation()"
+                  required (keydown)="$event.stopPropagation()" />
+              </div>
+              <cdk-virtual-scroll-viewport *ngIf="showMatMenu"  itemSize="1" class="lazy-menu">
+                <ng-container *cdkVirtualFor="let option of getFilteredOptions('businessGroup')">
+                  <button mat-menu-item 
+                  (click)="$event.stopPropagation(); toggleSelection(option,'businessGroup')">
+                  <mat-checkbox [checked]="isSelected(option, 'businessGroup')" color="primary">{{ option }}
+                  </mat-checkbox>
+                </button>
+                </ng-container>
+            </cdk-virtual-scroll-viewport>
+              <div class="sticky-apply">
+                <button class="btn btn-primary" [disabled]="!isApplyButtonEnabled('businessGroup')"
+                  (click)="applySelectedOptions('businessGroup', businessGroup)">
+                  Apply
+                </button>
+              </div>
+            </mat-menu>
+          </th>
+          <td mat-cell *matCellDef="let row" [matTooltip]="row.businessGroup"
+            [ngClass]="{'truncate': isTextTruncated(row.businessGroup, columnWidths['businessGroup'])}">
+            {{ getDisplayText(row.businessGroup, columnWidths['businessGroup']) }}
+          </td>
+        </ng-container>
+
+        <!-- Small C Column -->
+        <ng-container matColumnDef="smallC">
+          <th mat-header-cell *matHeaderCellDef  class="resize-header"
+            [style.width.px]="columnWidths['smallC']">
+            <div style="position: relative; display: flex; align-items: center; margin-left: 10px;">
+              <span style="margin-right: 10px;">Small C</span>
+              <img [src]="getFilterCount('smallC') === 0 ? 'assets/images/drop-down.svg' : 'assets/images/table-filter.svg'"
+              [matMenuTriggerFor]="smallC" #menuTriggerSmallC="matMenuTrigger"
+              (click)="$event.stopPropagation();onMenuOpen()"
+              [ngStyle]="getFilterCount('smallC') === 0 
+                        ? {'margin-right': '10px'} 
+                        : {'width': '15px', 'height': '15px', 'cursor': 'pointer', 'margin-right': '10px'}">
+         
+              <div (click)="onResizeToggle($event, 'smallC')"
+                matTooltip="Click to expand" matTooltipPosition="above"
+                style="width: 3px; height: 15px; background-color:#0000004f;margin: 10px;"></div>
+                <div mat-sort-header matTooltip="sort" matTooltipPosition="above"></div>
+            </div>
+            <mat-menu #smallC="matMenu" [overlapTrigger]="false" class="mat-menu-custom" (closed)="onMenuClose()">
+              <div class="sticky-search">
+                <input id="smallC" type="text" placeholder="Search" class="searchBox" matInput
+                  [(ngModel)]="searchTerms['smallC']" (input)="onInputChange($event.target.value, 'smallC')"
+                  (click)="$event.stopPropagation()" required (keydown)="$event.stopPropagation()" />
+              </div>
+              <cdk-virtual-scroll-viewport *ngIf="showMatMenu"  itemSize="1" class="lazy-menu">
+                <ng-container *cdkVirtualFor="let option of getFilteredOptions('smallC')">
+                  <button mat-menu-item 
+                  (click)="$event.stopPropagation(); toggleSelection(option,'smallC')">
+                  <mat-checkbox [checked]="isSelected(option, 'smallC')" color="primary">{{ option }}</mat-checkbox>
+                </button>
+                </ng-container>
+            </cdk-virtual-scroll-viewport>
+              <div class="sticky-apply">
+                <button class="btn btn-primary" [disabled]="!isApplyButtonEnabled('smallC')"
+                  (click)="applySelectedOptions('smallC', smallC)">
+                  Apply
+                </button>
+              </div>
+            </mat-menu>
+          </th>
+          <td mat-cell *matCellDef="let row" [matTooltip]="row.smallC"
+            [ngClass]="{'truncate': isTextTruncated(row.smallC, columnWidths['smallC'])}">
+            {{ getDisplayText(row.smallC, columnWidths['smallC']) }}
+          </td>
+        </ng-container>
+
+        <!-- Sales Category Column -->
+        <ng-container matColumnDef="salesCategory">
+          <th mat-header-cell *matHeaderCellDef  class="resize-header"
+            [style.width.px]="columnWidths['salesCategory']">
+            <div style="position: relative; display: flex; align-items: center; margin-left: 10px;">
+              <span style="margin-right: 10px;">Sales Category</span>
+              <img [src]="getFilterCount('salesCategory') === 0 ? 'assets/images/drop-down.svg' : 'assets/images/table-filter.svg'"
+              [matMenuTriggerFor]="salesCategory" #menuTriggerSalesCategory="matMenuTrigger"
+              (click)="$event.stopPropagation();onMenuOpen()"
+              [ngStyle]="getFilterCount('salesCategory') === 0 
+                        ? {'margin-right': '10px'} 
+                        : {'width': '15px', 'height': '15px', 'cursor': 'pointer', 'margin-right': '10px'}">
+         
+              <div (click)="onResizeToggle($event, 'salesCategory')"
+               matTooltip="Click to expand" matTooltipPosition="above"
+                style="width: 3px; height: 15px; background-color:#0000004f;margin: 10px;"></div>
+                <div mat-sort-header matTooltip="sort" matTooltipPosition="above"></div>
+            </div>
+            <mat-menu #salesCategory="matMenu" [overlapTrigger]="false" class="mat-menu-custom"
+              (closed)="onMenuClose()">
+              <div class="sticky-search">
+                <input id="salesCategory" type="text" placeholder="Search" class="searchBox" matInput
+                  [(ngModel)]="searchTerms['salesCategory']"
+                  (input)="onInputChange($event.target.value, 'salesCategory')" (click)="$event.stopPropagation()"
+                  required (keydown)="$event.stopPropagation()" />
+              </div>
+              <div class="scrollable-content">
+                <cdk-virtual-scroll-viewport *ngIf="showMatMenu"  itemSize="1" class="lazy-menu">
+                  <ng-container  *cdkVirtualFor="let option of getFilteredOptions('salesCategory')">
+                    <button mat-menu-item
+                    (click)="$event.stopPropagation(); toggleSelection(option,'salesCategory')">
+                    <mat-checkbox [checked]="isSelected(option ,'salesCategory')" color="primary">{{ option }}
+                    </mat-checkbox>
+                  </button>
+                  </ng-container>
+              </cdk-virtual-scroll-viewport>
+              </div>
+              <div class="sticky-apply">
+                <button class="btn btn-primary" [disabled]="!isApplyButtonEnabled('salesCategory')"
+                  (click)="applySelectedOptions('salesCategory', salesCategory)">
+                  Apply
+                </button>
+              </div>
+            </mat-menu>
+          </th>
+          <td mat-cell *matCellDef="let row" [matTooltip]="row.salesCategory"
+            [ngClass]="{'truncate': isTextTruncated(row.salesCategory, columnWidths['salesCategory'])}">
+            {{ getDisplayText(row.salesCategory, columnWidths['salesCategory']) }}
+          </td>
+        </ng-container>
+
+        <!-- CSP Segment Column -->
+        <ng-container matColumnDef="cspSegment">
+          <th mat-header-cell *matHeaderCellDef  class="resize-header"
+            [style.width.px]="columnWidths['cspSegment']">
+            <div style="position: relative; display: flex; align-items: center; margin-left: 10px;">
+              <span style="margin-right: 10px;">CSP Segment</span>
+              <img [src]="getFilterCount('cspSegment') === 0 ? 'assets/images/drop-down.svg' : 'assets/images/table-filter.svg'"
+              [matMenuTriggerFor]="cspSegment" #menuTriggerCspSegment="matMenuTrigger"
+              (click)="$event.stopPropagation();onMenuOpen()"
+              [ngStyle]="getFilterCount('cspSegment') === 0 
+                        ? {'margin-right': '10px'} 
+                        : {'width': '15px', 'height': '15px', 'cursor': 'pointer', 'margin-right': '10px'}">
+         
+              <div (click)="onResizeToggle($event, 'cspSegment')"
+              matTooltip="Click to expand" matTooltipPosition="above"
+                style="width: 3px; height: 15px; background-color:#0000004f;margin: 10px;"></div>
+                <div mat-sort-header matTooltip="sort" matTooltipPosition="above"></div>
+            </div>
+            <mat-menu #cspSegment="matMenu" [overlapTrigger]="false" class="mat-menu-custom" (closed)="onMenuClose()">
+              <div class="sticky-search">
+                <input id="cspSegment" type="text" placeholder="Search" class="searchBox" matInput
+                  [(ngModel)]="searchTerms['cspSegment']" (input)="onInputChange($event.target.value, 'cspSegment')"
+                  (click)="$event.stopPropagation()" required (keydown)="$event.stopPropagation()" />
+              </div>
+              <cdk-virtual-scroll-viewport *ngIf="showMatMenu"  itemSize="1" class="lazy-menu">
+                <ng-container *cdkVirtualFor="let option of getFilteredOptions('cspSegment')">
+                  <button mat-menu-item 
+                  (click)="$event.stopPropagation(); toggleSelection(option,'cspSegment')">
+                  <mat-checkbox [checked]="isSelected(option, 'cspSegment')" color="primary">{{ option }}</mat-checkbox>
+                </button>
+                </ng-container>
+            </cdk-virtual-scroll-viewport>
+              <div class="sticky-apply">
+                <button class="btn btn-primary" [disabled]="!isApplyButtonEnabled('cspSegment')"
+                  (click)="applySelectedOptions('cspSegment', cspSegment)">
+                  Apply
+                </button>
+              </div>
+            </mat-menu>
+          </th>
+          <td mat-cell *matCellDef="let row" [matTooltip]="row.cspSegment"
+            [ngClass]="{'truncate': isTextTruncated(row.cspSegment, columnWidths['cspSegment'])}">
+            {{ getDisplayText(row.cspSegment, columnWidths['cspSegment']) }}
+          </td>
+        </ng-container>
+
+        <!-- MRP Column -->
+        <ng-container matColumnDef="mrp">
+          <th mat-header-cell *matHeaderCellDef  class="resize-header"
+            [style.width.px]="columnWidths['mrp']">
+            <div style="position: relative; display: flex; align-items: center; margin-left: 10px;">
+              <span style="margin-right: 10px;">MRP</span>
+              <img [src]="getFilterCount('mrp') === 0 ? 'assets/images/drop-down.svg' : 'assets/images/table-filter.svg'"
+              [matMenuTriggerFor]="mrp" #menuTriggerMrp="matMenuTrigger"
+              (click)="$event.stopPropagation();onMenuOpen()"
+              [ngStyle]="getFilterCount('mrp') === 0 
+                        ? {'margin-right': '10px'} 
+                        : {'width': '15px', 'height': '15px', 'cursor': 'pointer', 'margin-right': '10px'}">
+                        <div mat-sort-header matTooltip="sort" matTooltipPosition="above"></div>
+         
+            </div>
+            <mat-menu #mrp="matMenu" [overlapTrigger]="false" xPosition="after" yPosition="below"
+              class="mat-menu-custom" (closed)="onMenuClose()">
+              <div class="sticky-search">
+                <input id="mrp" type="text" placeholder="Search" class="searchBox" matInput
+                  [(ngModel)]="searchTerms['mrp']" (input)="onInputChange($event.target.value, 'mrp')"
+                  (click)="$event.stopPropagation()" required (keydown)="$event.stopPropagation()" />
+              </div>
+              <cdk-virtual-scroll-viewport *ngIf="showMatMenu"  itemSize="1" class="lazy-menu">
+                <ng-container *cdkVirtualFor="let option of getFilteredOptions('mrp')">
+                  <button mat-menu-item 
+                  (click)="$event.stopPropagation(); toggleSelection(option,'mrp')">
+                  <mat-checkbox [checked]="isSelected(option, 'mrp')" color="primary">{{ option }}</mat-checkbox>
+                </button>
+                </ng-container>
+            </cdk-virtual-scroll-viewport>
+              <div class="sticky-apply">
+                <button class="btn btn-primary" [disabled]="!isApplyButtonEnabled('mrp')"
+                  (click)="applySelectedOptions('mrp', mrp)">
+                  Apply
+                </button>
+              </div>
+            </mat-menu>
+          </th>
+          <td mat-cell *matCellDef="let row" [matTooltip]="row.mrp"
+            [ngClass]="{'truncate': isTextTruncated(row.mrp, columnWidths['mrp'])}">
+            {{ getDisplayText(row.mrp, columnWidths['mrp']) }}
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="displayedColumns; sticky: true"></tr>
+        <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+
+        <!-- Row shown when there is no matching data. -->
+        <tr class="mat-row" *matNoDataRow>
+          <td class="mat-cell" colspan="8">No data matching the filter "{{input?.value}}"</td>
+        </tr>
+      </table>
+      </cdk-virtual-scroll-viewport>
+    <mat-paginator [pageSizeOptions]="[25,50,75,100]" aria-label="Select page of users" (page)="onPageChange($event)"
+      showFirstLastButtons></mat-paginator>
+  </div>
+</div>
+}
+
+<!-- @if(isLoading){
+  <div style="display: flex; justify-content: center; align-items: center; z-index: 9000000;">
+     <mat-spinner color="primary"></mat-spinner>
+  </div>
+} -->
+
+@if(isLoading){
+<div class="overlay">
+  <img src="assets/images/loadinggif/LoadingGIF.gif" alt="Loading..." class="loading-gif">
+</div>
+}

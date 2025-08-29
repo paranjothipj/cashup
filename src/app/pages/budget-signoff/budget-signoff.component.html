@@ -1,0 +1,798 @@
+
+<div *ngIf="headerData?.length>0">
+  <div class="header-container">
+    <div class="loop-div" *ngFor="let header of headerData;">
+      <span style="font-size: larger; color: #1f36c7; font-weight: 600;">{{header.small_c}}</span>
+      <span [matTooltip]="header.status==1? 'Budget uploaded for quarter': header.status==2?'Quarter Budget approved for small c':header.status==3? 'Budget uploaded and rejected': 'Budget not uploaded for quarter' " class="pl-5">
+        <img class="status-icon" [src]="header.status==1? 'assets/uicons/sol/statusGreen.svg':header.status==2? 'assets/uicons/sol/green__with_check_icon.svg': header.status==3? 'assets/uicons/Close_Icon_red_bg.svg':'assets/uicons/sol/statusRed.svg' " alt="status-icon">
+       
+      </span>
+    </div>
+    <div class="right-btn">
+      <!-- <img *ngIf="!isUploadEnabled" matTooltip="Upload Budget" class="status-icon-right" style="margin-left: 15px;" [src]="'/assets/uicons/Upload_Disable.svg'" alt="status-icon">
+      <img *ngIf="isUploadEnabled" matTooltip="Upload Budget" class="status-icon-right" style="margin-left: 15px;" (click)="openUploadModal('BUDGET SIGNOFF')" [src]="isUploadFile?'/assets/uicons/upload_1.svg':'/assets/uicons/Upload_Disable.svg'" alt="status-icon"> -->
+      <img *ngIf="!notUploadedAllSmallC" matTooltip="View" class="status-icon-right" (click)="viewRequestSummary()" [src]="'/assets/uicons/i_view.svg'" alt="status-icon">
+      <img *ngIf="notUploadedAllSmallC" matTooltip="View" class="status-icon-right" [src]="'/assets/uicons/dis_view.svg'" alt="status-icon">
+    </div>
+  </div>
+</div>
+<mat-tab-group (selectedTabChange)="onTabChange($event)" style="margin-top: 15px;">
+  
+  <mat-tab label="Sign off">
+    <ng-template matTabContent>
+      @if(summaryData &&summaryData.data.length>0){
+        <div class="page-header-val-laks" ><span ><h3 class="budget">Value in lakhs</h3> </span></div>
+      }
+
+    <div style="  border: 1px solid #e9ebef; border-radius: 8px; padding: 8px;">
+        <div *ngIf="displayMessage.length == 0" class="table-container" #tableContainer style="margin-bottom: 10px;margin-top:10px;     padding: 10px;
+    border: 1px solid #e9efeb;
+    border-radius: 8px;
+    margin-top: 6px; padding-top: 0px;">
+        <table mat-table [dataSource]="summaryData" style="border-collapse: collapse;" class="full-width-table mat-elevation-z8" matSort>
+          <ng-container [matColumnDef]="column" *ngFor="let column of displayedColumns">
+            <th mat-header-cell *matHeaderCellDef>
+              <div style="display: flex; align-items: center; justify-content: space-between;">
+                <!-- Left Icon -->
+                <div style="display: flex; align-items: center;">
+                  <ng-container *ngIf="['rev_tts_qtr', 'total_budget', 'total_qgp', 'tts_qtr'].includes(column)">
+                    <img
+                      style="height: 17px; width: 17px; margin-right: 4px;" 
+                      [src]="expandedColumns[column] ? 'assets/uicons/collapse.svg' : 'assets/uicons/expand.svg'"
+                      [matTooltip]="expandedColumns[column] ? 'Collapse' : 'Expand'"
+                      matTooltipPosition="above"
+                      (click)="onColumnExpand(column,'summary')" />
+                  </ng-container>
+                  {{ summaryColumns[column] }}
+                </div>
+          
+                <!-- Right Icons -->
+                <div style="display: flex; align-items: center;">
+                  <ng-container *ngIf="['m1_budget', 'm2_budget', 'm3_budget'].includes(column)">
+                    <img
+                      style="height: 12px; width: 12px; margin-left: 4px;"
+                      src="assets/uicons/info_blue.svg"
+                      matTooltip="Revised budget as per DP revision, CV change and CSP BU changes"
+                      matTooltipPosition="above" />
+                  </ng-container>
+                  <ng-container *ngIf="['rev_tts_m1', 'rev_tts_m2', 'rev_tts_m3'].includes(column)">
+                    <img
+                      style="height: 12px; width: 12px; margin-left: 4px;"
+                      src="assets/uicons/info_blue.svg"
+                      matTooltip="TTS% fixed for any CV and DP revision"
+                      matTooltipPosition="above" />
+                  </ng-container>
+                </div>
+              </div>
+            </th>
+            <td mat-cell *matCellDef="let element" [ngClass]="'mat-column-' + column" [ngStyle]="gettextAlign(column)"> {{ getFormatValue(element[column],column) }} </td>
+          </ng-container>
+        
+          <tr mat-header-row *matHeaderRowDef="displayedColumns;sticky: true"></tr>
+          <tr mat-row *matRowDef="let row; columns: displayedColumns;" [ngClass]="{'highlight-row': row.bhp_type === 'ALL'}"></tr>
+          <tr class="mat-row" *matNoDataRow>
+            <td class="mat-cell" colspan="8">No data matching the filter "{{input?.value}}"</td>
+          </tr>
+        </table>
+        <div *ngIf="summaryData?.filteredData.length === 0" class="no-data-overlay">
+          No data matching the filter "{{input.value}}"
+        </div>
+        </div>
+        <div *ngIf="displayMessage.length == 0" style="padding: 10px; border: 1px solid #e9efeb; border-radius: 8px; margin-top: 6px;">
+          <div class="row align-items-center mb-2" >
+            <div class="col-2">
+              <!-- <li class="bx bx-search" style="position: absolute; margin-top: 5.5%; margin-left: 2%;"></li>
+              <input style="width: 100%; margin-top: 3%; padding-left: 8%; border: 1px solid #1F36C7" type="text" class="form-control unicolor" placeholder="Search for Flipkart, 35093,.."> -->
+            </div>
+            <div class="col-10" >
+                <div class="row align-items-center" style="padding-top: 12px;">         
+                  
+                @if( userRoleId !='2') { 
+                  <div class="offset-0 col-2 d-flex justify-content-end" >
+                    @if (filterByBHPType || filterByAccount || filterByBuSegment || filterBySmallC) {
+                      <button type="button" class="btn clearbtn" (click)="removeFilter()">Clear Filter</button>             
+                    }
+                  </div> 
+                  <div class="col-3" >
+                    <select style="color: #1f36c7;" class="form-select select" name="selectedAccount" id="selectedAccount" [(ngModel)]="selectedAccount" (change)="applyFilter2('account',$event.target.value)">
+                      <option [disabled]="true" value="Account" selected="selected">Account</option>
+                      <ng-container *ngFor="let account of accounts">
+                        <option [value]="account">{{ account }}</option>
+                      </ng-container>
+                    </select>
+                  </div>
+                  <div class="col-3">
+                    <select style="color: #1f36c7;" class="form-select select" [(ngModel)]="selectedSmallC" (change)="applyFilter2('smallC',$event.target.value)">
+                      <option [disabled]="true" value="Small C">Small C</option>
+                      <ng-container *ngFor="let small of smallC">
+                        <option [value]="small">{{ small }}</option>
+                      </ng-container>
+                    </select>
+                  </div>
+                  <div class="col-3">
+                    <select style="color: #1f36c7;" class="form-select select" [(ngModel)]="selectedBhp" (change)="applyFilter2('bhp',$event.target.value)">
+                      <option [disabled]="true" value="BHP tag" selected="selected">BHP tag</option>
+                      <ng-container *ngFor="let bhp of bhps">
+                          <option [value]="bhp">{{ bhp }}</option>
+                      </ng-container>
+                    </select>
+                  </div>
+                }
+                @if( userRoleId =='2') {
+                  <div class="col-3" ></div>
+                  <div class="offset-0 col-2 d-flex justify-content-end" >
+                    @if (filterByBHPType || filterByAccount || filterByBuSegment || filterBySmallC) {
+                      <button type="button" class="btn clearbtn" (click)="removeFilter()">Clear Filter</button>             
+                    }
+                  </div> 
+                  <div class="col-3">
+                    <select style="color:#1f36c7;" class="form-select select" id="selectedbuSegment" name="selectedbuSegment" [(ngModel)]="selectedbuSegment" (change)="applyFilter2('buSegment',$event.target.value)">
+                      <option [disabled]="true" value="BU Segment">BU Segment</option>
+                      <ng-container *ngFor="let seg of buSegment">
+                        <option [value]="seg">{{ seg }}</option>
+                      </ng-container>
+                    </select>
+                  </div> 
+                  <div class="col-3">
+                    <select style="color: #1f36c7;" class="form-select select" [(ngModel)]="selectedBhp" (change)="applyFilter2('bhp',$event.target.value)">
+                      <option [disabled]="true" value="BHP tag" selected="selected">BHP tag</option>
+                      <ng-container *ngFor="let bhp of bhps">                     
+                        <option [value]="bhp">{{ bhp }}</option>
+                      </ng-container>
+                    </select>
+                  </div>
+                }                
+                  <div class="col-1" style="margin-left: -17px;">
+                    <img src="/assets/uicons/export_report.svg" matTooltip="Download Report" (click)="exportToCsv()" style="height: 40px; width: 50px; padding-top: 2px; border: none;" class="btn" />
+                  </div>
+                </div>
+            </div>
+          </div>
+        <div class="table-container" #tableContainer>
+          <table mat-table [dataSource]="detailData" style="border-collapse: collapse;" class="full-width-table mat-elevation-z8" matSort>
+            <ng-container [matColumnDef]="column" *ngFor="let column of detailedTableColumns">
+              <th mat-header-cell *matHeaderCellDef>
+                <div style="display: flex; align-items: center; justify-content: space-between;">
+                  <!-- Left Icon -->
+                  <div style="display: flex; align-items: center;">
+                    <ng-container *ngIf="['rev_tts_qtr', 'total_budget', 'total_qgp', 'tts_qtr','fixed_total_budget'].includes(column)">
+                      <img
+                        style="height: 17px; width: 17px; margin-right: 4px;" 
+                        [src]="detailexpandedColumns[column] ? 'assets/uicons/collapse.svg' : 'assets/uicons/expand.svg'"
+                        [matTooltip]="detailexpandedColumns[column] ? 'Collapse' : 'Expand'"
+                        matTooltipPosition="above"
+                        (click)="onColumnExpand(column,'detail')" />
+                    </ng-container>
+                    {{ detailColumns[column] }}
+                  </div>
+            
+                  <!-- Right Icons -->
+                  <div style="display: flex; align-items: center;">
+                    <ng-container *ngIf="['m1_budget', 'm2_budget', 'm3_budget'].includes(column)">
+                        <img style="height: 12px; width: 12px; margin-left: 4px;" src="assets/uicons/info_blue.svg"
+                          matTooltip="Enter complete figures i.e. 1 lakhs as 100000" matTooltipPosition="above" />
+                      </ng-container>
+                  </div>
+                </div>
+              </th>
+              <td mat-cell *matCellDef="let element" [ngStyle]="getTextAlignDetails(column)" [ngClass]="getCellClass(column)">
+                {{getFormatValue(element[column],column)}}
+              </td>
+            </ng-container>
+          
+            <tr mat-header-row *matHeaderRowDef="detailedTableColumns;sticky: true"></tr>
+            <tr mat-row *matRowDef="let row; columns: detailedTableColumns;" [ngClass]="{'highlight-row': row.bhp_type === 'ALL'}"></tr>
+            <tr class="mat-row" *matNoDataRow>
+              <td class="mat-cell" colspan="8">No data matching the filter "{{input?.value}}"</td>
+            </tr>
+          </table>
+          <div *ngIf="summaryData?.filteredData.length === 0" class="no-data-overlay">
+            No data matching the filter "{{input.value}}"
+          </div>
+      </div>
+        </div>
+
+
+     
+      <div *ngIf="displayMessage.length > 0" class="full-screen-container">
+        <div class="centered-content">
+          <label *ngIf="!isUploadEnabled" class="no-rords">No records to show</label>
+          <label *ngIf="defaultMessage_whenUpload.length == 0 && isUploadEnabled&&!isAllIsRejected"><b>Budgets not added for the quarter</b></label>
+          <label *ngIf="isUploadEnabled&&isAllIsRejected"><b>Budgets not added for the quarter</b></label>
+          <label *ngIf="defaultMessage_whenUpload.length !== 0 &&isUploadEnabled && !isAllIsRejected"><b>Budget request pending for the approval</b></label>
+          <!-- <label *ngIf="isAllIsRejected" class="no-rords">No records to show</label> -->
+           @if(uploaded_Budget_Quarter && (uploaded_Budget_Quarter[0] == selectedQuarter_ForView) && !isAllIsRejected){
+            <button *ngIf="defaultMessage_whenUpload.length !== 0" (click)="moveTobudgetWorking('view')" style="background: #1f36c7 !important; width: 40%; margin-top: 2%;" mat-raised-button class="btn btn-primary" type="button">
+              View Uploaded Budget
+            </button>
+          }
+          <div class="button-container" *ngIf="defaultMessage_whenUpload.length == 0 ||isAllIsRejected">
+            <button *ngIf="isUploadFile && showUpload_Button" (click)="moveTobudgetWorking()" style="background: #1f36c7 !important; width: 40%;" mat-raised-button class="btn btn-primary" type="button">
+              <img class=""
+                   matTooltipPosition="below"
+                   matTooltip="Budget once approved will be locked for entire quarter and 1st month. Any revision can be done only for subsequent months of the quarter"
+                   style="margin-right: 10px; height: 20px;"
+                   src="assets/uicons/info_white.svg" />
+              Add Budget
+            </button>           
+          </div>
+          <!-- <div class="button-container" *ngIf="isAllIsRejected">
+            <button *ngIf="isUploadFile && showUpload_Button" (click)="moveTobudgetWorking()" style="background: #1f36c7 !important; width: 100% !important;" mat-raised-button class="btn btn-primary" type="button">
+              <img class=""
+                   matTooltipPosition="below"
+                   matTooltip="Budget once approved will be locked for entire quarter and 1st month. Any revision can be done only for subsequent months of the quarter"
+                   style="margin-right: 10px; height: 20px;"
+                   src="assets/uicons/info_white.svg" />
+              Add Budget
+            </button>           
+          </div> -->
+        </div>
+      </div>  
+    </div>
+
+     
+    </ng-template>
+  </mat-tab>
+  
+  <mat-tab label="DP Revision">
+    <ng-template matTabContent>
+      @if(dpRevisionsummaryData &&dpRevisionsummaryData?.data?.length>0){
+        <div class="page-header-val-laks" ><span ><h3 class="budget">Value in lakhs</h3> </span></div>
+      }
+
+    <div style="  border: 1px solid #e9ebef; border-radius: 8px; padding: 8px;">
+        <div *ngIf="displayMessage.length == 0" class="table-container" #tableContainer style="margin-bottom: 10px;margin-top:10px;     padding: 10px;
+    border: 1px solid #e9efeb;
+    border-radius: 8px;
+    margin-top: 6px;padding-top: 0px;">
+        <table mat-table [dataSource]="dpRevisionsummaryData" style="border-collapse: collapse;" class="full-width-table mat-elevation-z8" matSort>
+          <ng-container [matColumnDef]="column" *ngFor="let column of displayedColumns">
+            <th mat-header-cell *matHeaderCellDef>
+              <div style="display: flex; align-items: center; justify-content: space-between;">
+                <!-- Left Icon -->
+                <div style="display: flex; align-items: center;">
+                  <ng-container *ngIf="['rev_tts_qtr', 'total_budget', 'total_qgp', 'tts_qtr'].includes(column)">
+                    <img
+                      style="height: 17px; width: 17px; margin-right: 4px;" 
+                      [src]="expandedColumns[column] ? 'assets/uicons/collapse.svg' : 'assets/uicons/expand.svg'"
+                      [matTooltip]="expandedColumns[column] ? 'Collapse' : 'Expand'"
+                      matTooltipPosition="above"
+                      (click)="onColumnExpand(column,'summary')" />
+                  </ng-container>
+                  {{ summaryColumns[column] }}
+                </div>
+          
+                <!-- Right Icons -->
+                <div style="display: flex; align-items: center;">
+                  <ng-container *ngIf="['m1_budget', 'm2_budget', 'm3_budget'].includes(column)">
+                    <img
+                      style="height: 12px; width: 12px; margin-left: 4px;"
+                      src="assets/uicons/info_blue.svg"
+                      matTooltip="Revised budget as per DP revision, CV change and CSP BU changes"
+                      matTooltipPosition="above" />
+                  </ng-container>
+                  <ng-container *ngIf="['rev_tts_m1', 'rev_tts_m2', 'rev_tts_m3'].includes(column)">
+                    <img
+                      style="height: 12px; width: 12px; margin-left: 4px;"
+                      src="assets/uicons/info_blue.svg"
+                      matTooltip="TTS% fixed for any CV and DP revision"
+                      matTooltipPosition="above" />
+                  </ng-container>
+                </div>
+              </div>
+            </th>
+            <td mat-cell *matCellDef="let element" [ngClass]="'mat-column-' + column"> {{ getFormatValue(element[column],column) }} </td>
+          </ng-container>
+        
+          <tr mat-header-row *matHeaderRowDef="displayedColumns;sticky: true"></tr>
+          <tr mat-row *matRowDef="let row; columns: displayedColumns;" [ngClass]="{'highlight-row': row.bhp_type === 'ALL'}"></tr>
+          <tr class="mat-row" *matNoDataRow>
+            <td class="mat-cell" colspan="8">No data matching the filter "{{input?.value}}"</td>
+          </tr>
+        </table>
+        <div *ngIf="dpRevisionsummaryData?.filteredData?.length === 0" class="no-data-overlay">
+          No data matching the filter "{{input.value}}"
+        </div>
+        </div>
+        <div *ngIf="displayMessage.length == 0" style="padding: 10px; border: 1px solid #e9efeb; border-radius: 8px; margin-top: 6px;">
+          <div class="row align-items-center mb-2" >
+            <div class="col-2">   </div>
+            <div class="col-10" >
+                <div class="row align-items-center" style="padding-top: 12px;">         
+                  
+                @if( userRoleId !='2') { 
+                  <div class="offset-0 col-2 d-flex justify-content-end" >
+                    @if (filterByBHPType || filterByAccount || filterByBuSegment || filterBySmallC) {
+                      <button type="button" class="btn clearbtn" (click)="removeFilter()">Clear Filter</button>             
+                    }
+                  </div> 
+                  <div class="col-3" >
+                    <select style="color: #1f36c7;" class="form-select select" name="selectedAccount" id="selectedAccount" [(ngModel)]="selectedAccount" (change)="applyFilterDP('account',$event.target.value)">
+                      <option [disabled]="true" value="Account" selected="selected">Account</option>
+                      <ng-container *ngFor="let account of accounts">
+                        <option [value]="account">{{ account }}</option>
+                      </ng-container>
+                    </select>
+                  </div>
+                  <div class="col-3">
+                    <select style="color: #1f36c7;" class="form-select select" [(ngModel)]="selectedSmallC" (change)="applyFilterDP('smallC',$event.target.value)">
+                      <option [disabled]="true" value="Small C">Small C</option>
+                      <ng-container *ngFor="let small of smallC">
+                        <option [value]="small">{{ small }}</option>
+                      </ng-container>
+                    </select>
+                  </div>
+                  <div class="col-3">
+                    <select style="color: #1f36c7;" class="form-select select" [(ngModel)]="selectedBhp" (change)="applyFilterDP('bhp',$event.target.value)">
+                      <option [disabled]="true" value="BHP tag" selected="selected">BHP tag</option>
+                      <ng-container *ngFor="let bhp of bhps">
+                          <option [value]="bhp">{{ bhp }}</option>
+                      </ng-container>
+                    </select>
+                  </div>
+                }
+                @if( userRoleId =='2') {
+                  <div class="col-3" ></div>
+                  <div class="offset-0 col-2 d-flex justify-content-end" >
+                    @if (filterByBHPType || filterByAccount || filterByBuSegment || filterBySmallC) {
+                      <button type="button" class="btn clearbtn" (click)="removeFilter()">Clear Filter</button>             
+                    }
+                  </div> 
+                  <div class="col-3">
+                    <select style="color:#1f36c7;" class="form-select select" id="selectedbuSegment" name="selectedbuSegment" [(ngModel)]="selectedbuSegment" (change)="applyFilterDP('buSegment',$event.target.value)">
+                      <option [disabled]="true" value="BU Segment">BU Segment</option>
+                      <ng-container *ngFor="let seg of buSegment">
+                        <option [value]="seg">{{ seg }}</option>
+                      </ng-container>
+                    </select>
+                  </div> 
+                  <div class="col-3">
+                    <select style="color: #1f36c7;" class="form-select select" [(ngModel)]="selectedBhp" (change)="applyFilterDP('bhp',$event.target.value)">
+                      <option [disabled]="true" value="BHP tag" selected="selected">BHP tag</option>
+                      <ng-container *ngFor="let bhp of bhps">                     
+                        <option [value]="bhp">{{ bhp }}</option>
+                      </ng-container>
+                    </select>
+                  </div>
+                }
+                
+                  <div class="col-1" style="margin-left: -17px;">
+                    <img src="/assets/uicons/export_report.svg" matTooltip="Download Report" (click)="exportToCsvDP()" style="height: 40px; width: 50px; padding-top: 2px; border: none;" class="btn" />
+                  </div>
+                </div>
+            </div>
+          </div>
+        <div class="table-container" #tableContainer>
+          <table mat-table [dataSource]="dpRevisiondetailData" style="border-collapse: collapse;" class="full-width-table mat-elevation-z8" matSort>
+            <ng-container [matColumnDef]="column" *ngFor="let column of detailedTableColumns">
+              <th mat-header-cell *matHeaderCellDef>
+                <div style="display: flex; align-items: center; justify-content: space-between;">
+                  <!-- Left Icon -->
+                  <div style="display: flex; align-items: center;">
+                    <ng-container *ngIf="['rev_tts_qtr', 'total_budget', 'total_qgp', 'tts_qtr','fixed_total_budget'].includes(column)">
+                      <img
+                        style="height: 17px; width: 17px; margin-right: 4px;" 
+                        [src]="detailexpandedColumns[column] ? 'assets/uicons/collapse.svg' : 'assets/uicons/expand.svg'"
+                        [matTooltip]="detailexpandedColumns[column] ? 'Collapse' : 'Expand'"
+                        matTooltipPosition="above"
+                        (click)="onColumnExpand(column,'detail')" />
+                    </ng-container>
+                    {{ dpRevisiondetailColumns[column] }}
+                  </div>
+            
+                  <!-- Right Icons -->
+                  <div style="display: flex; align-items: center;">
+                    <ng-container *ngIf="['m1_budget', 'm2_budget', 'm3_budget'].includes(column)">
+                        <img style="height: 12px; width: 12px; margin-left: 4px;" src="assets/uicons/info_blue.svg"
+                          matTooltip="Enter complete figures i.e. 1 lakhs as 100000" matTooltipPosition="above" />
+                      </ng-container>
+                  </div>
+                </div>
+              </th>
+              <td mat-cell *matCellDef="let element" [ngClass]="getCellClass(column)"> {{ getFormatValue(element[column] ,column) }}  </td>
+            </ng-container>
+          
+            <tr mat-header-row *matHeaderRowDef="detailedTableColumns;sticky: true"></tr>
+            <tr mat-row *matRowDef="let row; columns: detailedTableColumns;" [ngClass]="{'highlight-row': row.bhp_type === 'ALL'}"></tr>
+            <tr class="mat-row" *matNoDataRow>
+              <td class="mat-cell" colspan="8">No data matching the filter "{{input?.value}}"</td>
+            </tr>
+          </table>
+          <div *ngIf="dpRevisiondetailData?.filteredData?.length === 0" class="no-data-overlay">
+            No data matching the filter ""
+          </div>
+        </div>
+      </div>     
+      <div *ngIf="displayMessage.length > 0" class="full-screen-container">
+        <div class="centered-content">
+        <label *ngIf="!isUploadEnabled" class="no-rords">No records to show</label>
+        <label *ngIf="isUploadEnabled"><b>Revision not done for the month</b> </label>
+        <div class="row col-12 button-container">
+          
+        </div>
+      </div>
+      </div>  
+    </div>
+
+     
+    </ng-template>   
+  </mat-tab>
+
+  <mat-tab label="Revision">
+    <ng-template matTabContent>
+      @if(budgetRevisionsummaryData &&budgetRevisionsummaryData?.data?.length>0){
+        <div class="page-header-val-laks" ><span ><h3 class="budget">Value in lakhs</h3> </span></div>
+      }
+
+    <div style="  border: 1px solid #e9ebef; border-radius: 8px; padding: 8px;">
+        <div *ngIf="displayMessage.length == 0" class="table-container" #tableContainer style="margin-bottom: 10px;margin-top:10px;     padding: 10px;
+    border: 1px solid #e9efeb;
+    border-radius: 8px;
+    margin-top: 6px;padding-top: 0px;">
+        <table mat-table [dataSource]="budgetRevisionsummaryData" style="border-collapse: collapse;" class="full-width-table mat-elevation-z8" matSort>
+          <ng-container [matColumnDef]="column" *ngFor="let column of displayedColumns">
+            <th mat-header-cell *matHeaderCellDef>
+              <div style="display: flex; align-items: center; justify-content: space-between;">
+                <!-- Left Icon -->
+                <div style="display: flex; align-items: center;">
+                  <ng-container *ngIf="['rev_tts_qtr', 'total_budget', 'total_qgp', 'tts_qtr'].includes(column)">
+                    <img
+                      style="height: 17px; width: 17px; margin-right: 4px;" 
+                      [src]="expandedColumns[column] ? 'assets/uicons/collapse.svg' : 'assets/uicons/expand.svg'"
+                      [matTooltip]="expandedColumns[column] ? 'Collapse' : 'Expand'"
+                      matTooltipPosition="above"
+                      (click)="onColumnExpand(column,'summary')" />
+                  </ng-container>
+                  {{ summaryColumns[column] }}
+                </div>
+          
+                <!-- Right Icons -->
+                <div style="display: flex; align-items: center;">
+                  <ng-container *ngIf="['m1_budget', 'm2_budget', 'm3_budget'].includes(column)">
+                    <img
+                      style="height: 12px; width: 12px; margin-left: 4px;"
+                      src="assets/uicons/info_blue.svg"
+                      matTooltip="Revised budget as per DP revision, CV change and CSP BU changes"
+                      matTooltipPosition="above" />
+                  </ng-container>
+                  <ng-container *ngIf="['rev_tts_m1', 'rev_tts_m2', 'rev_tts_m3'].includes(column)">
+                    <img
+                      style="height: 12px; width: 12px; margin-left: 4px;"
+                      src="assets/uicons/info_blue.svg"
+                      matTooltip="TTS% fixed for any CV and DP revision"
+                      matTooltipPosition="above" />
+                  </ng-container>
+                </div>
+              </div>
+            </th>
+            <td mat-cell *matCellDef="let element" [ngClass]="'mat-column-' + column"> {{ getFormatValue(element[column],column) }} </td>
+          </ng-container>
+        
+          <tr mat-header-row *matHeaderRowDef="displayedColumns;sticky: true"></tr>
+          <tr mat-row *matRowDef="let row; columns: displayedColumns;" [ngClass]="{'highlight-row': row.bhp_type === 'ALL'}"></tr>
+          <tr class="mat-row" *matNoDataRow>
+            <td class="mat-cell" colspan="8">No data matching the filter "{{input?.value}}"</td>
+          </tr>
+        </table>
+        <div *ngIf="budgetRevisionsummaryData?.filteredData?.length === 0" class="no-data-overlay">
+          No data matching the filter "{{input.value}}"
+        </div>
+        </div>
+        <div *ngIf="displayMessage.length == 0" style="padding: 10px; border: 1px solid #e9efeb; border-radius: 8px; margin-top: 6px;">
+          <div class="row align-items-center mb-2" >
+            <div class="col-2">   </div>
+            <div class="col-10" >
+                <div class="row align-items-center" style="padding-top: 12px;">         
+                  
+                @if( userRoleId !='2') { 
+                  <div class="offset-0 col-2 d-flex justify-content-end" >
+                    @if (filterByBHPType || filterByAccount || filterByBuSegment || filterBySmallC) {
+                      <button type="button" class="btn clearbtn" (click)="removeFilter()">Clear Filter</button>             
+                    }
+                  </div> 
+                  <div class="col-3" >
+                    <select style="color: #1f36c7;" class="form-select select" name="selectedAccount" id="selectedAccount" [(ngModel)]="selectedAccount" (change)="applyFilterBudgetRevision('account',$event.target.value)">
+                      <option [disabled]="true" value="Account" selected="selected">Account</option>
+                      <!-- <option value="OverAll">
+                        Fetch All
+                      </option> -->
+                      <ng-container *ngFor="let account of accounts">
+                        <option [value]="account">{{ account }}</option>
+                      </ng-container>
+                    </select>
+                  </div>
+                  <div class="col-3">
+                    <select style="color: #1f36c7;" class="form-select select" [(ngModel)]="selectedSmallC" (change)="applyFilterBudgetRevision('smallC',$event.target.value)">
+                      <option [disabled]="true" value="Small C">Small C</option>
+                      <ng-container *ngFor="let small of smallC">
+                        <option [value]="small">{{ small }}</option>
+                      </ng-container>
+                    </select>
+                  </div>
+                  <div class="col-3">
+                    <select style="color: #1f36c7;" class="form-select select" [(ngModel)]="selectedBhp" (change)="applyFilterBudgetRevision('bhp',$event.target.value)">
+                      <option [disabled]="true" value="BHP tag" selected="selected">BHP tag</option>
+                      <ng-container *ngFor="let bhp of bhps">
+                          <option [value]="bhp">{{ bhp }}</option>
+                      </ng-container>
+                    </select>
+                  </div>
+                }
+                @if( userRoleId =='2') {
+                  <div class="col-3" ></div>
+                  <div class="offset-0 col-2 d-flex justify-content-end" >
+                    @if (filterByBHPType || filterByAccount || filterByBuSegment || filterBySmallC) {
+                      <button type="button" class="btn clearbtn" (click)="removeFilter()">Clear Filter</button>             
+                    }
+                  </div> 
+                  <div class="col-3">
+                    <select style="color:#1f36c7;" class="form-select select" id="selectedbuSegment" name="selectedbuSegment" [(ngModel)]="selectedbuSegment" (change)="applyFilterBudgetRevision('buSegment',$event.target.value)">
+                      <option [disabled]="true" value="BU Segment">BU Segment</option>
+                      <ng-container *ngFor="let seg of buSegment">
+                        <option [value]="seg">{{ seg }}</option>
+                      </ng-container>
+                    </select>
+                  </div> 
+                  <div class="col-3">
+                    <select style="color: #1f36c7;" class="form-select select" [(ngModel)]="selectedBhp" (change)="applyFilterBudgetRevision('bhp',$event.target.value)">
+                      <option [disabled]="true" value="BHP tag" selected="selected">BHP tag</option>
+                      <ng-container *ngFor="let bhp of bhps">                     
+                        <option [value]="bhp">{{ bhp }}</option>
+                      </ng-container>
+                    </select>
+                  </div>
+                }
+                
+                  <div class="col-1" style="margin-left: -17px;">
+                    <img src="/assets/uicons/export_report.svg" matTooltip="Download Report" (click)="exportToCsvBudgetRevison()" style="height: 40px; width: 50px; padding-top: 2px; border: none;" class="btn" />
+                  </div>
+                </div>
+            </div>
+          </div>
+        <div class="table-container" #tableContainer>
+          <table mat-table [dataSource]="budgetRevisiondetailData" style="border-collapse: collapse;" class="full-width-table mat-elevation-z8" matSort>
+            <ng-container [matColumnDef]="column" *ngFor="let column of detailedTableColumns">
+              <th mat-header-cell *matHeaderCellDef>
+                <div style="display: flex; align-items: center; justify-content: space-between;">
+                  <!-- Left Icon -->
+                  <div style="display: flex; align-items: center;">
+                    <ng-container *ngIf="['rev_tts_qtr', 'total_budget', 'total_qgp', 'tts_qtr','fixed_total_budget'].includes(column)">
+                      <img
+                        style="height: 17px; width: 17px; margin-right: 4px;" 
+                        [src]="detailexpandedColumns[column] ? 'assets/uicons/collapse.svg' : 'assets/uicons/expand.svg'"
+                        [matTooltip]="detailexpandedColumns[column] ? 'Collapse' : 'Expand'"
+                        matTooltipPosition="above"
+                        (click)="onColumnExpand(column,'detail')" />
+                    </ng-container>
+                    {{ budgetRevisiondetailColumns[column] }}
+                  </div>
+            
+                  <!-- Right Icons -->
+                  <div style="display: flex; align-items: center;">
+                    <ng-container *ngIf="['m1_budget', 'm2_budget', 'm3_budget'].includes(column)">
+                        <img style="height: 12px; width: 12px; margin-left: 4px;" src="assets/uicons/info_blue.svg"
+                          matTooltip="Enter complete figures i.e. 1 lakhs as 100000" matTooltipPosition="above" />
+                      </ng-container>
+                  </div>
+                </div>
+              </th>
+              <td mat-cell *matCellDef="let element" [ngClass]="getCellClass(column)"> {{ getFormatValue(element[column],column) }} </td>
+            </ng-container>
+          
+            <tr mat-header-row *matHeaderRowDef="detailedTableColumns;sticky: true"></tr>
+            <tr mat-row *matRowDef="let row; columns: detailedTableColumns;" [ngClass]="{'highlight-row': row.bhp_type === 'ALL'}"></tr>
+            <tr class="mat-row" *matNoDataRow>
+              <td class="mat-cell" colspan="8">No data matching the filter "{{input?.value}}"</td>
+            </tr>
+          </table>
+          <!-- <div *ngIf="budgetRevisiondetailData?.filteredData?.length === 0" class="no-data-overlay">
+            No data matching the filter ""
+          </div> -->
+        </div>
+      </div>     
+      <div *ngIf="displayMessage.length > 0" class="full-screen-container">
+        <div class="centered-content">
+        <label *ngIf="!isUploadEnabled" class="no-rords">No records to show</label>
+        <label *ngIf="isUploadEnabled"><b>Revision not done for the month</b> </label>
+        <div class="row col-12 button-container">
+          
+        </div>
+      </div>
+      </div>  
+    </div>
+
+     
+    </ng-template>
+    <!-- <ng-template matTabContent>
+      <div class="full-screen-container">
+
+        <div class="centered-content">
+          <label *ngIf="!isUploadEnabled" class="no-rords">No records to show</label>
+          <label *ngIf="isUploadEnabled"><b>No revisions made for the quarter</b></label>
+          <div class="row col-12 button-container">
+           
+          </div>
+        </div>
+    </div>
+    </ng-template> -->
+  </mat-tab>
+
+</mat-tab-group>
+
+
+@if(isLoading){
+  <div  class="overlay">
+    <img src="assets/images/loadinggif/LoadingGIF.gif" alt="Loading..." class="loading-gif">
+  </div>
+}
+
+
+
+
+
+<!-- // Not using this code any more  -->
+<!-- pop up for upload file  -->
+<ng-template #templateforAddBudget>
+  <div class="modal-header">
+    <label class="modal-title pull-left" style="font-size: 15px !important; font-weight: 600 !important;">
+      Upload Budget File
+    </label>
+    <span (click)="close1()">
+      <i class="bx bx-x" style="font-size: 20px; cursor: pointer;"></i>
+    </span>
+  </div>
+  <div class="modal-body">
+    <div class="row p-2">
+      <div class="col">
+        <label>Select Quarter</label>
+      </div>
+      <div class="col d-flex justify-content-end">
+        <label style="margin-right: 2%;">{{uploadableQuarter}}</label>
+        <input style="margin-bottom: 4% !important;" type="radio" checked />
+      </div>
+    </div>
+    <div class="row p-2">
+      <div class="col">
+        <label>Select Month</label>
+      </div>
+      <div class="col d-flex justify-content-end">
+        <label style="margin-right: 2%;">{{uploadableMonths}}</label>
+        <input style="margin-bottom: 4% !important;" type="radio" checked />
+      </div>
+      <div>
+        <input
+          value="Upload file"
+          style="width: 100%; border: 1px dotted; border-radius: 4px; padding: 1%"
+          type="file"
+          accept=".csv"
+          (change)="onFileSelected($event)"
+        />
+        <span style="position: absolute; top: 55%; right: 6%; transform: translateY(-50%);">
+          <li class="bx bx-upload" style="font-size: 23px;"></li>
+        </span>
+        <span style="display: none; background: white !important;">
+          <a href="assets/files/MRP_download.csv">
+            <input
+              class="p-1 mt-2 btn btn-primary unicolor"
+              style="border: 1px dotted; border-radius: 4px; width: 100%; text-decoration: underline;"
+              type="button"
+              value="Click here to download error file"
+            />
+          </a>
+        </span>
+      </div>
+    </div>
+  </div>
+  <div class="modal-footer">
+    <div>
+      <span style="display: flex; justify-content: center; color: #ff2828">{{errorMessage}}</span>
+    </div>
+    <button
+      type="button"
+      class="btn btn-primary"
+      style="width: 25%; background: #1f36c7;"
+      (click)="close1(); clearError();"
+    >
+      Cancel
+    </button>
+    <button
+      [disabled]="!bhpfileselected || showerrorMessage"
+      type="button"
+      class="btn btn-primary"
+      style="width: 25%; background: #1f36c7;"
+      (click)="uploadFile()"
+    >
+      Submit
+    </button>
+  </div>
+</ng-template>
+
+
+<ng-template #budgetfileuploadSuccessfully>
+  <div class="modal-content">
+    <div class="modal-header">
+      <h4 style="visibility: hidden" class="modal-title pull-left"></h4>
+      <span (click)="modalRef.hide()">
+        <i class="bx bx-x" style="font-size: 20px; cursor: pointer;"></i>
+      </span>
+    </div>
+    <div class="modal-body">
+      <div class="row mt-3 justify-content-center align-items-center">
+        <img src="assets/images/icons/Sucess.svg" height="50px" alt="Success">
+      </div>
+      <div class="row mt-3 justify-content-center" style="font-weight: bold;">
+        Your file is uploaded successfully
+      </div>
+      <div class="row mt-3 justify-content-center" style="font-size: 11px; font-weight: bold">
+        Basepacks approved: {{ totalCount }}/{{ totalCount }}
+      </div>
+      <div class="d-flex mt-3 justify-content-center gap-4">
+        <button style="width: 20%; background: #1f36c7;" type="button" class="btn btn-primary" (click)="modalRef.hide();goTobudgetworking();">
+          Ok
+        </button>
+      </div>
+    </div>
+  </div>
+</ng-template>
+
+<!-- All the simple error's handle by this popup  -->
+<ng-template #simpleErrorModal>
+  <div class="modal-content">
+    <div class="modal-header">
+      <h4 style="visibility: hidden" class="modal-title pull-left"></h4>
+      <span (click)="modalRef.hide()">
+        <i class="bx bx-x" style="font-size: 20px; cursor: pointer;"></i>
+      </span>
+    </div>
+    <div class="modal-body" style="padding-top: 0px;">
+      <div class="row mt-3 justify-content-center align-items-center">
+        <img src="assets/images/icons/Warning _TTS.svg" height="50px" alt="Warning">
+      </div>
+          <div class="row mt-3 justify-content-center" style="font-weight: bold;">
+            {{ simpleerrorMessage }}
+          </div>    
+      <div class="d-flex mt-3 justify-content-center gap-4">
+        <button style="width: 20%; background: #1f36c7;" type="button" class="btn btn-primary" (click)="modalRef.hide()">
+          Ok
+        </button>
+      </div>
+    </div>
+  </div>
+</ng-template>
+
+<!-- handel error 201 provide line to user to download the file  -->
+<ng-template #handelError>
+  <div class="modal-content">
+    <div class="modal-header">
+      <h4 style="visibility: hidden" class="modal-title pull-left"></h4>
+      <span (click)="close1()">
+        <i class="bx bx-x" style="font-size: 20px; cursor: pointer;"></i>
+      </span>
+    </div>
+    <div class="modal-body pt-0">
+      <div class="row mt-3 justify-content-center align-items-center">
+        <img src="assets/images/icons/Warning _TTS.svg" height="50px" alt="Warning">
+      </div>
+      <div class="row mt-3 justify-content-center" style="font-weight: 600; font-size: 20px; color: #3f4143;">
+        Uploaded file contains error.
+      </div>
+      <div class="row mt-3 justify-content-center" style="font-size: 16px; font-weight: 400; color: #3f4143;">
+        Download the file with errors highlighted for every line item. <br>
+        <span style="font-size: 16px; color: #3f4143; font-weight: 400; display: flex; justify-content: center; align-items: center;">
+          Kindly take relevant action and re-upload the file.
+        </span>
+      </div>
+      <div class="row mt-3 justify-content-center" style="font-size: 16px; font-weight: 600; color: #3f4143;">
+        Number of lines with errors: {{ errorCount }}/{{ totalCount }}
+      </div>
+      <div class="d-flex mt-3 justify-content-center gap-4" style="margin-bottom: 6%;">
+        <a [href]="errorFilelink">
+          <button style="background: #1f36c7; font-size: 16px;" (click)="downloadSuccessToast();" type="button" class="btn btn-primary">
+            <i class="bx bx-download" style="font-size: 20px;"></i>
+            Download error file
+          </button>
+        </a>
+      </div>
+    </div>
+  </div>
+</ng-template>

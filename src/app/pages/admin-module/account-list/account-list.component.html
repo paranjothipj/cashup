@@ -1,0 +1,600 @@
+<div class="row mt-3" style="justify-content: space-between;">
+    <div class="col-7"></div>
+    <div class="col-5">
+      <div class="row " style="justify-content: space-between;">
+        <div class="col-4" ></div>
+        <div class="col-4" ></div>
+       
+        <div class="col-4" style="margin-left: -22px;">
+          <button (click)="AddAccount()" mat-raised-button class="btn btn-primary" style="background-color: #1F36C7;height: 39px;width: 150px;" type="button">
+            Add Account<img class="" style= "margin-left: 10px; height:  20px; width: 20px;" src= "assets/uicons/Addicon_white_bg.svg" />
+          </button>
+        </div>
+      </div>
+    </div>    
+</div>
+<div class="container-fluid mt-2" style="border: 1px solid #e9ebef; border-radius: 8px;overflow-x: hidden !important;">
+        <!-- <div class="row align-items-end mt-2 mb-2">
+          <div class="col-5">   
+            <div>
+             
+            </div>             
+          </div>
+          <div class="col-7">
+            <div class="row align-items-end g-2">  
+              <div class="col-5">
+              </div> 
+              <div class="col-2" *ngIf="!filterByRoles&&!filterByActive ">
+                <button type="button" style="margin-left: 25px;" class="btn clearbtn" style="visibility: hidden;">
+                  Clear Filter
+                </button>
+              </div>              
+              <div class="col-2" *ngIf="filterByRoles||filterByActive">
+                <button type="button" style="margin-left: 25px;" class="btn clearbtn" (click)="removeFilter()">
+                  Clear Filter
+                </button>
+              </div> 
+              <div class="col-2" >
+                <select style="color: #1f36c7;font-size: small; text-align: left !important;" class="form-select select" panelClass="role-select-panel" name="selectedRoleNew" id="selectedRoleNew" [(ngModel)]="selectedRoleNew" (change)="applyFilter2('role',$event.target.value)" >
+                  <option [disabled]="true" value="Account" selected="selected">Account</option>
+                  <ng-container *ngFor="let account of activePrimaryAccListForFilter">
+                    <option [value]="account">{{ account }}</option>
+                  </ng-container>
+                </select>
+              </div>
+              <div class="col-2" >
+                <select style="color: #1f36c7;font-size: small;" class="form-select select" name="selectedActiveNew" id="selectedActiveNew" [(ngModel)]="selectedActiveNew" (change)="applyFilter2('active',$event.target.value)">
+                  <option [disabled]="true" value="2" selected="selected">Active</option>
+                  <option [value]="1">Yes</option>
+                  <option [value]="0">No</option>
+                </select>                
+              </div>
+                <div class="col-1">
+              <img matTooltip="Download Report" src="/assets/uicons/export_report.svg" (click)="DownloadReport()"  style="height:40px; width: 50px; padding-top: 5px; border: none;"
+                                      />
+            </div>
+            </div>
+          </div>
+        </div>  -->
+        <div class="d-flex justify-content-end align-items-end flex-wrap gap-3 mt-2 ">  
+            <!-- Add Event Button: Conditional -->
+            
+            <!-- Clear Filter -->
+            <div *ngIf="filterByRoles||filterByActive ">
+              <button type="button" class="btn clearbtn" (click)="removeFilter()">
+                Clear Filter
+              </button>
+            </div>
+            <!-- Account Dropdown -->
+            <div>
+              <select style="color: #1f36c7;font-size: small; text-align: left !important;max-width: 160px; width: 100%;" class="form-select select compact-select" panelClass="role-select-panel" name="selectedRoleNew" id="selectedRoleNew" [(ngModel)]="selectedRoleNew" (change)="applyFilter2('role',$event.target.value)" >
+                  <option [disabled]="true" value="Account" selected="selected">Account</option>
+                  <ng-container *ngFor="let account of activePrimaryAccListForFilter">
+                    <option [value]="account">{{ account }}</option>
+                  </ng-container>
+                </select>
+            </div>
+            <!-- Small C Dropdown -->
+            <div>
+               <select style="color: #1f36c7;font-size: small;max-width: 160px; width: 100%; min-width: 160px;" class="form-select select compact-select" name="selectedActiveNew" id="selectedActiveNew" [(ngModel)]="selectedActiveNew" (change)="applyFilter2('active',$event.target.value)">
+                  <option [disabled]="true" value="2" selected="selected">Active</option>
+                  <option [value]="1">Yes</option>
+                  <option [value]="0">No</option>
+                </select>  
+            </div>
+            <!-- Download Icon -->
+            <div>
+              <img matTooltip="Download Report"
+                  src="/assets/uicons/export_report.svg"
+                  (click)="DownloadReport()"
+                  style="height: 40px; width: 50px; padding-top: 2px; border: none; cursor: pointer;"
+                  class="btn" />
+            </div>
+          </div>
+
+
+        <div >
+          <div class="table-container" > 
+            <table mat-table [dataSource]="dataSource" class="full-width-table mat-elevation-z8" matSort #sort1="matSort">       
+            <ng-container [matColumnDef]="column" *ngFor="let column of displayedColumns">
+              <th mat-header-cell *matHeaderCellDef mat-sort-header class="resize-header" sticky>
+                <div style="display: flex; align-items: center; justify-content: space-between;">
+                  <div style="display: flex; align-items: center;">                      
+                    {{ accountsColumns[column] }}
+                  </div>                    
+                </div>
+              </th>
+              <td mat-cell *matCellDef="let element" [ngClass]="'mat-column-' + column" [matTooltip]="getToolTipText(element[column],column)">
+                <div *ngIf="column!='isActiveStatus'&&column!='isActive'" >
+                  {{getDisplayText(element[column],15)  }}
+                </div>
+                <div *ngIf="column=='isActiveStatus'">
+                  <mat-slide-toggle color="primary" (change)="enableDisableAccount(element,$event)" [checked]="element['isActiveStatus']==1?true:false"></mat-slide-toggle>
+                  <img *ngIf="element['isActive']==1" matTooltip="" src="/assets/uicons/edit_enable_account.svg" (click)="editAccount(element)"  style="height:25px; width: 25px; margin-left: 5px; padding-top: 5px; border: none;"
+                                      />
+                  <img *ngIf="element['isActive']==0" matTooltip="" src="/assets/uicons/edit_disable_account.svg" style="height:25px; width: 25px; margin-left: 5px; padding-top: 5px; border: none;"
+                  />
+                </div>
+                <div *ngIf="column=='isActive'">
+                  @if (element['isActive']==0&&column=='isActive'){
+                    No
+                  }@else if (element['isActive']==1&&column=='isActive'){
+                    Yes
+                  }
+                </div>
+              </td>
+          </ng-container>
+      
+        <tr mat-header-row *matHeaderRowDef="displayedColumns;sticky: true"></tr>
+        <tr mat-row *matRowDef="let row; columns: displayedColumns;" [ngClass]="{'highlight-row': row.bhp_type === 'ALL'}"></tr>
+        <tr class="mat-row" *matNoDataRow style="text-align: center;">
+          <td class="mat-cell" [attr.colspan]="displayedColumns.length">No data matching the filter</td>
+        </tr>>
+            </table>
+          </div>
+          <mat-paginator [length]="activeDataSourceLength" (page)="getServerData($event)" #paginator [pageSizeOptions]="[25,50,75,100]" aria-label="Select page of users"  showFirstLastButtons></mat-paginator>
+        </div>
+      </div>
+
+
+
+
+<ng-template #AddAccountPopup>
+    <mat-dialog-content>
+    <div class="modal-content " >
+        <div class="dialog-header" style="margin-left: -3px">
+        <img class="" style= "margin-left: 10px; height:  20px; width: 20px;" src= "assets/uicons/Addicon_white_bg.svg" /><h2 >Add Account</h2>
+        </div>
+        <div class="add-account-form-height">  
+          <form [formGroup]="addAccountForm" style="margin-left: 85px; margin-right: 135px;" autocomplete="off" >
+            <div class="row mt-4">         
+              <div class="col-3">
+                <mat-form-field appearance="outline" floatLabel="always" class="small-input" >
+                      <mat-label>Account</mat-label>
+                      <input matInput placeholder="Account *" formControlName="account" (blur)="validateNotOnlyDigits($event)" type="text" (keydown.enter)="checkAccountIsExist($event)" (keydown)="checkTextNumOnly($event)" required autocomplete="off" />
+                  </mat-form-field>
+                  <div *ngIf="accountIsExist" style="color: red;">
+                    Account name already exists
+                  </div>
+              </div>
+              <div class="col-3">
+                  <mat-form-field appearance="outline" floatLabel="always" class="small-input">
+                      <mat-label>Account Short Name  
+                        <img matTooltip="Used for ref code" matSuffix src="assets/uicons/info_blue.svg" width="15" height="15" style="margin-right: 8px; margin-left: 8px;" />
+                      </mat-label>
+                      <input matInput placeholder="Account short name *" formControlName="account_short_name" autocomplete="off" (keydown)="checkTextOnlyAndUpper($event)" required />
+                  </mat-form-field>            
+              </div> 
+              <div class="col-3">
+                  <mat-form-field appearance="outline" floatLabel="always" class="small-input">
+                      <mat-label>POD</mat-label>
+                    <mat-select formControlName="pod" placeholder="POD " panelClass="custom-panel" required>                        
+                      <mat-option *ngFor="let cpod of childPODList" [value]="cpod">
+                          <div class="custom-radio-wrapper">
+                              <div class="custom-radio" [class.selected]="addAccountForm.get('pod')?.value === cpod"></div>
+                              <span class="role-label">{{ cpod }}</span>
+                          </div>
+                      </mat-option>
+                    </mat-select>
+                  </mat-form-field>            
+              </div> 
+              <div class="col-3">
+                  <mat-form-field appearance="outline" floatLabel="always" class="small-input">
+                    <mat-label>Master POD</mat-label>
+                      <mat-select formControlName="master_pod" placeholder="Master POD " panelClass="custom-panel" required >                        
+                      <mat-option *ngFor="let mpod of masterPODList" [value]="mpod">
+                          <div class="custom-radio-wrapper">
+                              <div class="custom-radio" [class.selected]="addAccountForm.get('master_pod')?.value === mpod"></div>
+                              <span class="role-label">{{ mpod }}</span>
+                          </div>
+                      </mat-option>
+                    </mat-select>
+                  </mat-form-field>            
+              </div>
+            </div>
+
+            <div class="row mt-4">         
+                <div class="col-3">
+                    <mat-form-field appearance="outline" floatLabel="always" class="small-input"> 
+                        <mat-label>Secondary account</mat-label>                      
+                        <mat-select formControlName="secondary_account" placeholder="Secondary account " panelClass="custom-panel" required>                           
+                          <mat-option [value]="1">
+                              <div class="custom-radio-wrapper">
+                                  <div class="custom-radio" [class.selected]="addAccountForm.get('secondary_account')?.value === 1"></div>
+                                  <span class="role-label">Yes</span>
+                              </div>
+                          </mat-option>
+                          <mat-option [value]="0">
+                              <div class="custom-radio-wrapper">
+                                  <div class="custom-radio" [class.selected]="addAccountForm.get('secondary_account')?.value === 0"></div>
+                                  <span class="role-label">No</span>
+                              </div>
+                          </mat-option>
+                        </mat-select>
+                    </mat-form-field>          
+                </div>
+                <div class="col-3">
+                    <mat-form-field appearance="outline" floatLabel="always" class="small-input"> 
+                        <mat-label>Primary account</mat-label>                      
+                        <mat-select formControlName="primary_account" placeholder="Primary Account " panelClass="custom-panel" >
+                          <mat-option class="search-option" >                    
+                              <ngx-mat-select-search placeholderLabel="Search Primary Account" noEntriesFoundLabel="No matching results found" [formControl]="primaryAccountMultiFilterCtrl"></ngx-mat-select-search>
+                          </mat-option>          
+                          <mat-option *ngFor="let cusname of filteredprimaryAccounts" [value]="cusname">
+                              <div class="custom-radio-wrapper">
+                                  <div class="custom-radio" [class.selected]="addAccountForm.get('primary_account')?.value === cusname"></div>
+                                  <span class="role-label">{{ cusname }}</span>
+                              </div>
+                          </mat-option>
+                        </mat-select>
+                    </mat-form-field>
+                </div> 
+                <div class="col-3">
+                  <mat-form-field appearance="outline" floatLabel="always" class="small-input"> 
+                      <mat-label>Customer Name</mat-label> 
+                      <input matInput placeholder="Customer Name *" required formControlName="customer_name" autocomplete="off" (keydown)="checkAlphaNumericOnly($event)" required />
+                    </mat-form-field>
+                </div> 
+                <div class="col-3">
+                  <mat-form-field appearance="outline" floatLabel="always" class="small-input">
+                      <mat-label>Customer Code</mat-label>
+                      <input matInput placeholder="Customer Code *" required formControlName="customer_code" autocomplete="off" (keydown)="checkAlphaNumericOnlyUpper($event)" required />
+                  </mat-form-field>            
+                </div>                 
+            </div>
+            <div class="row mt-4 ">
+              <div class="col-3">                  
+                <mat-form-field appearance="outline" floatLabel="always" class="small-input"> 
+                  <mat-label>MOC Dates</mat-label>                      
+                  <mat-select formControlName="moc_dates" placeholder="MOC Dates *" panelClass="custom-panel" required>                            
+                      <mat-option *ngFor="let mocd of mocDates" [value]="mocd.name">
+                          <div class="custom-radio-wrapper">
+                              <div class="custom-radio" [class.selected]="addAccountForm.get('moc_dates')?.value === mocd.name"></div>
+                              <span class="role-label">{{ mocd.name }}</span>
+                          </div>
+                      </mat-option>
+                  </mat-select>
+                </mat-form-field>
+              </div>
+              <div class="col-3 ">
+                <mat-form-field appearance="outline" floatLabel="always" class="small-input">
+                  <mat-label>MOC Start</mat-label>
+                  <input matInput placeholder="MOC Start" formControlName="moc_start" autocomplete="off" (keydown)="allowOnlyNumbers($event)" (input)="validateRange(addAccountForm, 'moc_start')"  />
+                </mat-form-field>                
+              </div>
+              <div class="col-3">                
+                <mat-form-field appearance="outline" floatLabel="always" class="small-input">
+                  <mat-label>MOC End</mat-label>
+                  <input matInput placeholder="MOC End" formControlName="moc_end" autocomplete="off" (keydown)="allowOnlyNumbers($event)" (input)="validateRange(addAccountForm, 'moc_end')"  />
+                </mat-form-field>
+              </div>
+              <div class="col-3">
+              </div>
+            </div> 
+            <div formArrayName="customer_pairs">
+              <ng-container *ngFor="let rowIndex of getRowIndexes(); let rowIdx = index">
+                <div class="row mt-4">
+                  <ng-container *ngFor="let colIndex of [0, 1]">
+                    <ng-container *ngIf="customerPairs.at(rowIndex + colIndex) as group">
+                      <div [formGroupName]="rowIndex + colIndex" class="col-3">
+                        <div class="field-wrapper" >
+                          <img *ngIf="colIndex>0" (click)="removeCustomerPair(rowIndex + colIndex)" matTooltip="Info" src="assets/uicons/Close_white_bg.svg"
+                            width="15" height="15" class="info-icon-outside"/>
+                            <img *ngIf="rowIndex>0" (click)="removeCustomerPair(rowIndex + colIndex)" matTooltip="Info" src="assets/uicons/Close_white_bg.svg"
+                            width="15" height="15" class="info-icon-outside"/>
+                            <mat-form-field appearance="outline" floatLabel="always" class="small-input w-100">
+                              <mat-label>APO Customer </mat-label>
+                              <input matInput formControlName="apo_customer" placeholder="APO Customer" autocomplete="off"  />
+                              <!-- <input matInput formControlName="apo_customer" [placeholder]="'APO Customer' + ((rowIndex + colIndex) === 0 ? ' *' : '')" autocomplete="off"  /> -->
+                            </mat-form-field>
+                        </div>
+                      </div>
+                      <div [formGroupName]="rowIndex + colIndex" class="col-3">
+                        <div class="field-wrapper" >
+                          <img *ngIf="colIndex>0" matTooltip="Info" src="assets/uicons/Close_white_bg.svg"
+                            width="15" height="15" class="info-icon-outside"/>
+                            <img *ngIf="rowIndex>0" (click)="removeCustomerPair(rowIndex + colIndex)" matTooltip="Info" src="assets/uicons/Close_white_bg.svg"
+                            width="15" height="15" class="info-icon-outside"/>
+                          <mat-form-field appearance="outline" floatLabel="always" class="small-input w-100">
+                            <mat-label>Modi Customer </mat-label>
+                            <input matInput formControlName="modi_customer" placeholder="Modi Customer" autocomplete="off"  />
+                          </mat-form-field>
+                        </div>
+                      </div>
+                    </ng-container>
+                  </ng-container>
+                </div>
+              </ng-container>
+            </div>
+          </form> 
+        </div>
+        <div class="mt-3 mb-3 d-flex justify-content-between align-items-center add-account-btns-margin"> 
+          <div >
+            <mat-label *ngIf="this.addAccountForm.get('secondary_account')?.value==0" (click)="addCustomerPair()" class="add-cus-label">Multiple APO/Modi customer? Add field/s</mat-label>
+            <mat-label *ngIf="this.addAccountForm.get('secondary_account')?.value==1||this.addAccountForm.get('secondary_account')?.value==null" class="add-cus-label-default" >Multiple APO/Modi customer? Add field/s</mat-label>
+          </div>
+          <div>
+            <button type="button" [ngClass]="getbtndisbled()? 'disabledColor':'' "  class="btn btn-primary mr-10 btn-width" (click)="AccountSubmit()">
+              Submit
+            </button>
+            <button type="button" class="btn btn-primary  btn-width" (click)="close1()">
+              Cancel
+            </button>
+          </div>
+        </div>         
+      </div>
+    </mat-dialog-content>
+</ng-template> 
+
+
+<ng-template #enableDisableAccountPopUp>
+    <div class="modal-content">      
+        <div class="modal-body">
+            <div class="row justify-content-center align-items-center">
+                <img src="assets/images/icons/Warning _TTS.svg" height="50px" alt="Warning">
+            </div>
+            <div *ngIf="enableDisableAccountData.isActive==0" class="row mt-3 justify-content-center" style="font-weight: bold;">
+                Do you want to enable this Account?
+            </div>
+            <div *ngIf="enableDisableAccountData.isActive==1"class="row mt-3 justify-content-center" style="font-weight: bold;">
+                Do you want to disable this Account?
+            </div>
+            <!-- <div *ngIf="enableDisableAccountData.isActive==1" class="row justify-content-center" style="font-weight: bold;">the user mapping?</div> -->
+            
+            <div class="d-flex mt-3 justify-content-center gap-4">
+              <button style="width: 20%; background: #1f36c7;" type="button" class="btn btn-primary"
+                    (click)="SendApiCallForEnableDisbaled()">
+                    Proceed
+                </button>
+                <button style="width: 20%; background: #1f36c7;" type="button" class="btn btn-primary"
+                    (click)="ApiMethod({pageIndex:paginator.pageIndex + 1 , pageSize: paginator.pageSize,filterParams:this.filterParams});close1()">
+                    Dismiss
+                  </button>
+                  <!-- (click)="getMappedUserDetails({pageIndex:paginator.pageIndex + 1 , pageSize: paginator.pageSize,filterParams:this.filterParams});modalRef.hide()"> -->
+            </div>
+        </div>
+    </div>
+</ng-template>
+
+
+<ng-template #SaveAccountConfirm>
+    <div class="modal-content">      
+        <div class="modal-body">
+            <div class="row justify-content-center align-items-center">
+                <img src="assets/images/icons/Warning _TTS.svg" height="50px" alt="Warning">
+            </div>
+            <div class="row mt-3 justify-content-center" style="font-weight: bold;">
+                Do you want to Save this Account?
+            </div>           
+            <div class="d-flex mt-3 justify-content-center gap-4">
+              <button style="width: 20%; background: #1f36c7;" type="button" class="btn btn-primary"
+                    (click)="saveApiTrigger()">
+                    Proceed
+                </button>
+                <button style="width: 20%; background: #1f36c7;" type="button" class="btn btn-primary"
+                    (click)="ApiMethod({pageIndex:paginator.pageIndex + 1 , pageSize: paginator.pageSize,filterParams:this.filterParams});modalRef.hide()">
+                    Dismiss
+                  </button>
+                  <!-- (click)="getMappedUserDetails({pageIndex:paginator.pageIndex + 1 , pageSize: paginator.pageSize,filterParams:this.filterParams});modalRef.hide()"> -->
+            </div>
+        </div>
+    </div>
+</ng-template>
+
+
+
+<ng-template #EditAccountPopup>
+    <mat-dialog-content>
+    <div class="modal-content " >
+        <div class="dialog-header" style="margin-left: -3px">
+        <img class="" style= "margin-left: 10px; height:  20px; width: 20px;" src= "assets/uicons/edit icon_white_bg.svg" /><h2 >Edit Account</h2>
+        </div>
+        <div class="add-account-form-height">  
+          <form [formGroup]="editAccountForm" style="margin-left: 85px; margin-right: 135px;" autocomplete="off" >
+            <div class="row mt-4">         
+              <div class="col-3">
+                <mat-form-field appearance="outline" floatLabel="always" class="small-input" >
+                      <mat-label>Account</mat-label>
+                      <input matInput placeholder="Account *" disabled formControlName="account" (keydown)="checkTextOnly($event)" type="text" required autocomplete="off" />
+                  </mat-form-field>
+              </div>
+              <div class="col-3">
+                  <mat-form-field appearance="outline" floatLabel="always" class="small-input">
+                      <mat-label>Account Short Name  
+                        <img matTooltip="Used for ref code" disabled matSuffix src="assets/uicons/info_blue.svg" width="15" height="15" style="margin-right: 8px; margin-left: 8px;" />
+
+                      </mat-label>
+                      <input matInput placeholder="Account short name *" required formControlName="account_short_name" autocomplete="off" (keydown)="checkTextOnlyAndUpper($event)" required />
+                  </mat-form-field>            
+              </div> 
+              <div class="col-3">
+                  <mat-form-field appearance="outline" floatLabel="always" class="small-input">
+                      <mat-label>POD</mat-label>
+                      <!-- <input matInput placeholder="POD *" formControlName="pod" autocomplete="off" (keydown)="checkTextOnly($event)" required /> -->
+                    <mat-select formControlName="pod" placeholder="POD " panelClass="custom-panel" required >                        
+                      <mat-option *ngFor="let cpod of childPODList" [value]="cpod">
+                          <div class="custom-radio-wrapper">
+                              <div class="custom-radio" [class.selected]="editAccountForm.get('pod')?.value === cpod"></div>
+                              <span class="role-label">{{ cpod }}</span>
+                          </div>
+                      </mat-option>
+                    </mat-select>
+                  </mat-form-field>            
+              </div> 
+              <div class="col-3">
+                  <mat-form-field appearance="outline" floatLabel="always" class="small-input">
+                      <mat-label>Master POD</mat-label>
+                        <mat-select formControlName="master_pod" placeholder="Master POD " panelClass="custom-panel" required>                        
+                        <mat-option *ngFor="let mpod of masterPODList" [value]="mpod">
+                            <div class="custom-radio-wrapper">
+                                <div class="custom-radio" [class.selected]="editAccountForm.get('master_pod')?.value === mpod"></div>
+                                <span class="role-label">{{ mpod }}</span>
+                            </div>
+                        </mat-option>
+                      </mat-select>
+                    </mat-form-field>            
+              </div>
+            </div>
+
+            <div class="row mt-4">         
+                <div class="col-3">
+                    <mat-form-field appearance="outline" floatLabel="always" class="small-input"> 
+                        <mat-label>Secondary account</mat-label>                      
+                        <mat-select formControlName="secondary_account" placeholder="Secondary account " panelClass="custom-panel" >                           
+                          <mat-option  [value]="1">
+                              <div class="custom-radio-wrapper">
+                                  <div class="custom-radio" [class.selected]="editAccountForm.get('secondary_account')?.value === 1"></div>
+                                  <span class="role-label">Yes</span>
+                              </div>
+                          </mat-option>
+                          <mat-option  [value]="0">
+                              <div class="custom-radio-wrapper">
+                                  <div class="custom-radio" [class.selected]="editAccountForm.get('secondary_account')?.value === 0"></div>
+                                  <span class="role-label">No</span>
+                              </div>
+                          </mat-option>
+                        </mat-select>
+                    </mat-form-field>          
+                </div>
+                <div class="col-3">
+                    <mat-form-field appearance="outline" floatLabel="always" class="small-input"> 
+                        <mat-label>Primary account</mat-label>                      
+                        <mat-select formControlName="primary_account" placeholder="Primary Account " panelClass="custom-panel" >
+                          <mat-option class="search-option" >                    
+                              <ngx-mat-select-search placeholderLabel="Search Primary Account" noEntriesFoundLabel="No matching results found" [formControl]="primaryAccountMultiFilterCtrl"></ngx-mat-select-search>
+                          </mat-option>          
+                          <mat-option *ngFor="let cusname of filteredprimaryAccounts" [value]="cusname">
+                              <div class="custom-radio-wrapper">
+                                  <div class="custom-radio" [class.selected]="editAccountForm.get('primary_account')?.value === cusname"></div>
+                                  <span class="role-label">{{ cusname }}</span>
+                              </div>
+                          </mat-option>
+                        </mat-select>
+                    </mat-form-field>
+                </div> 
+                <div class="col-3">
+                  <mat-form-field appearance="outline" floatLabel="always" class="small-input"> 
+                      <mat-label>Customer Name</mat-label> 
+                      <input matInput placeholder="Customer Name " formControlName="customer_name" autocomplete="off" (keydown)="checkAlphaNumericOnly($event)"  />                     
+                     
+                    </mat-form-field>
+                </div> 
+                <div class="col-3">
+                    <mat-form-field appearance="outline" floatLabel="always" class="small-input">
+                        <mat-label>Customer Code</mat-label>
+                        <input matInput placeholder="Customer Code *" required formControlName="customer_code" autocomplete="off" (keydown)="checkAlphaNumericOnlyUpper($event)" required />
+                    </mat-form-field>            
+                </div> 
+                
+            </div>
+            <div class="row mt-4 ">
+              <div class="col-3">                  
+                <mat-form-field appearance="outline" floatLabel="always" class="small-input"> 
+                  <mat-label>MOC Dates</mat-label>                      
+                  <mat-select formControlName="moc_dates" placeholder="MOC Dates *" panelClass="custom-panel" >                            
+                      <mat-option *ngFor="let mocd of mocDates" [value]="mocd.name">
+                          <div class="custom-radio-wrapper">
+                              <div class="custom-radio" [class.selected]="editAccountForm.get('moc_dates')?.value === mocd.name"></div>
+                              <span class="role-label">{{ mocd.name }}</span>
+                          </div>
+                      </mat-option>
+                  </mat-select>
+                </mat-form-field>
+              </div>
+              <div class="col-3 ">
+                <mat-form-field appearance="outline" floatLabel="always" class="small-input">
+                  <mat-label>MOC Start</mat-label>
+                  <input matInput placeholder="MOC Start" formControlName="moc_start" autocomplete="off" (keydown)="allowOnlyNumbers($event)" (input)="validateRange(editAccountForm, 'moc_start')" />
+                </mat-form-field>                
+              </div>
+              <div class="col-3">                
+                <mat-form-field appearance="outline" floatLabel="always" class="small-input">
+                  <mat-label>MOC End</mat-label>
+                  <input matInput placeholder="MOC End" formControlName="moc_end" autocomplete="off" (keydown)="allowOnlyNumbers($event)" (input)="validateRange(editAccountForm, 'moc_end')"  />
+                </mat-form-field>
+              </div>
+              <div class="col-3">
+              </div>
+            </div> 
+            <div formArrayName="customer_pairs_edit">
+              <ng-container *ngFor="let rowIndex of getRowIndexesEdit(); let rowIdx = index">
+                <div class="row mt-4">
+                  <ng-container *ngFor="let colIndex of [0, 1]">
+                    <ng-container *ngIf="customerPairsEdit.at(rowIndex + colIndex) as group">
+                      <div [formGroupName]="rowIndex + colIndex" class="col-3">
+                        <div class="field-wrapper" >
+                          <img *ngIf="colIndex>0" (click)="removeCustomerPairEdit(rowIndex + colIndex)" matTooltip="Info" src="assets/uicons/Close_white_bg.svg"
+                            width="15" height="15" class="info-icon-outside"/>
+                            <img *ngIf="rowIndex>0" (click)="removeCustomerPairEdit(rowIndex + colIndex)" matTooltip="Info" src="assets/uicons/Close_white_bg.svg"
+                            width="15" height="15" class="info-icon-outside"/>
+                            <mat-form-field appearance="outline" floatLabel="always" class="small-input w-100">
+                              <mat-label>APO Customer </mat-label>
+                              <input matInput formControlName="apo_customer" placeholder="APO Customer" autocomplete="off"  />
+                            </mat-form-field>
+                        </div>
+                      </div>
+                      <div [formGroupName]="rowIndex + colIndex" class="col-3">
+                        <div class="field-wrapper" >
+                          <img *ngIf="colIndex>0" matTooltip="Info" src="assets/uicons/Close_white_bg.svg"
+                            width="15" height="15" class="info-icon-outside"/>
+                            <img *ngIf="rowIndex>0" (click)="removeCustomerPairEdit(rowIndex + colIndex)" matTooltip="Info" src="assets/uicons/Close_white_bg.svg"
+                            width="15" height="15" class="info-icon-outside"/>
+                          <mat-form-field appearance="outline" floatLabel="always" class="small-input w-100">
+                            <mat-label>Modi Customer </mat-label>
+                            <input matInput formControlName="modi_customer" placeholder="Modi Customer" autocomplete="off"  />
+                          </mat-form-field>
+                        </div>
+                      </div>
+                    </ng-container>
+                  </ng-container>
+                </div>
+              </ng-container>
+            </div>
+          </form> 
+        </div>
+        <div class="mt-3 d-flex justify-content-between align-items-center mb-3 add-account-btns-margin"> 
+          <div >
+            <mat-label (click)="addCustomerPairEdit()" class="add-cus-label">Multiple APO/Modi customer? Add field/s</mat-label>
+          </div>
+          <div>
+            <button type="button" [ngClass]="getbtndisbledEdit()? 'disabledColor':'' "  class="btn btn-primary mr-10 btn-width" (click)="AccountSubmit()">
+              Submit
+            </button>
+            <button type="button" class="btn btn-primary  btn-width" (click)="close1()">
+              Cancel
+            </button>
+          </div>
+        </div>         
+      </div>
+    </mat-dialog-content>
+</ng-template> 
+
+<ng-template #ActionPendingpoppup>
+    <div class="modal-content">
+       
+        <div class="modal-body">
+            <div class="row justify-content-center align-items-center">
+                <img src="assets/images/icons/Warning _TTS.svg" height="50px" alt="Warning">
+            </div>
+            <div  class="row mt-3 justify-content-center" style="font-weight: bold;">
+              {{errorMsgToshow}}
+            </div>
+            <div class="d-flex mt-3 justify-content-center gap-4">              
+              <button style="width: 20%; background: #1f36c7;" type="button" class="btn btn-primary"
+                  (click)="close1();">
+                  Ok
+              </button>
+            </div>
+        </div>
+    </div>
+</ng-template>
+
+
+@if(isLoading){
+  <div  class="overlay">
+    <img src="assets/images/loadinggif/LoadingGIF.gif" alt="Loading..." class="loading-gif">
+  </div>
+}
+
+
+

@@ -1,0 +1,198 @@
+<div class="main-div main-div mt-3">
+  <div class="header-container" *ngIf="headerData">
+    <div *ngFor="let header of getKeys(headerData)">
+      <span style="font-size: larger; color: #1f36c7; font-weight: 600;">{{header}}</span>
+
+      <span matTooltipPosition="right"
+        [matTooltip]="headerData[header]==0? 'TTS final file collation process in progress': 'TTS final file collation process is complete'">
+        <img class="status-icon"
+          [src]=" headerData[header]==1? 'assets/uicons/sol/statusGreen.svg': 'assets/uicons/sol/statusRed.svg' "
+          alt="status-icon">
+      </span>
+    </div>
+  </div>
+  <mat-tab-group [(selectedIndex)]="selectedTabIndex" (selectedTabChange)="onTabChange($event)">
+    <mat-tab>
+      <ng-template mat-tab-label>
+        <span class="sub-tab-header">PPM Format</span>
+      </ng-template>
+      <div class="container-fluid tab-main-div mt-3">
+        <!-- For emptyd data-->
+        <div class="" *ngIf="ppmdataSource.data.length==0">
+          <h2 class="no-content promo-additon"> Promo addition in progress</h2>
+        </div>
+        <!-- For empty data end-->
+        <div class="table-with-paginator mx-2" [hidden]="ppmdataSource.data.length==0">
+          <div class="row justify-content-md-center mt-3">
+            <div class="col-12 float-end text-end mt-1">
+              <img src="assets/images/reset-filter.svg" alt="Reset Filter Icon"
+                [style.pointer-events]="isFilterActive['0'] ? 'auto' : 'auto'"
+                [style.opacity]="isFilterActive['0'] ? '1' : '0.5'" (click)="applyFilter([])" matTooltip="Reset Filters"
+                class="btn">
+              <img [ngClass]="{'disabled': isEnableDownloadReport == false}" matTooltip="Download Report"
+                src="/assets/uicons/export_report.svg" (click)="exportToCsv('ppm')" style="
+                height: 40px;
+                width: 50px;
+                padding-top: 2px;
+                border: none;
+              " class="btn" />
+            </div>
+          </div>
+            <cdk-virtual-scroll-viewport itemSize="20" class="table-container">
+            <table mat-table [dataSource]="ppmdataSource" style="border-collapse: collapse;"
+              class="full-width-table mat-elevation-z8" matSort>
+              <ng-container [matColumnDef]="column" *ngFor="let column of ppmdisplayedColumns">
+                <th mat-header-cell [matTooltip]="ppmColumns[column]" *matHeaderCellDef
+                  [style.width.px]="ppmColumnWidths[column]" class="resize-header" >
+                  <div class="header-container">
+                    <span> {{ truncateText(ppmColumns[column], 15) }}</span>
+                    <div style="position: relative; display: flex; align-items: center; margin-left: 10px;">
+                      <img [src]="getFilterCount(column) === 0 ? 'assets/images/drop-down.svg' : 'assets/images/table-filter.svg'"
+                      [matMenuTriggerFor]="menu" (click)="$event.stopPropagation();onMenuOpen()"
+                      [ngStyle]="getFilterCount(column) === 0 
+                                ? {'margin-right': '10px'} 
+                                : {'width': '15px', 'height': '15px', 'cursor': 'pointer', 'margin-right': '10px'}">
+                 
+                      <div (click)="$event.stopPropagation();onResizeToggle($event, column)"
+                        matTooltip="Click to expand" matTooltipPosition="above"
+                        style="width: 3px; height: 15px; background-color:#0000004f;margin: 10px;">
+                      </div>
+                      <div mat-sort-header matTooltip="sort" matTooltipPosition="above"></div>
+                    </div>
+                  <mat-menu #menu="matMenu" [overlapTrigger]="false" class="mat-menu-custom" (closed)="onMenuClose()">
+                    <div class="sticky-search">
+                      <input id="{{column}}_search" type="text" placeholder="Search" class="searchBox" matInput
+                        [(ngModel)]="searchTerms[column]" (input)="onInputChange($event.target.value, column)"
+                        (click)="$event.stopPropagation()" required (keydown)="$event.stopPropagation()" />
+                    </div>
+                    <cdk-virtual-scroll-viewport *ngIf="showMatMenu" 
+                      itemSize="1" class="lazy-menu">
+                      <ng-container *cdkVirtualFor="let option of getFilteredOptions(column)">
+                        <button mat-menu-item (click)="$event.stopPropagation(); toggleSelection(option,column)">
+                          <mat-checkbox [checked]="isSelected(option,column)" color="primary">{{
+                            option }}
+                          </mat-checkbox>
+                        </button>
+                      </ng-container>
+                    </cdk-virtual-scroll-viewport>
+                    <div class="sticky-apply">
+                      <button id="apply-{{column}}" class="btn btn-primary" [disabled]="!isApplyButtonEnabled(column)"
+                        (click)="applySelectedOptions(column, menu,'0')">
+                        Apply
+                      </button>
+                    </div>
+                  </mat-menu>
+          </div>
+          </th>
+          <td mat-cell *matCellDef="let element" [matTooltip]="element[column]"
+            [ngClass]="{'truncate': isTextTruncated(element[column], ppmColumnWidths[column])}">
+            {{ getDisplayText(element[column], ppmColumnWidths[column]) }}</td>
+          </ng-container>
+          <tr mat-header-row *matHeaderRowDef="ppmdisplayedColumns"></tr>
+          <tr mat-row *matRowDef="let row; columns: ppmdisplayedColumns;"></tr>
+          <tr class="mat-row text-center" *matNoDataRow>
+            <td class="mat-cell" colspan="15">No data matching the filter "{{input?.value}}" </td>
+          </tr>
+          </table>
+          </cdk-virtual-scroll-viewport>
+        <mat-paginator [hidden]="ppmdataSource.data.length==0" [length]="ppmTotalItems" (page)="getPaginationData($event)" #paginator [pageSizeOptions]="[25,50,75,100]"
+          showFirstLastButtons></mat-paginator>
+      </div>
+</div>
+</mat-tab>
+<mat-tab>
+  <ng-template mat-tab-label>
+    <span class="sub-tab-header">Finance Format</span>
+  </ng-template>
+  <div class="container-fluid tab-main-div mt-3">
+    <!-- For emptyd data-->
+    <div class="" *ngIf="financeFormatDataSource.data.length==0">
+      <h2 class="no-content promo-additon"> Promo addition in progress</h2>
+    </div>
+    <!-- For empty data end-->
+    <div class="table-with-paginator mx-2" [hidden]="financeFormatDataSource.data.length==0">
+      <div class="row justify-content-md-center  mt-3">
+        <div class="col-12 float-end text-end mt-1">
+          <img src="assets/images/reset-filter.svg" alt="Reset Filter Icon"
+            [style.pointer-events]="isFilterActive['1'] ? 'auto' : 'auto'"
+            [style.opacity]="isFilterActive['1'] ? '1' : '0.5'" class="btn" (click)="applyFilter([])"
+            matTooltip="Reset Filters">
+          <img [ngClass]="{'disabled': isEnableDownloadReport == false}" matTooltip="Download Report"
+            src="/assets/uicons/export_report.svg" (click)="exportToCsv('ff')" style="
+                height: 40px;
+                width: 50px;
+                padding-top: 2px;
+                border: none;
+              " class="btn" />
+        </div>
+      </div>
+        <cdk-virtual-scroll-viewport itemSize="20" class="table-container">
+        <table mat-table [dataSource]="financeFormatDataSource" style="border-collapse: collapse;"
+          class="full-width-table mat-elevation-z8" matSort>
+          <ng-container [matColumnDef]="column" *ngFor="let column of ffdisplayedColumns">
+            <th mat-header-cell *matHeaderCellDef [style.width.px]="ffColumnWidths[column]" class="resize-header" 
+              >
+              <div class="header-container">
+                <span> {{ truncateText(ffColumns[column], 15) }}</span>
+                <div style="position: relative; display: flex; align-items: center; margin-left: 10px;">
+                  <img [src]="getFilterCount(column) === 0 ? 'assets/images/drop-down.svg' : 'assets/images/table-filter.svg'"
+                      [matMenuTriggerFor]="menu" (click)="$event.stopPropagation();onMenuOpen()"
+                      [ngStyle]="getFilterCount(column) === 0 
+                                ? {'margin-right': '10px'} 
+                                : {'width': '15px', 'height': '15px', 'cursor': 'pointer', 'margin-right': '10px'}">
+                  <div (click)="$event.stopPropagation();onResizeToggle($event, column)" matTooltip="Click to expand"
+                    matTooltipPosition="above"
+                    style="width: 3px; height: 15px; background-color:#0000004f;margin: 10px;">
+                  </div>
+                  <div mat-sort-header matTooltip="sort" matTooltipPosition="above"></div>
+                </div>
+                <mat-menu #menu="matMenu" [overlapTrigger]="false" class="mat-menu-custom" (closed)="onMenuClose()">
+                  <div class="sticky-search">
+                    <input id="{{column}}_search" type="text" placeholder="Search" class="searchBox" matInput
+                      [(ngModel)]="searchTerms[column]" (input)="onInputChange($event.target.value, column)"
+                      (click)="$event.stopPropagation()" required (keydown)="$event.stopPropagation()" />
+                  </div>
+                  <cdk-virtual-scroll-viewport *ngIf="showMatMenu" 
+                    itemSize="1" class="lazy-menu">
+                    <ng-container *cdkVirtualFor="let option of getFilteredOptions(column)">
+                      <button mat-menu-item (click)="$event.stopPropagation(); toggleSelection(option,column)">
+                        <mat-checkbox [checked]="isSelected(option,column)" color="primary">{{
+                          option }}
+                        </mat-checkbox>
+                      </button>
+                    </ng-container>
+                  </cdk-virtual-scroll-viewport>
+                  <div class="sticky-apply">
+                    <button id="apply-{{column}}" class="btn btn-primary" [disabled]="!isApplyButtonEnabled(column)"
+                      (click)="applySelectedOptions(column, menu,'0')">
+                      Apply
+                    </button>
+                  </div>
+                </mat-menu>
+              </div>
+
+            </th>
+            <td mat-cell *matCellDef="let element" [matTooltip]="element[column]"
+              [ngClass]="{'truncate': isTextTruncated(element[column], ffColumnWidths[column])}">
+              {{ getDisplayText(element[column], ffColumnWidths[column]) }}
+            </td>
+          </ng-container>
+
+          <tr mat-header-row *matHeaderRowDef="ffdisplayedColumns"></tr>
+          <tr mat-row *matRowDef="let row; columns: ffdisplayedColumns;"></tr>
+          <tr class="mat-row text-center" *matNoDataRow>
+            <td class="mat-cell" colspan="15">No data matching the filter "{{input?.value}}"</td>
+          </tr>
+        </table>
+        </cdk-virtual-scroll-viewport>
+      <mat-paginator #ffPaginator [length]="financeTotalItems" (page)="getPaginationData1($event)" [pageSizeOptions]="[25,50,75,100]" showFirstLastButtons></mat-paginator>
+    </div>
+  </div>
+</mat-tab>
+</mat-tab-group>
+</div>
+@if(isLoading){
+<div class="overlay">
+  <img src="assets/images/loadinggif/LoadingGIF.gif" alt="Loading..." class="loading-gif">
+</div>
+}

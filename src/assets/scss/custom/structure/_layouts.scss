@@ -1,0 +1,97 @@
+// 
+// _layouts.scss
+// 
+
+body[data-layout-size="boxed"] {
+
+    background-color: var(--#{$prefix}boxed-body-bg);
+
+    #layout-wrapper {
+        background-color: var(--#{$prefix}body-bg);
+        max-width: $boxed-layout-width;
+        margin: 0 auto;
+        box-shadow: $box-shadow;
+       // min-height: 1760px;
+       // commenting this line because of extra space after child table in request summary 
+    }
+
+    #page-topbar {
+        max-width: $boxed-layout-width;
+        margin: 0 auto;
+    }
+
+    .footer {
+        margin: 0 auto;
+        max-width: calc(#{$boxed-layout-width} - #{$sidebar-width});
+    }
+
+    &.vertical-collpsed {
+        .footer {
+            max-width: calc(#{$boxed-layout-width} - #{$sidebar-collapsed-width});
+        }
+    }
+}
+
+
+// Horizontal Boxed Layout
+
+body[data-layout="horizontal"][data-layout-size="boxed"] {
+
+    #page-topbar,
+    #layout-wrapper,
+    .footer {
+        max-width: 100%;
+    }
+
+    .container-fluid,
+    .navbar-header {
+        max-width: $boxed-layout-width;
+    }
+}
+
+// Scrollable layout
+
+body[data-layout-scrollable="true"] {
+    @media (min-width: 992px) {
+
+        #page-topbar,
+        .vertical-menu {
+            position: absolute;
+        }
+    }
+
+    &[data-layout="horizontal"] {
+        @media (min-width: 992px) {
+
+            #page-topbar,
+            .topnav {
+                position: absolute;
+            }
+        }
+    }
+}
+
+  .ul-icons-90{
+    /* Layout Properties */
+        width: 18px;
+        height: 18px;
+        /* UI Properties */
+        display: inline-block;
+        background: transparent 0% 0% no-repeat padding-box;
+        opacity: 1;
+        color: #1F36C7 !important;    
+        /* transform: rotate(270deg); */
+        // background-color: white !important;
+        background-color: #E9EBF2 !important;
+        margin-left: 45px !important;    
+        /* url('/src/assets/uicons/circle-arrow-line.svg') */
+        transition: all 0.5s ease !important;
+        transform: rotate(180deg) !important; 
+    
+    }
+    .ul-icons-0{
+        transform: rotate(0deg) !important;    
+        margin-left: 173px !important;
+        transition: all 0.5s ease !important;
+        
+    }

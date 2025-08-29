@@ -1,0 +1,30 @@
+td.mat-mdc-cell {
+    border-bottom: 1px solid #cfcfcf !important;
+    border-top: 1px solid #cfcfcf !important;
+  }
+   
+  td.mat-mdc-cell:first-child {
+    border-left: 1px solid #cfcfcf !important;
+    border-radius: 6px 0 0 6px !important;
+  }
+  table {
+    width: 100% !important;
+    border-collapse: separate ;
+  }
+  td.mat-mdc-cell:last-child {
+    border-right: 1px solid #cfcfcf !important;
+    border-radius: 0 6px 6px 0 !important;
+  }
+   
+  table {
+    border-spacing: 0 8px !important;
+  }
+   
+  .mat-elevation-z8 {
+    box-shadow: none;
+  }
+
+ ::ng-deep .mat-mdc-table thead {
+    background: #e9ebf2 !important;
+  }
+  

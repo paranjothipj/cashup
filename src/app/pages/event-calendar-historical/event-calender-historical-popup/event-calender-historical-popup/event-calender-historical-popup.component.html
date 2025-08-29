@@ -1,0 +1,22 @@
+<div>
+    <div class="container "> 
+        <!-- <mat-icon class="mt-4 float-end btn-p" style="cursor: pointer;" (click)="close()">close</mat-icon> -->
+        <!-- <button type="button" class="float-end mt-3 dark btn-p" (click)="close()" disabled aria-label="Close">
+            <mat-icon (click)="close()">close</mat-icon>
+        </button> -->
+    </div>
+</div >
+<mat-dialog-content>
+    <div >
+        <div class="text-center ">
+            <img src="assets/images/icons/Warning _TTS.svg" height="50px" alt="Warning">
+        </div>
+        <div class="mt-4 text-wrap text-center">
+            <span class="content">Going back will remove the added account, small C & assigned date as event calendar is not signed off</span>
+        </div>
+    </div>
+</mat-dialog-content>
+<div class="d-flex justify-content-center mb-4 gap-3">
+    <button class="enableColor btn" (click)="Proceed()">Proceed</button>
+    <button class="enableColor btn" (click)="close()" >Dismiss</button>
+</div>

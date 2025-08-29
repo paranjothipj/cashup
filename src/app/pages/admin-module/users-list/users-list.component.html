@@ -1,0 +1,930 @@
+<div class="row mt-3 justify-content-end">
+  <div class="col-auto">
+    <div class="d-flex gap-3">
+      <button (click)="addUser()" mat-raised-button class="btn btn-primary add-user " style="background-color: #1F36C7; height: 39px; width: 150px;" type="button">
+        Add User
+        <img src="assets/uicons/Addicon_white_bg.svg" style="margin-left: 10px; height: 20px; width: 20px;" />
+      </button>
+
+      <button (click)="updateUserPopupOpen()" mat-raised-button class="btn btn-primary " style="background-color: #1F36C7; height: 39px; width: 150px;" type="button">
+        Add mapping
+        <img src="assets/uicons/edit icon_white_bg.svg" style="margin-left: 7px; height: 20px; width: 20px;" />
+      </button>
+
+      <button (click)="updateRole()" mat-raised-button class="btn btn-primary " style="background-color: #1F36C7; height: 39px; width: 145px;" type="button">
+        Update role
+        <img src="assets/uicons/edit icon_white_bg.svg" style="margin-left: 10px; height: 20px; width: 20px;" />
+      </button>
+    </div>
+  </div>
+</div>
+
+<mat-tab-group [(selectedIndex)]="selectedTabIndex" (selectedTabChange)="onTabChange($event)">
+  <mat-tab label="Active Users"> 
+    <ng-template matTabContent>
+      <div class="container-fluid mt-2" style="border: 1px solid #e9ebef; border-radius: 8px;overflow-x: hidden !important;">
+        <div class="row align-items-end mt-2 mb-2">
+          <div class="col-5">   
+            <div>
+              <div style="display: flex; justify-content: space-between; margin-bottom: 1%;">
+                <li class="bx bx-search" style="position: absolute; margin-top: 3%; margin-left: 1%;"></li>
+                <input style="width: 50%; margin-top: 1%; padding-left: 5%; border: 1px solid #1F36C7" [(ngModel)]="emailInput" type="text" (keydown.enter)="checkmailSearch($event)" class="form-control unicolor"  placeholder="Search Email ID">
+              </div>
+            </div>             
+          </div>
+          <div class="col-7">
+            <div class="row align-items-end g-2">  
+              <div class="col-5">
+              </div> 
+              <div class="col-2" *ngIf="!filterByRoles&&!filterByManager &&!filterByEmails">
+                <button type="button" style="margin-left: 20px;" class="btn clearbtn" style="visibility: hidden;">
+                  Clear Filter
+                </button>
+              </div>              
+              <div class="col-2" *ngIf="filterByRoles||filterByManager||filterByEmails">
+                <button type="button" style="margin-left: 20px;" class="btn clearbtn" (click)="removeFilter()">
+                  Clear Filter
+                </button>
+              </div> 
+              <div class="col-2" >
+                <select style="color: #1f36c7;font-size: small;" class="form-select select" panelClass="role-select-panel" name="selectedRoleNew" id="selectedRoleNew" [(ngModel)]="selectedRoleNew" (change)="applyFilter2('role',$event.target.value)" >
+                  <option [disabled]="true" value="Role" selected="selected">Role</option>
+                  <ng-container *ngFor="let role of roles">
+                    <option [value]="role">{{ role }}</option>
+                  </ng-container>
+                </select>
+              </div>
+              <div class="col-2" >
+                <select style="color: #1f36c7;font-size: small;" class="form-select select" name="selectedMaangerNew" id="selectedMaangerNew" [(ngModel)]="selectedMaangerNew" (change)="applyFilter2('manager',$event.target.value)">
+                  <option [disabled]="true" value="Manager" selected="selected">Manager</option>
+                  <option [value]="1">Yes</option>
+                  <option [value]="0">No</option>
+                </select>
+              </div>
+                <div class="col-1">
+              <img matTooltip="Download Report" src="/assets/uicons/export_report.svg" (click)="exportToCsv()"  style="height:40px; width: 50px; padding-top: 5px; border: none;"
+                                      />
+            </div>
+            </div>
+          </div>
+        </div> 
+        <div [hidden]="selectedTab != 'Active Users'">
+          <div class="table-container" > 
+            <table mat-table [dataSource]="dataSource" class="full-width-table mat-elevation-z8" matSort #sort1="matSort">       
+            <ng-container [matColumnDef]="column" *ngFor="let column of displayedColumns">
+              <th mat-header-cell *matHeaderCellDef mat-sort-header class="resize-header" sticky>
+                <div style="display: flex; align-items: center; justify-content: space-between;">
+                  <div style="display: flex; align-items: center;">                      
+                    {{ activeUserColumns[column] }}
+                  </div>                    
+                </div>
+              </th>
+              <td mat-cell *matCellDef="let element" [ngClass]="'mat-column-' + column" [matTooltip]="getToolTipText(element[column],column)">
+                <div *ngIf="column!='IsActiveStatus'&&column!='IsActive'&&column!='IsManager'" [ngClass]="column=='Email'?'email-color':''" (click)="navToUserMapping(element,column)">
+                  {{getDisplayText(element[column],15)  }}
+                </div>
+                <div *ngIf="column=='IsActiveStatus'">
+                  <mat-slide-toggle color="primary"  (change)="enableDisableMapping(element,$event)" [checked]="element['IsActiveStatus']"></mat-slide-toggle>
+                </div>
+                <div *ngIf="column=='IsActive'||column=='IsManager'">
+                  @if (element['IsActive']==0&&column=='IsActive'){
+                    No
+                  }@else if(element['IsManager']==0&&column=='IsManager'){
+                    No
+                  }@else if (element['IsActive']==1&&column=='IsActive'){
+                    Yes
+                  }@else if(element['IsManager']==1&&column=='IsManager'){
+                    Yes
+                  }
+                </div>
+              </td>
+          </ng-container>
+      
+        <tr mat-header-row *matHeaderRowDef="displayedColumns;sticky: true"></tr>
+        <tr mat-row *matRowDef="let row; columns: displayedColumns;" [ngClass]="{'highlight-row': row.bhp_type === 'ALL'}"></tr>
+        <tr class="mat-row" *matNoDataRow style="text-align: center;">
+          <td class="mat-cell" [attr.colspan]="displayedColumns.length">No data matching the filter "{{input?.value}}"</td>
+        </tr>>
+            </table>
+          </div>
+          <mat-paginator [length]="summaryDataSourceLength" #paginator [pageSizeOptions]="[25,50,75,100]" aria-label="Select page of users"  showFirstLastButtons></mat-paginator>
+        </div>
+      </div>
+    </ng-template>
+  </mat-tab>
+  <mat-tab label="Inactive Users">   
+    <ng-template matTabContent>
+      <div class="container-fluid mt-2" style="border: 1px solid #e9ebef; border-radius: 8px;">   
+        <div class="row align-items-end mt-2 mb-2">
+          <div class="col-5">   
+            <div>
+              <div style="display: flex; justify-content: space-between; margin-bottom: 1%;">
+                <li class="bx bx-search" style="position: absolute; margin-top: 3%; margin-left: 1%;"></li>
+                <input style="width: 50%; margin-top: 1%; padding-left: 5%; border: 1px solid #1F36C7" [(ngModel)]="emailInput" type="text" (keydown.enter)="checkmailSearch($event)" class="form-control unicolor"  placeholder="Search Email ID">
+              </div>
+            </div>             
+          </div>
+          <div class="col-7">
+            <div class="row align-items-end g-2">  
+              <div class="col-5">
+              </div> 
+              <div class="col-2" *ngIf="!filterByRoles&&!filterByManager&&!filterByEmails">
+                <button type="button" style="margin-left: 20px;" class="btn clearbtn" style="visibility: hidden;">
+                  Clear Filter
+                </button>
+              </div>              
+              <div class="col-2" *ngIf="filterByRoles||filterByManager||filterByEmails">
+                <button type="button" style="margin-left: 20px;" class="btn clearbtn" (click)="removeFilter()">
+                  Clear Filter
+                </button>
+              </div> 
+              <div class="col-2" >
+                <select style="color: #1f36c7;font-size: small;" panelClass="role-select-panel" class="form-select select" name="selectedRoleNew" id="selectedRoleNew" [(ngModel)]="selectedRoleNew" (change)="applyFilterInactive('role',$event.target.value)" >
+                  <option [disabled]="true" value="Role" selected="selected">Role</option>
+                  <ng-container *ngFor="let role of roles">
+                    <option [value]="role">{{ role }}</option>
+                  </ng-container>
+                </select>
+              </div>
+              <div class="col-2" >
+                <select style="color: #1f36c7;font-size: small;" class="form-select select" name="selectedMaangerNew" id="selectedMaangerNew" [(ngModel)]="selectedMaangerNew" (change)="applyFilterInactive('manager',$event.target.value)">
+                  <option [disabled]="true" value="Manager" selected="selected">Manager</option>
+                  <option [value]="1">Yes</option>
+                  <option [value]="0">No</option>
+                </select>
+              </div>
+                <div class="col-1">
+              <img matTooltip="Download Report" src="/assets/uicons/export_report.svg" (click)="exportToCsv()" style="height:40px; width: 50px; padding-top: 5px; border: none;"
+                                     />
+            </div>
+            </div>
+          </div>
+        </div>   
+               
+        <!-- <div  > -->
+        <div [hidden]="selectedTab != 'Inactive Users'" >
+        
+          <div class="table-container" >
+            <table style="cursor: pointer;" mat-table [dataSource]="detailsDataSource" class="full-width-table mat-elevation-z8" matSort #sort2="matSort">
+              <ng-container [matColumnDef]="column" *ngFor="let column of displayedColumns">
+              <th mat-header-cell *matHeaderCellDef mat-sort-header>
+                <div style="display: flex; align-items: center; justify-content: space-between;">
+                  <div style="display: flex; align-items: center;">                      
+                    {{ activeUserColumns[column] }}
+                  </div>                    
+                </div>
+              </th>
+            <td mat-cell *matCellDef="let element" [ngClass]="'mat-column-' + column" [matTooltip]="getToolTipText(element[column],column)">
+              <div *ngIf="column!='IsActiveStatus'&&column!='IsActive'&&column!='IsManager'" [ngClass]="column=='Email'?'email-color':''" (click)="navToUserMapping(element,column)">
+                  {{getDisplayText(element[column],15)  }}
+              </div>
+              <div *ngIf="column=='IsActiveStatus'">
+                <mat-slide-toggle (change)="enableDisableMapping(element,$event)" [checked]="false"></mat-slide-toggle>
+              </div>
+              <div *ngIf="column=='IsActive'||column=='IsManager'">
+                @if (column=='IsActive'){
+                  No
+                }@else if(element['IsManager']==0&&column=='IsManager'){
+                  No
+                }@else if(element['IsManager']==1&&column=='IsManager'){
+                  Yes
+                }
+              </div>
+              </td>
+          </ng-container>              
+            <tr mat-header-row *matHeaderRowDef="displayedColumns; sticky: true"></tr>
+            <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+            <tr class="mat-row" *matNoDataRow style="text-align: center;">
+              <td class="mat-cell" [attr.colspan]="displayedColumns.length">No data matching the filter "{{input?.value}}"</td>
+            </tr>
+            </table>
+          </div>
+          <mat-paginator [length]="detailsDataSourceLength" #detailsPaginator [pageSizeOptions]="[25,50,75,100]" aria-label="Select page of users" showFirstLastButtons></mat-paginator>
+        </div>
+      </div>
+    </ng-template>
+  </mat-tab>
+</mat-tab-group> 
+@if(isLoading){
+  <div  class="overlay">
+    <img src="assets/images/loadinggif/LoadingGIF.gif" alt="Loading..." class="loading-gif">
+  </div>
+}
+
+<ng-template #AddUserPopup>
+  <div class="modal-content">
+    <div class="dialog-header" style="margin-left: -3px">
+    <img class="" style= "margin-left: 10px; height:  20px; width: 20px;" src= "assets/uicons/Addicon_white_bg.svg" /><h2 >Add User</h2>
+    </div>
+  </div>
+  <form [formGroup]="userForm" style="margin-left: 30px; margin-right: 30px;" autocomplete="off" (ngSubmit)="onSubmit()">
+    <mat-dialog-content>
+      <div class="row mt-4">
+          <div class="col-3">
+              <mat-form-field appearance="outline" floatLabel="always" class="small-input">
+                  <mat-label>First name</mat-label>
+                  <input matInput placeholder="First name" formControlName="firstName" required autocomplete="off" (keydown)="checkTextOnly($event)"  />
+              </mat-form-field>            
+          </div>
+          <div class="col-3">
+              <mat-form-field appearance="outline" floatLabel="always" class="small-input">
+                  <mat-label>Last name</mat-label>
+                  <input matInput placeholder="Last name" formControlName="lastName" autocomplete="off" (keydown)="checkTextOnly($event)"/>
+              </mat-form-field>
+          </div>
+          <div class="col-3">
+            <mat-form-field appearance="outline" floatLabel="always" class="small-input" >
+                  <mat-label>Email id</mat-label>
+                  <input matInput formControlName="email_create" placeholder="Email id *" (keydown.enter)="checkMailIdIsExist()" (blur)="checkMailIdIsExist()" type="email" required autocomplete="off" />
+              </mat-form-field>
+              <div *ngIf="emailIdIsExist" style="color: red;">
+                Email ID already exists
+              </div>
+              <div *ngIf="!emailIdIsExist&&!isunileverMail&&this.userForm.get('email_create').value!=''" style="color: red;">
+                Please enter valid Email ID with Unilever Domain
+              </div>
+          </div>
+          <div class="col-3">
+              <mat-form-field appearance="outline" floatLabel="always" class="small-input">
+                  <mat-label>Role</mat-label>
+                  <mat-select [(value)]="selectedRole" placeholder="Role *"  formControlName="role" required>
+                      <mat-option class="search-option" >                    
+                          <ngx-mat-select-search placeholderLabel="Search roles" noEntriesFoundLabel="No matching results found" [formControl]="roleMultiFilterCtrl"></ngx-mat-select-search>
+                      </mat-option>          
+                      <mat-option *ngFor="let role of filteredRoles" [value]="role">
+                          <div class="role-option">                              
+                              <mat-radio-button
+                              class="custom-radio"
+                              [checked]="selectedRole === role"
+                              disableRipple
+                              ></mat-radio-button>
+                              <span class="role-label">{{ role }}</span>
+                          </div>
+                      </mat-option>
+                  </mat-select>
+              </mat-form-field>
+          </div>
+      </div>
+
+      <div class="row mt-4">
+          <div class="col-3">
+            <mat-form-field appearance="outline" floatLabel="always" class="small-input">
+              <mat-label>Account/s</mat-label>
+              <mat-select formControlName="accounts" placeholder="Account/s *" noEntriesFoundLabel="No matching results found" panelClass="custom-panel" [multiple]="true"  #multiSelect required >
+                  <mat-option>
+                      <ngx-mat-select-search noEntriesFoundLabel="No matching results found" placeholderLabel="Search accounts" [formControl]="accountMultiFilterCtrl"></ngx-mat-select-search>
+                  </mat-option> 
+                  <!-- <mat-option *ngIf="filteredAccounts.length>0" [value]="'All'" (click)="toggleAllSelection($event)" [class.selected]="selectAllCheckedAddUser" [checked]="selectAllCheckedAddUser">Select All</mat-option> -->
+                  <div class="" style="display: flex; align-items: center; padding: 0px 6px; cursor: pointer;">
+                    <!-- [indeterminate]="isIndeterminateAccountSelectionAdduser()" -->
+                        <mat-checkbox
+                          [checked]="isAllSelectedAccountAddUser()"
+                          (click)="toggleAllSelectionAccountAddUser()"
+                          color="primary"
+                        >
+                          Select All
+                        </mat-checkbox>
+                      </div>
+                  <!-- <mat-option *ngIf="filteredAccounts.length>0" [value]="'All'" (click)="toggleAllSelection($event)" [checked]="isAllSelectedAccountAddUser()">Select All</mat-option> -->
+                  <mat-option *ngFor="let account of filteredAccounts " [value]="account">
+                      {{account}}
+                  </mat-option>
+              </mat-select>
+            </mat-form-field>
+          </div>
+          <div class="col-3">
+              <mat-form-field appearance="outline" floatLabel="always" class="small-input"> 
+                  <mat-label>Small C</mat-label>
+                  <mat-select formControlName="smallc" panelClass="custom-panel" placeholder="Small C *" [multiple]="true" required >
+                      <mat-option>
+                          <ngx-mat-select-search noEntriesFoundLabel="No matching results found" placeholderLabel="Search Small C" [formControl]="smallcMultiFilterCtrl"></ngx-mat-select-search>
+                      </mat-option> 
+                      <!-- <mat-option *ngIf="filteredSmallc.length>0" [value]="'All'" (click)="toggleAllSelectionSmallcAddUser()" [checked]="isAllSelectedSmallcAddUser()">Select All</mat-option> -->
+                      <div class="" style="display: flex; align-items: center; padding: 0px 6px; cursor: pointer;">
+                        <!-- [indeterminate]="isIndeterminateSmallcSelectionAdduser()" -->
+                        <mat-checkbox 
+                          [checked]="isAllSelectedSmallcAddUser()"
+                          (click)="toggleAllSelectionSmallcAddUser()"
+                          color="primary" >
+                          Select All
+                        </mat-checkbox>
+                      </div> 
+                      <mat-option *ngFor="let smallC of filteredSmallc " [value]="smallC">
+                          {{smallC}}
+                      </mat-option>
+                  </mat-select>
+              </mat-form-field>          
+          </div>
+          <div class="col-3">
+            <mat-label class="mgr-label">Manager</mat-label>
+            <mat-slide-toggle [color]="userForm.get('is_manager').value?'primary':'warn'" formControlName="is_manager"></mat-slide-toggle>
+          </div> 
+          <div class="col-3">
+            
+          </div>
+      </div>
+      <div class="row mt-4">
+          <div class="col-3 selected-items" >
+              <ng-container *ngFor="let acc of userForm.get('accounts').value;let i=index">
+                 <ng-container *ngIf="acc!='All'">
+                  <span class="sel-item">{{acc}} <span (click)="removeAccount(acc)" style="margin-left: 5px;">X</span></span>              
+
+                 </ng-container>
+              </ng-container>           
+          </div>
+          <div class="col-3 selected-items-smallc ">
+              <!-- <div class="col-3 " [ngClass]="userForm.get('smallc').value.length>0?'selected-items-smallc':''" > -->
+              <ng-container *ngFor="let smc of userForm.get('smallc').value;let i=index">
+                <ng-container *ngIf="smc!='All'">
+                  <span class="sel-item-smallc">{{smc}} <span (click)="removeSmallc(smc)" style="margin-left: 5px;">X</span></span>                
+
+                </ng-container>
+              </ng-container>           
+          <!-- </div> -->
+          </div>
+          <div class="col-3">
+          </div>
+          <div class="col-3">
+          </div>
+      </div>
+    </mat-dialog-content>
+      <div class="mt-3 d-flex justify-content-end mb-3">
+         <button type="button" [ngClass]="userForm.valid?'':'disabledColor'" class="btn btn-primary mr-10 btn-width "
+              (click)="onSubmit()">
+              Submit
+          </button>
+      <button type="button" class="btn btn-primary  btn-width mr-15" (click)="modalRef.hide()">
+              Cancel
+          </button>
+      </div>
+  </form> 
+</ng-template> 
+
+<ng-template #userOnboardConfirmation>
+  <div class="modal-content" *ngIf="ShowExistingMappingDatatoList.length==0">  
+    <div class="modal-body">    
+      <div class="row mt-3 justify-content-center align-items-center">
+        <img src="assets/images/icons/Warning _TTS.svg" height="50px" alt="Warning" />
+      </div>     
+      <div class="row mt-3 " style="font-weight: 600; font-size: 14px; color: #3f4143;">
+        <span class="" style="margin-left: 27%;margin-right: 20%;">         
+           Do you want to onboard the user?
+        </span>          
+      </div>
+      <div class="row mt-1 " style="font-weight: 600; font-size: 12px; color: #3f4143;">
+         <span style="margin-left: 30%;margin-right: 20%;">
+          <mat-checkbox [(ngModel)]="triggerOnBoardMail" color="primary" checked="true" class="custom-checkbox">
+          </mat-checkbox> Trigger onboarding mail
+        </span>        
+      </div>
+      <div class="d-flex mt-3 justify-content-center gap-4">
+        <button style="width: 20%; background: #1f36c7" type="button" class="btn btn-primary" (click)="submitUserDetailsToApi();">
+          Confirm
+        </button>
+        <button style="width: 20%; background: #1f36c7" type="button" class="btn btn-primary" (click)="close1();">
+          Dismiss
+        </button>
+      </div>
+    </div>
+  </div>
+   <div class="modal-content" *ngIf="ShowExistingMappingDatatoList.length>0">       
+    <div class="modal-body">
+      <div class="row justify-content-center align-items-center">
+        <img src="assets/images/icons/Warning _TTS.svg" height="50px" alt="Warning">
+      </div>
+      <div class="row mt-3 justify-content-center align-items-center" style="font-size: 16px; font-weight: 900;text-align: center;">
+       Mapping already exists
+      </div>       
+      <div class="mt-3 row justify-content-center" style=" margin-left: 15%; " >
+        <!-- <div *ngFor="let col of displayedColumns" class="col" style="font-size: 14px;font-weight: 700;">
+          {{ existingMappingColumnsName[col] }}
+        </div> -->
+        <div class="col" style="font-size: 14px;font-weight: 700;">
+          User Name
+        </div>
+        <!-- <div class="col" style="font-size: 14px;font-weight: 700;">
+          Role
+        </div> -->
+        <div class="col" style="font-size: 14px;font-weight: 700;margin-left: 15px;">
+          Account
+        </div>
+        <div class="col" style="font-size: 14px;font-weight: 700;margin-right: 15px;">
+          Small C
+        </div>
+      </div>
+      <div style="max-height: 200px !important; overflow-y: auto !important;overflow-x: hidden !important;">     
+        <ng-container *ngFor="let item of ShowExistingMappingDatatoList">
+          <div class="row justify-content-center" style=" margin-left:15%; ">
+            <!-- <div *ngFor="let col of displayedColumns" class="col">
+              {{ item[col] }}
+            </div> -->
+          <div class="col">
+            {{item.username}}
+          </div>
+          <!-- <div class="col">
+            {{item.role_name}}
+          </div> -->
+          <div class="col">
+            {{item.customer_name}}
+          </div>
+          <div class="col">
+            {{item.sub_category_desc}}
+          </div>
+        </div>
+        </ng-container>
+       </div>
+      <div class="d-flex mt-3 justify-content-center gap-4">          
+        <button style="width: 27%; background: #1f36c7;" type="button" class="btn btn-primary" (click)="this.isHoldonExisingData = true;close1();addUser()">
+          Modify mapping
+        </button>
+        <button style="width: 27%; background: #1f36c7;" type="button" class="btn btn-primary" (click)="this.isHoldonExisingData = false;close1();">
+          Dismiss
+        </button>
+      </div>
+    </div>
+  </div>
+  
+</ng-template>
+
+
+<ng-template #EnableDisableMapping>
+    <div class="modal-content">
+        <!-- <div class="modal-header">
+            <h4 style="visibility: hidden" class="modal-title pull-left"></h4>
+            <span class="" (click)="modalRef.hide()">
+                <i class="bx bx-x" style="font-size: 20px;"></i></span>
+        </div> -->
+        <div class="modal-body">
+            <div class="row justify-content-center align-items-center">
+                <img src="assets/images/icons/Warning _TTS.svg" height="50px" alt="Warning">
+            </div>
+            <!-- <div class="row mt-3 justify-content-center" style="font-weight: bold;">
+                Do you want to enable this user mapping?
+            </div> -->
+            @if (selectedTab=='Active Users'){
+              <div  class="row mt-3 justify-content-center" style="font-weight: bold;">
+                Do you want to disable this user? 
+              </div>
+              <div class="row justify-content-center" style="font-weight: bold;">
+                It will unmap all the business mapping for the user
+              </div>
+            }@else{
+              <div  class="row mt-3 justify-content-center" style="font-weight: bold;">
+                Do you want to enable this user? 
+              </div>
+              <div class="row justify-content-center" style="font-weight: bold;">
+               Business mapping for the user will have to be added
+              </div>
+            }
+            <div class="d-flex mt-3 justify-content-center gap-4">
+              <button style="width: 20%; background: #1f36c7;" type="button" class="btn btn-primary"
+                    (click)="disableEnableApiCall()">
+                    Proceed
+                </button>
+                <button style="width: 20%; background: #1f36c7;" type="button" class="btn btn-primary"
+                    (click)="modalRef.hide();ApiMethod(null)">
+                    Dismiss
+                </button>
+            </div>
+        </div>
+    </div>
+</ng-template>
+
+<ng-template #ActionPendingpoppup>
+    <div class="modal-content">
+       
+        <div class="modal-body">
+            <div class="row justify-content-center align-items-center">
+                <img src="assets/images/icons/Warning _TTS.svg" height="50px" alt="Warning">
+            </div>
+            <div  class="row mt-3 justify-content-center" style="font-weight: bold;">
+              {{errorMsgToshow}}
+            </div>
+            <div class="d-flex mt-3 justify-content-center gap-4">              
+              <button style="width: 20%; background: #1f36c7;" type="button" class="btn btn-primary"
+                  (click)="close1();ApiMethod();this.clearbtn =false; this.emailInput='';this.filterByEmails=false;this.filterByManager=false;this.filterByRoles=false;this.selectedRoleNew ='Role'; ">
+                  Ok
+              </button>
+            </div>
+        </div>
+    </div>
+</ng-template>
+
+
+<ng-template #UpdateRolePopup>
+  <div class="modal-content">
+    <div class="dialog-header" style="margin-left: -3px;">
+    <img class="" style= "margin-left: 10px; height:  20px; width: 20px;" src= "assets/uicons/edit icon_white_bg.svg" /><h2 >Update Role</h2>
+    </div>
+  </div>  
+  <form [formGroup]="updateRoleForm" style="margin-left: 20px; margin-right: 20px;" autocomplete="off" (ngSubmit)="updateUserRole()">
+    <mat-dialog-content>
+      <div class="row mt-5 mt-2">
+          <div class="col-3">
+              <mat-form-field appearance="outline" floatLabel="always" class="small-input" >
+                  <mat-label>Email id</mat-label>
+                  <input matInput placeholder="Email id *" formControlName="email_id" type="email" required autocomplete="off" (keydown.enter)="getUserDetailsusingMail()" (blur)="getUserDetailsusingMail()"/>
+              </mat-form-field>
+              <div *ngIf="emailIdIsExist" style="color: red;">
+                User not onboarded
+              </div>         
+          </div>
+          <div class="col-3">
+              <mat-form-field appearance="outline" floatLabel="always" class="small-input">
+                  <mat-label>User Name</mat-label>
+                  <input matInput placeholder="User Name" formControlName="username" autocomplete="off" (keydown)="stopinput($event)"/>
+              </mat-form-field>
+          </div>
+          <div class="col-3">
+            <mat-form-field appearance="outline" floatLabel="always" class="small-input" >
+              <mat-label>Existing role</mat-label>
+              <input matInput  (keydown)="stopinput($event)" placeholder="Existing role" formControlName="existing_role"  type="text" autocomplete="off" />
+            </mat-form-field>            
+          </div>
+          <div class="col-3">
+              <mat-form-field appearance="outline" floatLabel="always" class="small-input">
+                  <mat-label>New Role</mat-label>
+                  <!-- [(value)]="selectedRole" -->
+                  <mat-select formControlName="new_role" placeholder="New Role" required (selectionChange)="onRoleChange($event)">
+                      <mat-option class="search-option" >                    
+                          <ngx-mat-select-search placeholderLabel="Search roles" noEntriesFoundLabel="No matching results found" [formControl]="roleMultiFilterCtrl"></ngx-mat-select-search>
+                      </mat-option>          
+                      <mat-option *ngFor="let role of filteredRoles" [value]="role">
+                          <div class="role-option">                              
+                              <mat-radio-button
+                              class="custom-radio"
+                              [checked]="selectedRole === role"
+                              disableRipple
+                              ></mat-radio-button>
+                              <span class="role-label">{{ role }}</span>
+                          </div>
+                      </mat-option>
+                  </mat-select>
+              </mat-form-field>
+          </div>
+      </div>
+
+      <div class=" row mt-4">
+          <div class="col-3">
+              <mat-form-field appearance="outline"  floatLabel="always" class="small-input"> 
+                  <mat-label>Active</mat-label>
+                  <input matInput (keydown)="stopinput($event)" placeholder="Active" formControlName="is_active" autocomplete="off" (keydown)="checkTextOnly($event)"/>
+              </mat-form-field>
+          </div>
+          <div class="col-3">
+                        
+          </div>
+          <div class="col-3">
+            <!--  -->
+          </div> 
+          <div class="col-3">
+            
+          </div>
+      </div>
+      <div class="row mb-5 mt-5">
+        <div class="col-3 " >                    
+        </div>
+        <div class="col-3">            
+        </div>
+        <div class="col-3">
+        </div>
+        <div class="col-3">
+        </div>
+      </div>
+      <div class="row mb-5 mt-5">
+        <div class="col-3 " >                    
+        </div>
+        <div class="col-3">            
+        </div>
+        <div class="col-3">
+        </div>
+        <div class="col-3">
+        </div>
+      </div>
+    </mat-dialog-content>
+      <div class="mt-5 mt-5 mt-5 d-flex justify-content-end mb-3">
+        <!-- <div>
+          <mat-label class="mgr-label">Manager</mat-label>
+          <mat-slide-toggle [color]="updateRoleForm.get('is_manager').value?'primary':'warn'" formControlName="is_manager"></mat-slide-toggle>
+        </div>           -->
+        <div style="margin-right: 42px;
+    font-size: 16px;
+    font-weight: 900;
+    color: red;" *ngIf="updateRoleForm.get('is_active').value=='No'"> Please activate the user to update the role</div>
+        <button type="button" [ngClass]="{'disabledColor': emailIdIsExist || !updateRoleForm.valid||(updateRoleForm.get('new_role').value==updateRoleForm.get('existing_role').value)}" class="btn btn-primary mr-10 btn-width "
+              (click)="updateUserRole()">
+              Submit
+          </button>
+      <button type="button" class="btn btn-primary  btn-width mr-15" (click)="modalRef.hide()">
+              Cancel
+          </button>
+      </div>
+  </form> 
+</ng-template>
+
+<ng-template #confirmRoleUpdate>
+  <div class="modal-content">       
+    <div class="modal-body">
+      <div class="row justify-content-center align-items-center">
+          <img src="assets/images/icons/Warning _TTS.svg" height="50px" alt="Warning">
+      </div>
+      <div class="row mt-3 justify-content-center align-items-center" style="font-weight: 900;text-align: center;">
+       Following changes will be made
+      </div>       
+      <div class="row justify-content-center" >
+        <span class="list-item "></span><span style="margin-left: 195px;" >Existing active mapping for this user will be inactivated</span> 
+      </div>
+      <div class="row justify-content-center " >
+        <span class="list-item "></span> <span style="margin-left: 195px;">User will be made active if they were inactive</span>
+      </div>
+      <div class="row justify-content-center" >
+        <span class="list-item "></span><span style="margin-left: 195px;" >Add Business mapping for the new role</span> 
+      </div>
+       
+        <div class="d-flex mt-3 justify-content-center gap-4">
+          <button style="width: 20%; background: #1f36c7;" type="button" class="btn btn-primary" (click)="ApiCallForUpdateUserRole()">
+                Proceed
+          </button>
+          <button style="width: 20%; background: #1f36c7;" type="button" class="btn btn-primary"
+              (click)="close1()">
+              Dismiss
+          </button>
+        </div>
+    </div>
+  </div>
+</ng-template>
+
+
+<ng-template #updateUserPopup>
+  <div class="modal-content">
+    <div class="dialog-header" style="margin-left: -3px">
+    <img class="" style= "margin-left: 10px; height:  20px; width: 20px;" src= "assets/uicons/edit icon_white_bg.svg" /><h2 >Add Mapping</h2>
+    </div>
+  </div>
+  <form [formGroup]="updateUserForm" style="margin-left: 85px; margin-right: 135px;" autocomplete="off" >
+    <mat-dialog-content>
+      <div class="row mt-4">         
+          <div class="col-4">
+            <mat-form-field appearance="outline" floatLabel="always" class="small-input" >
+                  <mat-label>Email</mat-label>
+                  <input matInput placeholder="Email" formControlName="email_update_user" type="email" autocomplete="off" (blur)="getUserDetailsusingMailForUpdateUser()" (keydown.enter)="getUserDetailsusingMailForUpdateUser()"/>
+              </mat-form-field>
+              <div *ngIf="emailIdIsExist" style="color: red;">
+                Email ID does not exists
+              </div>
+          </div>
+           <div class="col-4">
+              <mat-form-field appearance="outline" floatLabel="always" class="small-input">
+                  <mat-label>Username</mat-label>
+                  <input matInput placeholder="Username" formControlName="username_update_user" autocomplete="off" (keydown)="checkTextOnly($event)"  />
+              </mat-form-field>            
+          </div>         
+          <div class="col-4">
+              <mat-form-field appearance="outline" floatLabel="always" class="small-input">
+                  <mat-label>Role</mat-label>
+                  <mat-select formControlName="role_update_user" placeholder="Role" panelClass="custom-panel" >
+                      <mat-option class="search-option" >                    
+                          <ngx-mat-select-search placeholderLabel="Search roles" noEntriesFoundLabel="No matching results found" [formControl]="roleMultiFilterCtrl"></ngx-mat-select-search>
+                      </mat-option>          
+                      <mat-option *ngFor="let role of filteredRoles" [value]="role">
+                          <div class="role-option">                              
+                              <mat-radio-button
+                              class="custom-radio"
+                              [checked]="selectedRole === role"
+                              disableRipple
+                              ></mat-radio-button>
+                              <span class="role-label">{{ role }}</span>
+                          </div>
+                      </mat-option>
+                  </mat-select>
+              </mat-form-field>
+          </div>
+      </div>
+
+      <div class="row mt-4">
+          <div class="col-4">
+              <mat-form-field appearance="outline" floatLabel="always" class="small-input"> 
+                  <mat-label>Account/s</mat-label>
+                  <mat-select formControlName="accounts_user_update" placeholder="Account/s" panelClass="custom-panel" [multiple]="true"  #multiSelect>
+                      <mat-option>
+                          <ngx-mat-select-search placeholderLabel="Search accounts" noEntriesFoundLabel="No matching results found" [formControl]="accountMultiFilterCtrl"></ngx-mat-select-search>
+                      </mat-option> 
+                      <!-- <mat-option *ngIf="filteredAccounts.length>0" [value]="'All'" (click)="toggleAllSelectionUpdateUser()" [checked]="isAllSelectedAccountUpdateUser()">Select All</mat-option> -->
+
+                      <div class="" style="display: flex; align-items: center; padding: 0px 6px; cursor: pointer;">
+                        <!-- [indeterminate]="isIndeterminateAccountSelection()" -->
+                        <mat-checkbox
+                          [checked]="isAllSelectedAccountUpdateUser()"
+                          (click)="toggleAllSelectionUpdateUser()"
+                          color="primary"
+                        >
+                          Select All
+                        </mat-checkbox>
+                      </div>
+                      
+                      <mat-option *ngFor="let account of filteredAccounts " [value]="account">
+                          {{account}}
+                      </mat-option>
+                  </mat-select>
+              </mat-form-field>
+          </div>
+          <div class="col-4">
+              <mat-form-field appearance="outline" floatLabel="always" class="small-input"> 
+                  <mat-label>Small C</mat-label>
+                  <mat-select  formControlName="smallc_update_user" panelClass="custom-panel" placeholder="Small C" [multiple]="true"  >
+                      <mat-option>
+                          <ngx-mat-select-search placeholderLabel="Search Small C" noEntriesFoundLabel="No matching results found" [formControl]="smallcMultiFilterCtrl"></ngx-mat-select-search>
+                      </mat-option> 
+                      <!-- <mat-option *ngIf="filteredSmallc.length>0" [value]="'All'" (click)="toggleAllSelectionSmallcUpdateUser()" [checked]="isAllSelectedSmallcUpdateUser()">Select All</mat-option> -->
+                      <!-- [indeterminate]="isIndeterminateSmallCSelection()" -->
+                      <div class="" style="display: flex; align-items: center; padding: 0px 6px; cursor: pointer;">
+                        <mat-checkbox
+                          [checked]="isAllSelectedSmallcUpdateUser()"
+                          (click)="toggleAllSelectionSmallcUpdateUser()"
+                          color="primary"
+                        >
+                          Select All
+                        </mat-checkbox>
+                      </div>
+                      <mat-option *ngFor="let smallC of filteredSmallc " [value]="smallC">
+                          {{smallC}}
+                      </mat-option>
+                  </mat-select>
+              </mat-form-field>          
+          </div>
+          <div class="col-4">
+            <button class="existing-mapping">Existing mapping</button>
+          </div>          
+      </div>
+      <div class="row mt-4 ">
+          <div class="col-4 selected-items-updateuser">
+              <ng-container *ngFor="let acc of updateUserForm.get('accounts_user_update')?.value;let i=index">
+                <ng-container *ngIf="acc!='All'">
+                  <span class="sel-item">{{acc}} <span (click)="removeAccountUserUpdate(acc)" style="margin-left: 5px;">X</span></span>                
+
+                </ng-container> 
+              </ng-container>           
+          </div>
+          <div class="col-4 selected-items-smallc-update-user ">
+              <ng-container *ngFor="let smc of updateUserForm.get('smallc_update_user')?.value;let i=index">
+                <ng-container *ngIf="smc!='All'">
+                  <span class="sel-item-smallc">{{smc}} <span (click)="removeSmallcUserUpdate(smc)" style="margin-left: 5px;">X</span></span>                
+
+                </ng-container>  
+              </ng-container>           
+          <!-- </div>  -->
+          </div>
+          <div class="col-4">
+            <div class="container existingmapp-contaner">             
+              <input type="text" id="exisiting_mapp_search" [formControl]="existMappingSearchTextCtrl" #searchInputExising placeholder="Search..."  class="form-control mb-1 mt-1"/>              
+              
+               
+              <table style="width: 100%; table-layout: fixed; border-collapse: collapse; height: 10px;margin-right: 15px;" *ngIf="filteredExistingMappingData?.length>0" >
+                <thead>
+                  <tr>
+                    <th style="width: 40%;">Account</th>
+                    <th style="width: 50%; text-align: start;">Small C</th> 
+                    <th style="width: 10%; text-align: start;">
+                      <input 
+                        type="checkbox"
+                        style="width: 30px; height: 15px; margin-left: -33px;"
+                        (change)="unselectAllMapping($event)"
+                        [checked]="isSelectedAllMapping"
+                      />
+                    </th>
+                  </tr>
+                </thead>                
+              </table>
+              <div *ngIf="filteredExistingMappingData?.length==0&&updateUserForm.get('role_update_user')?.value!=null" style="text-align: center;">
+                 No existing mapping data found
+              </div>
+              <div [ngClass]="{'mr-20': tableWrapperMarginRight()}" style="max-height: 80px; overflow-y: auto; scrollbar-width: 1px;">
+                <table [ngStyle]="{ 'height': tableWrapperHeight }" style="width: 96% !important; table-layout: fixed; border-collapse: collapse;" *ngIf="filteredExistingMappingData?.length>0" >
+                  <tbody>
+                    <tr *ngFor="let item of filteredExistingMappingData; let i = index">
+                      <td style="width: 45%;" [matTooltip]="item.customerName">{{getDisplayTextopt(item.customerName) }}</td>
+                      <td style="width: 45%; text-align: start;" [matTooltip]="item.subCategoryDesc">{{getDisplayTextopt(item.subCategoryDesc) }}</td>
+                      <td style="width: 10%; text-align: center;">
+                        <input
+                          type="checkbox"
+                          style="width: 16px; height: 16px;"
+                          (change)="unselectMapping($event, item, i)"
+                          [checked]="item.is_selected"
+                        />
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>         
+      </div>
+    </mat-dialog-content>
+      <div class="mt-3 d-flex justify-content-end mb-3">
+        <div style="margin-right: 30px;">
+          <mat-label class="add-mapp-mgr-label">Manager</mat-label>
+          <mat-slide-toggle color="primary" (change)="updateUserToggle()" formControlName="is_manager_update_user"></mat-slide-toggle>
+        </div> 
+        <!-- <button type="button" [ngStyle]="getBtnDisables()" <button type="button" [ngClass]="updateUserForm.valid?'':'disabledColor'" class="btn btn-primary mr-10 btn-width " -->
+         
+        <button type="button" [ngClass]="getBtnDisables()? 'disabledColor':'' "
+        class="btn btn-primary mr-10 btn-width "
+               (click)="updateUserSubmit()">
+              Submit
+        </button>
+        <button type="button" class="btn btn-primary  btn-width mr-15" (click)="this.isHoldonExisingData = false;close1()">
+              Cancel
+        </button>
+      </div>
+  </form> 
+</ng-template> 
+
+
+<ng-template #userUpdateConfirmation>
+  <div class="modal-content" *ngIf="ShowExistingMappingDatatoList.length==0">  
+    <div class="modal-body">    
+      <div class="row mt-3 justify-content-center align-items-center">
+        <img src="assets/images/icons/Warning _TTS.svg" height="50px" alt="Warning" />
+      </div>     
+      <div class="row mt-3 " style="font-weight: 600; font-size: 14px; color: #3f4143;">
+        <span class="" style="margin-left: 30%;margin-right: 20%;">         
+           Do you want to Update the user?
+        </span>          
+      </div>
+      <div class="d-flex mt-3 justify-content-center gap-4">
+        <button style="width: 20%; background: #1f36c7" type="button" class="btn btn-primary" (click)="submitApiCallUpdateUser();">
+          Confirm
+        </button>
+        <button style="width: 20%; background: #1f36c7" type="button" class="btn btn-primary" (click)="close1();">
+          Dismiss
+        </button>
+      </div>
+    </div>
+  </div>
+  <div class="modal-content" *ngIf="ShowExistingMappingDatatoList.length>0">       
+    <div class="modal-body">
+      <div class="row justify-content-center align-items-center">
+          <img src="assets/images/icons/Warning _TTS.svg" height="50px" alt="Warning">
+      </div>
+      <div class="row mt-3 justify-content-center align-items-center" style="font-size: 16px; font-weight: 900;text-align: center;">
+       Mapping already exists
+      </div>       
+      <div class="mt-3 row justify-content-center" style=" margin-left: 15%; " >
+        <!-- <div *ngFor="let col of existingMappingDisplayedName" class="col" style="font-size: 14px;font-weight: 700;">
+          {{ existingMappingColumnsName[col] }}
+        </div> -->
+        <div class="col" style="font-size: 14px;font-weight: 700;">
+          User Name
+        </div>
+        <!-- <div class="col" style="font-size: 14px;font-weight: 700;">
+          Role
+        </div> -->
+        <div class="col" style="font-size: 14px;font-weight: 700;margin-left: 15px;">
+          Account
+        </div>
+        <div class="col" style="font-size: 14px;font-weight: 700;margin-right: 15px;">
+          Small C
+        </div>
+      </div>
+      <div style="max-height: 200px !important; overflow-y: auto !important; overflow-x: hidden !important;">
+
+        <ng-container *ngFor="let item of ShowExistingMappingDatatoList">
+          <div class="row justify-content-center" style=" margin-left: 15%; ">
+             <!-- <div *ngFor="let col of displayedColumns" class="col">
+              {{ item[col] }}
+            </div> -->
+            <div class="col">
+              {{item.username}}
+            </div>
+            <!-- <div class="col">
+              {{item.role_name}}
+            </div> -->
+            <div class="col">
+              {{item.customer_name}}
+            </div>
+            <div class="col">
+              {{item.sub_category_desc}}
+            </div>            
+          </div>
+        </ng-container>
+      </div>
+      <div class="d-flex mt-3 justify-content-center gap-4">          
+        <button style="width: 27%; background: #1f36c7;" type="button" class="btn btn-primary" (click)="close1();updateUserPopupOpen()">
+          Modify mapping
+        </button>
+        <button style="width: 27%; background: #1f36c7;" type="button" class="btn btn-primary" (click)="this.isHoldonExisingData = false;close1();">
+          Dismiss
+        </button>
+      </div>
+    </div>
+  </div>
+</ng-template>
+
+
+
+
+  
+  
+  
+
+  

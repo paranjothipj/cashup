@@ -1,0 +1,106 @@
+.header {
+  display: flex;
+  justify-content: flex-end;
+}
+table {
+  width: 100%;
+  border-spacing: 0 10px;
+  font-family: 'aptos-normal';
+}
+
+.mat-header-cell {
+  font-weight: bold;
+  background-color: #f1f1f1;
+  padding: 8px;
+  border-bottom: 1px solid #ddd;
+}
+
+.header-cell {
+  background-color: #E9EBF2;
+  color: #000;
+  text-align: center;
+}
+
+.sub-header {
+  font-size: 12px;
+  color: #666;
+}
+
+.element-row td {
+  border-top: none;
+  padding: 0;
+}
+.over-budget-text {
+  color: red;
+}
+
+.within-budget-text {
+  color: green;
+}
+
+.mat-elevation-z8 {
+  box-shadow: 0 3px 5px -1px rgba(0, 0, 0, 0.2), 0 6px 10px 0 rgba(0, 0, 0, 0.14), 0 1px 18px 0 rgba(0, 0, 0, 0.12);
+}
+
+.minimizeTable {
+  width: 50%; /* Adjust this value as needed */
+  margin: auto; /* Center the table */
+  max-width: 200px
+}
+.center-align {
+  text-align: center;
+}
+.badge {
+  display: inline-block;
+  padding: 0.5em 1em;
+  border-radius: 0.25em;
+  text-align: center;
+  font-size: 0.875em;
+  font-weight: 600;
+  cursor: pointer;
+  color: white;
+}
+
+.over-budget {
+  background-color: red;
+  color: white;
+
+}
+
+.within-budget {
+  background-color: green;
+  color: white;
+
+}
+.minimizeTable .center-align {
+  text-align: center;
+}
+
+.badge-minimize {
+  padding: 0.25em 0.5em;
+  border-radius: 0.25em;
+  display: inline-block;
+}
+
+.element-row {
+  background-color: white;
+  border-radius: 8px;
+  box-shadow: rgba(60, 64, 67, 0.3) 0px 1px 2px 0px, rgba(60, 64, 67, 0.15) 0px 1px 3px 1px;
+}
+.mdc-data-table__row:last-child .mat-mdc-cell {
+  border-bottom: 1px solid #ddd;
+}
+.table-container {
+  overflow-y: auto;
+}
+.header button:nth-child(2) {
+  margin-top: -6px; /* Adjust the value as needed */
+}
+mat-icon {
+  color: #1F36C7
+}
+
+.sub-table-row:not(:last-child) {
+  border-bottom: 1px solid #e0e0e0; /* Light grey color for the horizontal line */
+}
+

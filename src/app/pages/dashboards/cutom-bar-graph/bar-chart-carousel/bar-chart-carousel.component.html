@@ -1,0 +1,30 @@
+<div class="container">
+    <ngx-slick-carousel #slickModal="slick-carousel" class="carousel" [config]="slideConfig">
+      <div ngxSlickItem *ngFor="let slide of slides" class="slide">
+        <div id="chart">
+          <apx-chart
+            [series]="chartOptions.series"
+            [chart]="chartOptions.chart"
+            [xaxis]="chartOptions.xaxis"
+            [yaxis]="chartOptions.yaxis"
+            [stroke]="chartOptions.stroke"
+            [fill]="chartOptions.fill"
+            [dataLabels]="chartOptions.dataLabels"
+            [markers]="chartOptions.markers"
+            [colors]="chartOptions.colors"
+            [title]="chartOptions.title"
+            [tooltip]="chartOptions.tooltip"
+          ></apx-chart>
+        </div>
+      </div>
+    </ngx-slick-carousel>
+    <div class="carousel-indicators">
+      <ng-container *ngFor="let slide of slides; let i = index">
+        <span
+          [ngClass]="{ 'active': i === currentSlide }"
+          (click)="slickModal.slickGoTo(i)"
+        ></span>
+      </ng-container>
+    </div>
+  </div>
+  

@@ -1,0 +1,54 @@
+
+<div class="container-fluid" *ngIf="statuses">
+    <div class="row">
+        <div class="col-4">
+            <div echarts [options]="optionBHP" class="echart" style="height: 300px !important;"></div>
+        </div>
+        <div class="col-4">
+            <div echarts [options]="optionNBHP" class="echart" style="height: 300px !important;"></div>
+        </div>
+        <div class="col-4">
+            <div echarts [options]="optionALL" class="echart" style="height: 300px !important;"></div>
+        </div>
+    </div>
+    
+    <!-- <div echarts [options]="option" class="echart"></div>
+    <div echarts [options]="option" class="echart"></div> -->
+
+    
+        
+        
+
+    <div class="dashboard-container">
+        <div class="row" style="width: 100%;">
+          <div class="col-12">
+            <div class="status-indicators">
+              <div class="indicator" *ngFor="let status of statuses" [ngClass]="status.color">
+                {{ status.text }}
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="row" style="width: 100%;">
+          <div class="col-6">
+            <div echarts [options]="optionLine" class="echart bar-chart"></div>
+          </div>
+          <div class="col-6">
+            <div class="notifications">
+              <div class="notification" *ngFor="let notification of notifications">
+                <span class="bullet" [ngClass]="notification.color"></span>
+                {{ notification.text }}
+                <a href="#">View</a>
+              </div>
+            </div>
+          </div>
+        </div>       
+        
+        
+        
+      </div>
+      
+      
+      
+      
+</div>

@@ -1,0 +1,298 @@
+.dashboard-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 20px;
+  
+    .gauges {
+      display: flex;
+      justify-content: space-around;
+      width: 100%;
+  
+      .gauge {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+      }
+    }
+  
+    .status-indicators {
+      display: flex;
+      justify-content: space-around;
+      width: 100%;
+      margin: 20px 0;
+  
+      .indicator {
+        padding: 10px 20px;
+        border-radius: 20px;
+        color: white;
+        font-weight: bold;
+      }
+  
+      .green {
+        background-color: green;
+      }
+  
+      .red {
+        background-color: red;
+      }
+  
+      .orange {
+        background-color: orange;
+      }
+    }
+  
+    .charts-notifications {
+      display: flex;
+      justify-content: space-around;
+      width: 100%;
+  
+      .chart-container {
+        width: 60%;
+      }
+  
+      .notifications {
+        width: 35%;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+  
+        .notification {
+          display: flex;
+          align-items: center;
+          margin-bottom: 10px;
+  
+          .bullet {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            margin-right: 10px;
+          }
+  
+          .blue {
+            background-color: blue;
+          }
+  
+          .yellow {
+            background-color: yellow;
+          }
+  
+          .green {
+            background-color: green;
+          }
+  
+          a {
+            margin-left: auto;
+            color: #3f51b5;
+            text-decoration: none;
+            font-weight: bold;
+          }
+        }
+      }
+    }
+  }
+  
+
+
+
+  // Horizontal Scrollable
+  /* scrollable-list.component.css */
+.scroll-container {
+  display: flex;
+  overflow-x: auto;
+  white-space: nowrap;
+  padding: 10px;
+}
+
+.item {
+  display: inline-block;
+  text-align: center;
+  min-width: 110px;
+  height: 130px;
+  margin: 0 10px;
+  padding: 10px;
+  box-shadow: rgba(60, 64, 67, 0.3) 0px 1px 2px 0px, rgba(60, 64, 67, 0.15) 0px 1px 3px 1px;
+  border-radius: 8px;
+  white-space: normal; /* Allow text to wrap */
+  word-wrap: break-word; /* Ensure long words break */
+}
+
+.status-dot {
+  width: 35px;
+  height: 35px;
+  border-radius: 50%;
+  margin: 0 auto;
+}
+
+.status-dot.green {
+  background-color: green;
+}
+
+.status-dot.red {
+  background-color: red;
+}
+
+.status-dot.orange {
+  background-color: orange;
+}
+
+.text {
+  margin-top: 10px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+
+button {
+  margin: 0 10px;
+}
+
+// Notification
+
+/* notification-list.component.css */
+.notification-container {
+  width: 100%;
+  max-width: 600px;
+  margin: 20px auto;
+  padding: 20px;
+  border: 0.5px solid blue; 
+  border-radius: 8px;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+}
+
+.notification-container h2 {
+  text-align: center;
+  margin-bottom: 20px;
+  font-size: 1.5em;
+  color: #333;
+}
+
+.notification-item {
+  display: flex;
+  align-items: center;
+  padding: 10px;
+  border: 1px solid #e0e0e0;
+  border-radius: 8px;
+  margin-bottom: 10px;
+  background-color: #fff;
+}
+
+.status-bar {
+  width: 5px;
+  height: 50px;
+  margin-right: 10px;
+  border-radius: 4px;
+}
+
+.status-bar.blue {
+  background-color: blue;
+}
+
+.status-bar.yellow {
+  background-color: yellow;
+}
+
+.status-bar.green {
+  background-color: green;
+}
+
+.content {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+}
+
+.content p {
+  margin: 0;
+  font-size: 1em;
+  color: #333;
+}
+
+.content a {
+  color: blue;
+  text-decoration: none;
+  font-weight: bold;
+}
+
+.content a:hover {
+  text-decoration: underline;
+}
+/* Custom scrollbar styles */
+.scroll-container::-webkit-scrollbar {
+  height: 5px; /* Set height for horizontal scrollbar */
+}
+
+.scroll-container::-webkit-scrollbar-track {
+  background: #f1f1f1; /* Track color */
+  border-radius: 10px;
+}
+
+.scroll-container::-webkit-scrollbar-thumb {
+  background: rgb(144, 144, 232); /* Scrollbar thumb color */
+  border-radius: 10px;
+}
+
+.scroll-container::-webkit-scrollbar-thumb:hover {
+  background: rgb(191, 191, 249); /* Thumb color on hover */
+}
+/* Firefox scrollbar styles */
+.scroll-container {
+  scrollbar-width: thin; /* Set scrollbar width */
+  scrollbar-color: rgb(196, 196, 241) #f1f1f1; /* Thumb and track color */
+}
+
+.scroll-container-wrapper {
+  display: flex;
+  align-items: center;
+  border: 0.5px solid blue; /* Changed border color to blue */
+  padding: 5px; /* Increased padding */
+  margin-left: 12px !important; /* Remove left margin */
+  margin-right: 12px !important; /* Remove right margin */
+  border-radius: 5px;
+  overflow-y: hidden;
+}
+
+.scroll-button {
+  border: none !important;
+  background-color: white;
+  position: absolute !important;
+  transform: translateY(-50%);
+  z-index: 2 !important;
+}
+
+.scroll-button img {
+  border-radius: 10px;
+}
+
+.scroll-button.left {
+  left: auto;
+  margin-left: -25px;
+
+}
+
+.scroll-button.right {
+  right: 5px;
+}
+
+.scroll-button {
+  background: none;
+  border: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+}
+.scroll-button.left {
+  margin-right: 10px;
+}
+
+.scroll-button.right {
+  margin-left: 10px;
+}
+
+.scroll-button img {
+  width: 24px;
+  height: 24px;
+}
+
+

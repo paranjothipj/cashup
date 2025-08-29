@@ -1,0 +1,134 @@
+<div class="container-fluid p-0">
+    <div class="row g-0">
+
+        <div class="col-xl-8" style="border-right: 1px solid #ccc; ">
+            <div class=" pt-lg-5 p-4">
+                <div class="w-100">
+                    <div class=""></div>
+                    <div class="d-flex h-100 flex-column">
+
+                        <div class="p-4 mt-auto">
+                            <div class="row justify-content-center">
+                                <div class="col-lg-12" style="padding-left: 20px;color:#656769">
+                                    <h1>Welcome to TTS</h1>
+                                        <h4>Trade Term Structure</h4>
+                                        <p>Here, we believe that building a strong professional network begins with your participation.</p>
+                                </div>
+                                <div class="col-lg-7">
+                                    <div class="text-center">
+                                        <div dir="ltr">
+                                            <ngx-slick-carousel dir="ltr" class="owl-theme auth-review-carousel"
+                                                [config]="slideConfig">
+                                                <div class="item" ngxSlickItem>
+                                                    <div class="py-3">
+                                                        <img src="assets/images/clients/1.svg" alt="Slide 1"
+                                                            class="d-block w-100">
+                                                    </div>
+                                                </div>
+                                                <div class="item" ngxSlickItem>
+                                                    <div class="py-3">
+                                                        <img src="assets/images/clients/TTS_3_INF.svg" alt="Slide 2"
+                                                            class="d-block w-100">
+                                                    </div>
+                                                </div>
+                                                <div class="item" ngxSlickItem>
+                                                    <div class="py-3">
+                                                        <img src="assets/images/clients/3.svg" alt="Slide 3"
+                                                            class="d-block w-100">
+                                                    </div>
+                                                </div>
+                                            </ngx-slick-carousel>
+                                        </div>
+
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- end col -->
+        <!-- <span class="vertical-line"></span> -->
+
+        <div class="col-xl-4">
+            <div class="auth-full-page-content p-md-5 p-4">
+                <div class="w-100">
+
+                    <div class="d-flex flex-column h-100 margin-top-25">
+                        <div class=" align-middle justify-content-center text-center row">
+                            <div class="col-3">
+                                <a routerLink="/" class="d-block auth-logo">
+                                    <img src="assets/uicons/unilever_logo.png" alt="" height="100"> 
+                                </a>
+                            </div>
+                            <div class="col-6">
+                                <a routerLink="/" class="d-block auth-logo">
+                                    <img src="assets/images/logo-light.svg" alt="" height="90" class="auth-logo-dark">                                   
+                                </a>
+                            </div>                            
+                        </div>
+                        <div class="my-5">
+                            <div class="text-center">
+                                <h4 style="color: black;padding-bottom: 18px;" class="text-primary">Enter the OTP</h4>
+                                <p style="color: #6B6262;margin-bottom: 0.3rem;" class="text-muted">6 Digit verification code has been sent to</p>
+                                <p style="color: #6B6262;">Email ID {{emailid}}</p>
+                            </div>
+
+                            <div class="mt-2">
+                                <form [formGroup]="otpForm" (ngSubmit)="onSubmit()">
+                                    <!-- new code for otp  -->
+                                        <!-- <div *ngIf="errorMessage" class="alert alert-danger">
+                                        {{ errorMessage }}
+                                      </div> -->
+                                      <div formArrayName="otp" class="otp-container">
+                                      <div class="form-group otp-inputs">
+                                        <div *ngFor="let control of otpControl; let i = index">
+                                          <input
+                                            type="text"
+                                            maxlength="1"
+                                            class="form-control"
+                                            style="height: 40px;"
+                                            [formControlName]="i"
+                                            (keyup)="onKeyUp($event, i)"
+                                            id="otp-{{i}}"
+                                          />
+                                          
+                                          <div *ngIf="submitted && control.invalid" class="invalid-feedback">
+                                            <!-- <div *ngIf="control.errors.required">Required</div> -->
+                                            <!-- <div *ngIf="control.errors.pattern">Invalid</div> -->
+                                          </div>
+                                        </div>
+                                      </div>
+                                    </div>
+                                    <div *ngIf="isError" class="" style="color: #FF2828;font-weight: 600;padding-top: 10px;">
+                                        <img style="padding-right: 5px;" src="../../../../assets/images/icons/invalid_otp.svg" />
+                                        {{errorMessageA}}
+                                    </div>
+
+                                      <div style="margin-top: 3rem;margin-bottom: 1rem;" class="text-center">
+                                        <div *ngIf="countdown > 0" class="text-center mt-3">
+                                            Resend OTP in: {{ countdown }} sec
+                                        </div>
+                                        <span class="clickable-span" *ngIf="countdown === 0" (click)="resendOtp()"><u>Resend OTP</u></span>
+                                        <!-- <a href="" *ngIf="countdown === 0" (click)="resendOtp()"><u>Resend OTP</u></a> -->
+                                    </div> 
+                                      <button class="btn btn-primary btn-block mt-3" type="submit" [disabled]="otpForm.invalid">
+                                        Verify OTP
+                                      </button>
+
+
+                                </form>
+
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- end col -->
+    </div>
+    <!-- end row -->
+</div>
+<!-- end container-fluid -->

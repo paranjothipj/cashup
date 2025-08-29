@@ -1,0 +1,785 @@
+<div class="page-header-val-laks">
+  <!-- <span *ngIf="enableRevision" class="dot"></span> -->
+  <!-- <span *ngIf="enableRevision">Revision timelines active</span> -->
+  <span *ngIf="summaryData && summaryData.data.length>0">
+    <h3 class="budget"> (Value in lakhs) </h3>
+  </span>
+</div>
+
+<div style="border-radius: 8px; padding: 8px">
+  <div>
+    <div *ngIf="summaryData?.filteredData?.length > 0" class="table-container" #tableContainer style="
+      margin-bottom: 10px;
+      margin-top: 10px;
+      padding: 10px;
+      border: 1px solid #e9efeb;
+      border-radius: 8px;
+      margin-top: 6px;
+    ">
+      <table mat-table [dataSource]="summaryData" style="border-collapse: collapse"
+        class="full-width-table mat-elevation-z8" matSort>
+        <ng-container [matColumnDef]="column" *ngFor="let column of summarydisplayedColumns">
+          <th mat-header-cell *matHeaderCellDef>
+            {{ summaryColumns[column] }}
+            <ng-container *ngIf="['m1_budget', 'm2_budget', 'm3_budget'].includes(column)">
+              <img style="height: 12px; width: 12px; margin-left: 4px;" src="assets/uicons/info_blue.svg"
+                matTooltip="Revised budget as per DP revision, CV change and CSP BU changes" matTooltipPosition="above" />
+            </ng-container>
+            <ng-container *ngIf="['rev_tts_m1', 'rev_tts_m2', 'rev_tts_m3'].includes(column)">
+              <img style="height: 12px; width: 12px; margin-left: 4px;" src="assets/uicons/info_blue.svg"
+                matTooltip="TTS% fixed for any CV and DP revision" matTooltipPosition="above" />
+            </ng-container>
+          </th>
+          <td mat-cell *matCellDef="let element"  [ngClass]="'mat-column-' + column" >
+            <!-- <span [ngClass]="{'red-border': column === 'rev_tts_qtr' && parseFloat((element[column] || '').toString().replace('%', '')) >= 100 -->
+            <span [ngStyle]="getReviseTTSborder(column,element[column])" >{{ (element[column]) }} </span>
+          </td>
+          <!-- <span *ngIf="column=='rev_tts_qtr'" style="border:2px solid red;">{{ (element[column]) }}1111</span> -->
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="summarydisplayedColumns; sticky: true"></tr>
+        <tr mat-row *matRowDef="let row; columns: summarydisplayedColumns"
+          [ngClass]="{ 'highlight-row': row.bhp_type === 'ALL' }"></tr>
+        <tr class="mat-row" *matNoDataRow>
+          <td class="mat-cell" colspan="8">
+            No data matching the filter "{{ input?.value }}"
+          </td>
+        </tr>
+      </table>
+     
+    </div>
+    <!-- Save button positioned to the right -->
+    <div *ngIf="summaryData?.filteredData?.length > 0 && CanCreate === 1" class="save-button-container"
+      style="position: sticky; right: 0; margin-top: 10px; display: flex; justify-content: flex-end;column-gap: 20px;">
+      <button [disabled]="!enable_reset_btn" 
+      [ngStyle]="{
+        'opacity': enable_reset_btn ? '1' : '0.5',
+        'width': '100px',
+        'background-color': '#1F36C7'
+    }"
+    type="button"
+    (click)="resetRevisedData()"
+        class="btn btn-primary" >
+        Reset 
+        <img style="height: 18px; width: 18px; margin-left: 4px;" src="assets/uicons/info_white.svg"
+        matTooltip="Revert back to budget approved previously" matTooltipPosition="below" />
+      </button>
+      <button [disabled]="!enableSaveButton" 
+      [ngStyle]="{
+        'opacity': enableSaveButton ? '1' : '0.5',
+        'width': '100px',
+        'background-color': '#1F36C7'
+    }"
+    type="button"
+        class="btn btn-primary" (click)="openSaveDataTemplate()">
+        Save
+      </button>
+    </div>
+  </div>
+
+
+
+  <div *ngIf="detailData?.length > 0"  style="
+      padding: 10px;
+      border: 1px solid #e9efeb;
+      border-radius: 8px;
+      margin-top: 6px;
+    ">
+    <div class="row mb-2" >
+      <div class="col-12">
+        <div class="row d-flex justify-content-end" style="padding-top: 12px;">
+          <div class="col-2" style="text-align: end;">
+            <button *ngIf="(filterByBHPType || filterByAccount || filterByBuSegment || filterBySmallC)" type="button"
+              class="btn clearbtn" (click)="removeFilter()">
+              Clear Filter
+            </button>
+          </div>
+          @if( userRoleId !='2') {
+            <div class="col-2" >
+              <select style="color: #1f36c7" class="form-select select" name="selectedAccount" id="selectedAccount"
+                [(ngModel)]="selectedAccount" (change)="applyFilter2('account', $event.target.value)">
+                <option [disabled]="true" value="Select Account" selected="selected">
+                  Select Account
+                </option>
+                <ng-container *ngFor="let account of accounts">
+                  <option [value]="account">{{ account }}</option>
+                </ng-container>
+              </select>
+            </div>
+          }
+          @else{
+            <!-- <div class="col-2">
+              </div> -->
+          }
+         
+          <div class="col-2">
+            <select style="color: #1f36c7" class="form-select select" name="selectedSmallC" id="selectedSmallC"
+              [(ngModel)]="selectedSmallC" (change)="applyFilter2('smallC', $event.target.value)">
+              <option [disabled]="true" value="Select Small C" selected="selected">
+                Small C
+              </option>
+              <ng-container *ngFor="let smallc of smallC">
+                <option [value]="smallc">{{ smallc }}</option>
+              </ng-container>
+            </select>
+          </div>
+          <div class="col-2">
+            <select style="color: #1f36c7" class="form-select select" [(ngModel)]="selectedBhp"
+              (change)="applyFilter2('bhp', $event.target.value)">
+              <option [disabled]="true" value="BHP tag" selected="selected">
+                BHP tag
+              </option>
+              <ng-container *ngFor="let bhp of bhps">
+                <option [value]="bhp">{{ bhp }}</option>
+              </ng-container>
+            </select>
+          </div>
+          <div class="col-1" style="margin-left: -17px">
+            <img src="/assets/uicons/export_report.svg" (click)="exportToCsv()"
+              style="height: 40px; width: 50px; padding-top: 2px; border: none" class="btn" />
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div *ngIf="detailData?.length > 0" class="table-container" #tableContainer>
+      <table mat-table  [dataSource]="detailData" style="border-collapse: collapse"
+        class="full-width-table mat-elevation-z8" matSort>
+        <ng-container [matColumnDef]="column" *ngFor="let column of detaileddisplayedColumns">
+          <th mat-header-cell *matHeaderCellDef class="sticky-header">
+            {{ detailColumns[column] }}
+            <ng-container *ngIf="['m1_budget', 'm2_budget', 'm3_budget'].includes(column)">
+              <img style="height: 12px; width: 12px; margin-left: 4px;" src="assets/uicons/info_blue.svg"
+                matTooltip="Enter complete figures i.e. 1 lakhs as 100000" matTooltipPosition="above" />
+            </ng-container>
+          </th>
+          <td mat-cell *matCellDef="let element" [ngClass]="getCellClass(column)">
+            <ng-container *ngIf="isInputEnabled(element, column); else displayValue">
+              <input style="padding: 0px 5px 2px 5px; border: 1px solid blue;text-align: right;" min="0" type="text"
+                (keydown)="checkNumisFloat($event)" (paste)="checkPaste($event)" (keydown.enter)="onEnterPress(element, column, $event); $event.target.blur();" (focus)="removepipe(element,column);element.originalValue = element[column]"
+                [(ngModel)]="element[column]" 
+               
+                [ngModel]="applyPipe(element[column],element,column)"
+                (input)="removeInvalidChars($event)" class="form-control" (wheel)="onWheel($event)"  title=""  />
+            <!-- [ngModel]="usePipe ? (element[column] | twoDecimal) : element[column]" -->
+                <!-- <input [ngStyle]="{
+                  'border': (column === 'm1_budget' && element.m1BorderClass === 'red-border') ||
+                            (column === 'm2_budget' && element.m2BorderClass === 'red-border') ||
+                            (column === 'm3_budget' && element.m3BorderClass === 'red-border') 
+                            ? '2px solid red' 
+                            : '1px solid blue' }"
+                  style="padding: 0px 5px 2px 5px; border: 1px solid blue;text-align: right;" min="0" type="text"
+                  (keydown)="checkNumisFloat($event)" (paste)="checkPaste($event)" (keydown.enter)="onEnterPress(element, column, $event); $event.target.blur();" (focus)="element.originalValue = element[column]"
+                  [(ngModel)]="element[column]" (input)="removeInvalidChars($event)" class="form-control" (wheel)="onWheel($event)"  title=""  /> -->
+              </ng-container>
+            <!--  -->
+            <ng-template #displayValue>
+              <!-- <span [ngStyle]="{
+                'color': (column === 'rev_tts_m1' && element.m1BorderClass === 'red-border') ||
+                          (column === 'rev_tts_m2' && element.m2BorderClass === 'red-border') ||
+                          (column === 'rev_tts_m3' && element.m3BorderClass === 'red-border') 
+                          ? 'red' 
+                          : 'black' 
+              }">
+                {{ element[column] }} 
+              </span> -->
+              <span *ngIf="column=='rev_tts_qtr'|| column =='rev_tts_m1'||column=='rev_tts_m2'||column=='rev_tts_m3'||column=='rev_tts_qtr'">
+                {{ getconverteredValue(column,element[column] )}}
+                <!-- -- {{column}} -->
+              </span>
+              <span *ngIf="column!='rev_tts_qtr'&& column !='rev_tts_m1'&&column!='rev_tts_m2'&&column!='rev_tts_m3'&&column!='rev_tts_qtr'">
+                {{ getTwoDecimal(column,element[column]) }}
+
+                <!-- -- {{column}} -->
+              </span>
+
+            </ng-template>
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="detaileddisplayedColumns; sticky: true"></tr>
+        <tr mat-row *matRowDef="let row; columns: detaileddisplayedColumns"
+          [ngClass]="{ 'highlight-row': row.bhp_type === 'ALL' }"></tr>
+        <tr class="mat-row" *matNoDataRow>
+          <td *ngIf="detailData?.length === 0"  class="mat-cell" colspan="8">
+            No data matching the filter "{{ input?.value }}"
+          </td>
+        </tr>
+      </table>
+    </div>
+  </div>
+
+  <div *ngIf="isReviseBudget" class="full-screen-container">
+    <div class="row centered-content">
+      <div class="col-12">
+        <label class="no-rords">No revision done for this month</label>
+        <button *ngIf="isUploadEnabled" [disabled]="!enableRevision" (click)="this.getCVRevisionDecreasedAccountsInfo(data)"
+          style="background: #1f36c7 !important; width: 40%; margin-top: 2%" mat-raised-button class="btn btn-primary"
+          type="button">
+          Revise Budget
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+<div *ngIf="isLoading" class="overlay">
+  <img src="assets/images/loadinggif/LoadingGIF.gif" alt="Loading..." class="loading-gif" />
+</div>
+
+<!-- pop up for upload file  -->
+<ng-template #templateforAddBudget>
+  <div class="modal-header">
+    <label class="modal-title pull-left" style="font-size: 15px !important; font-weight: 600 !important">
+      Upload Budget File
+    </label>
+    <span (click)="close1()">
+      <i class="bx bx-x" style="font-size: 20px; cursor: pointer"></i>
+    </span>
+  </div>
+  <div class="modal-body">
+    <div class="row p-2">
+      <div class="col">
+        <label>Select Quarter</label>
+      </div>
+      <div class="col d-flex justify-content-end">
+        <label style="margin-right: 2%">{{ uploadableQuarter }}</label>
+        <input style="margin-bottom: 4% !important" type="radio" checked />
+      </div>
+    </div>
+    <div class="row p-2">
+      <div class="col">
+        <label>Select Month</label>
+      </div>
+      <div class="col d-flex justify-content-end">
+        <label style="margin-right: 2%">{{ uploadableMonths }}</label>
+        <input style="margin-bottom: 4% !important" type="radio" checked />
+      </div>
+      <div>
+        <input value="Upload file" style="
+            width: 100%;
+            border: 1px dotted;
+            border-radius: 4px;
+            padding: 1%;
+          " type="file" accept=".csv" (change)="onFileSelected($event)" />
+        <span style="
+            position: absolute;
+            top: 55%;
+            right: 6%;
+            transform: translateY(-50%);
+          ">
+          <li class="bx bx-upload" style="font-size: 23px"></li>
+        </span>
+        <span style="display: none; background: white !important">
+          <a href="assets/files/MRP_download.csv">
+            <input class="p-1 mt-2 btn btn-primary unicolor" style="
+                border: 1px dotted;
+                border-radius: 4px;
+                width: 100%;
+                text-decoration: underline;
+              " type="button" value="Click here to download error file" />
+          </a>
+        </span>
+      </div>
+    </div>
+  </div>
+  <div class="modal-footer">
+    <div>
+      <span style="display: flex; justify-content: center; color: #ff2828">{{
+        errorMessage
+        }}</span>
+    </div>
+    <button type="button" class="btn btn-primary" style="width: 25%; background: #1f36c7"
+      (click)="close1(); clearError()">
+      Cancel
+    </button>
+    <button [disabled]="!bhpfileselected || showerrorMessage" type="button" class="btn btn-primary"
+      style="width: 25%; background: #1f36c7" (click)="uploadFile()">
+      Submit
+    </button>
+  </div>
+</ng-template>
+
+<ng-template #budgetfileuploadSuccessfully>
+  <div class="modal-content">
+    <div class="modal-header">
+      <h4 style="visibility: hidden" class="modal-title pull-left"></h4>
+      <span (click)="modalRef.hide()">
+        <i class="bx bx-x" style="font-size: 20px; cursor: pointer"></i>
+      </span>
+    </div>
+    <div class="modal-body">
+      <div class="row mt-3 justify-content-center align-items-center">
+        <img src="assets/images/icons/Sucess.svg" height="50px" alt="Success" />
+      </div>
+      <div class="row mt-3 justify-content-center" style="font-weight: bold">
+        Your file is uploaded successfully
+      </div>
+      <div class="row mt-3 justify-content-center" style="font-size: 11px; font-weight: bold">
+        Basepacks approved: {{ totalCount }}/{{ totalCount }}
+      </div>
+      <div class="d-flex mt-3 justify-content-center gap-4">
+        <button style="width: 20%; background: #1f36c7" type="button" class="btn btn-primary"
+          (click)="modalRef.hide(); goTobudgetworking()">
+          Ok
+        </button>
+      </div>
+    </div>
+  </div>
+</ng-template>
+
+<!-- All the simple error's handle by this popup  -->
+<ng-template #simpleErrorModal>
+  <div class="modal-content">
+    <div class="modal-header">
+      <h4 style="visibility: hidden" class="modal-title pull-left"></h4>
+      <span (click)="modalRef.hide()">
+        <i class="bx bx-x" style="font-size: 20px; cursor: pointer"></i>
+      </span>
+    </div>
+    <div class="modal-body" style="padding-top: 0px">
+      <div class="row mt-3 justify-content-center align-items-center">
+        <img src="assets/images/icons/Warning _TTS.svg" height="50px" alt="Warning" />
+      </div>
+      <div class="row mt-3 justify-content-center" style="font-weight: bold">
+        {{ simpleerrorMessage }}
+      </div>
+      <div class="d-flex mt-3 justify-content-center gap-4">
+        <button style="width: 20%; background: #1f36c7" type="button" class="btn btn-primary" (click)="modalRef.hide()">
+          Ok
+        </button>
+      </div>
+    </div>
+  </div>
+</ng-template>
+
+<ng-template #saveButtonTemplate>
+  <div class="modal-content">
+    <div class="modal-header">
+      <h4 style="visibility: hidden" class="modal-title pull-left"></h4>
+      <span (click)="modalRef.hide()">
+        <i class="bx bx-x" style="font-size: 20px; cursor: pointer"></i>
+      </span>
+    </div>
+    <div class="modal-body" style="padding-top: 0px">
+      <div class="row mt-3 justify-content-center align-items-center">
+        <img src="assets/images/icons/Warning _TTS.svg" height="50px" alt="Warning" />
+      </div>
+      <div class="row mt-3 justify-content-center" style="font-weight: bold">
+        You are revising budget for
+        {{this.uploadableMonths[0]}}
+      </div>
+      <div class="d-flex mt-3 justify-content-center gap-4">
+        <button style="width: 20%; background: #1f36c7" type="button" class="btn btn-primary"
+          (click)="saveRevisedBudgetData()">
+          Confirm
+        </button>
+        <button style="width: 20%; background: #1f36c7" type="button" class="btn btn-primary" (click)="modalRef.hide()">
+          Dismiss
+        </button>
+      </div>
+    </div>
+  </div>
+</ng-template>
+
+<ng-template #budgetSavedSuccessfully>
+  <div class="modal-content">
+    <!-- <div class="modal-header">
+      <h4 style="visibility: hidden" class="modal-title pull-left"></h4>
+      <span (click)="modalRef.hide()">
+        <i class="bx bx-x" style="font-size: 20px; cursor: pointer"></i>
+      </span>
+    </div> -->
+    <div class="modal-body">
+      <div class="row mt-0 justify-content-center align-items-center">
+        <img src="assets/images/icons/Sucess.svg" height="50px" alt="Success" />
+      </div>
+      <div class="row mt-3 justify-content-center" style="font-weight: 600; font-size: 20px; color: #3f4143;">
+        You have saved the revised budget 
+      </div>
+      <div class="row mt-3 justify-content-center" style="font-size: 14px; font-weight: bold">
+        Month : {{this.uploadableMonths[0]}}
+      </div>
+      <div class="row mt-3 justify-content-center" style="font-weight: 600; font-size: 12px; color: #3f4143;">
+        <span class="d-flex justify-content-center">
+          <img matTooltip="Once promo quantity is signed off, the revised budget will be sent for catcomm approval, if it exceeds Qtr TTS%" height="22px" style="padding-right: 1%;position: relative; z-index: 999;"
+            src="assets/uicons/info_blue.svg" alt="info">
+            Budget is now available for any promo modification to be done.
+        </span>
+        <span class="d-flex justify-content-center">You can revise the budget further if required</span>
+      </div>
+      <div class="d-flex mt-3 justify-content-center gap-4">
+        <button style="width: 20%; background: #1f36c7" type="button" class="btn btn-primary" (click)="close();getBudgetRevisionQTRdata(data)">
+          Ok
+        </button>
+        <button style="width: 20%; background: #1f36c7" type="button" class="btn btn-primary"
+          (click)="close(); goToPromoQTYGrid()">
+          Modify Promos
+        </button>
+        <button style="width: 25%; background: #1f36c7" type="button" class="btn btn-primary"
+        (click)="close(); goToNewPromo()">
+        Add New Promo
+      </button>
+      </div>
+    </div>
+  </div>
+</ng-template>
+
+<!-- handel error 201 provide line to user to download the file  -->
+<ng-template #handelError>
+  <div class="modal-content">
+    <div class="modal-header">
+      <h4 style="visibility: hidden" class="modal-title pull-left"></h4>
+      <span (click)="close1()">
+        <i class="bx bx-x" style="font-size: 20px; cursor: pointer"></i>
+      </span>
+    </div>
+    <div class="modal-body pt-0">
+      <div class="row mt-3 justify-content-center align-items-center">
+        <img src="assets/images/icons/Warning _TTS.svg" height="50px" alt="Warning" />
+      </div>
+      <div class="row mt-3 justify-content-center" style="font-weight: 600; font-size: 20px; color: #3f4143">
+        Uploaded file contains error.
+      </div>
+      <div class="row mt-3 justify-content-center" style="font-size: 16px; font-weight: 400; color: #3f4143">
+        Download the file with errors highlighted for every line item. <br />
+        <span style="
+            font-size: 16px;
+            color: #3f4143;
+            font-weight: 400;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+          ">
+          Kindly take relevant action and re-upload the file.
+        </span>
+      </div>
+      <div class="row mt-3 justify-content-center" style="font-size: 16px; font-weight: 600; color: #3f4143">
+        Number of lines with errors: {{ errorCount }}/{{ totalCount }}
+      </div>
+      <div class="d-flex mt-3 justify-content-center gap-4" style="margin-bottom: 6%">
+        <a [href]="errorFilelink">
+          <button style="background: #1f36c7; font-size: 16px" (click)="downloadSuccessToast()" type="button"
+            class="btn btn-primary">
+            <i class="bx bx-download" style="font-size: 20px"></i>
+            Download error file
+          </button>
+        </a>
+      </div>
+    </div>
+  </div>
+</ng-template>
+
+<ng-template #approvingcvRevisionDecrease>
+  <div class="modal-content">
+    <div class="modal-body">
+      <div class="row justify-content-center align-items-center">
+        <img src="assets/images/icons/Warning _TTS.svg" height="50px" alt="Warning">
+      </div>
+      <div *ngIf="matchBudget" class="row mt-3 justify-content-center"
+        style="font-weight: 600; font-size: 16px; color: #3f4143;">
+        <span class="d-flex justify-content-center">
+          <img matTooltip="If you are choosing to not match the budget then you will have to decrease the promos else any approved revision will be reverted." height="22px" style="padding-right: 1%;position: relative; z-index: 999;" src="assets/uicons/info_blue.svg"
+            alt="info">
+            You have approved CV decrease for the following accounts</span>
+        <span class="d-flex justify-content-center">Would you like to match Quarter Budgets.</span>
+      </div>
+      <div style="color: #f8352f; font-weight: 600; margin-top: 1%;">
+        <span class="d-flex justify-content-center" style="">Select accounts to match the budget</span>
+      </div>
+      <!-- Four columns with multi-selection checkboxes -->
+      <div class="table-responsive mt-3">
+        <cdk-virtual-scroll-viewport itemSize="50" class="table-responsive" style="height: 200px;">
+          <table class="table">
+            <thead class="sticky-header">
+              <tr>
+                <th style="width:30px">
+                  <input type="checkbox" [checked]="isAllSelected()" (change)="toggleAllAccounts($event)" />
+                </th>
+                <th>Account</th>
+                <th>Small C</th>
+                <th>BHP Tag</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *cdkVirtualFor="let data of CVRevsionDecreasedAccList">
+                <td>
+                  <input type="checkbox" [(ngModel)]="data.selected" (change)="onSelectionChange(data,$event)" />
+                </td>
+                <td>{{ data.account }}</td>
+                <td>{{ data.small_c }}</td>
+                <td>{{ data.bhp_tag }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </cdk-virtual-scroll-viewport>
+      </div>
+
+      <!-- Full Approve -->
+      <div class="d-flex mt-3 justify-content-center gap-4" style="margin-bottom: 6%;">
+        <button style="width: 30%; background: #1f36c7;" type="button" class="btn btn-primary" (click)="matchBudget()">
+          Match Budget
+        </button>
+        <button style="width: 30%; background: #1f36c7;" type="button" class="btn btn-primary"
+          (click)="continueWithRevision();close1()">
+          Continue with Revision
+        </button>
+      </div>
+    </div>
+  </div>
+</ng-template>
+
+<ng-template #confimrcvRevisionDecrease>
+  <div class="modal-content">
+    <div class="modal-body">
+      <div class="row justify-content-center align-items-center">
+        <img src="assets/images/icons/Warning _TTS.svg" height="50px" alt="Warning">
+      </div>
+      <div *ngIf="matchBudget" class="row mt-3 justify-content-center"
+        style="font-weight: 600; font-size: 16px; color: #3f4143;">
+        <span class="d-flex justify-content-center">
+          <img matTooltip="Any unselected combination of account and small c will require promo reduction mandatorily." height="22px" style="padding-right: 1%;position: relative; z-index: 999;" src="assets/uicons/info_blue.svg"
+            alt="info">
+            You have selected the following accounts and small c to match budget.
+          </span>
+      </div>
+      <!-- <div style="color: #f8352f; font-weight: 600; margin-top: 1%;">
+        <span class="d-flex justify-content-center" style="">Unselect Accounts to not match the budget</span>
+      </div> -->
+      <!-- Four columns with multi-selection checkboxes -->
+      <div class="table-responsive mt-3">
+        <cdk-virtual-scroll-viewport itemSize="50" class="table-responsive" style="height: 200px;">
+          <table class="table">
+            <thead class="sticky-header">
+              <tr>
+                <th>Account</th>
+                <th>Small C</th>
+                <th>BHP Tag</th>
+              </tr>
+            </thead>
+            <tbody>
+              <ng-container *cdkVirtualFor="let data of CVRevsionDecreasedAccList">
+                <tr *ngIf="data.selected">
+                  <td>{{ data.account }}</td>
+                  <td>{{ data.small_c }}</td>
+                  <td>{{ data.bhp_tag }}</td>
+                </tr>
+              </ng-container>
+            </tbody>
+          </table>
+        </cdk-virtual-scroll-viewport>
+      </div>
+
+      <!-- Full Approve -->
+      <div class="d-flex mt-3 justify-content-center gap-4" style="margin-bottom: 6%;">
+        <button style="width: 30%; background: #1f36c7;" type="button" class="btn btn-primary"
+          (click)="confirmMatchBudget()">
+          Confirm
+        </button>
+        <button style="width: 30%; background: #1f36c7;" type="button" class="btn btn-primary"
+          (click)="goBackToMatchBudget()">
+          Go Back
+        </button>
+      </div>
+    </div>
+  </div>
+</ng-template>
+
+<ng-template #breachAlert>
+  <div class="modal-content">
+    <div class="modal-body">
+      <div class="row justify-content-center align-items-center">
+        <img src="assets/images/icons/Warning _TTS.svg" height="50px" alt="Warning">
+      </div>
+      <div *ngIf="matchBudget" class="row mt-3 justify-content-center"
+        style="font-weight: 600; font-size: 16px; color: #3f4143;">
+        <span class="d-flex justify-content-center">
+          <img matTooltip="Either TTS% or overall budget or both is/are breaching" height="22px" style="padding-right: 1%;position: relative; z-index: 999;font-size: 18px;
+    font-weight: 900;" src="assets/uicons/info_blue.svg"
+            alt="info">
+            TTS% / Qtr budget breach alert
+            <!--  -->
+          </span>
+      </div>
+      <div style="color: #f8352f; font-weight: 600; margin-top: 2%;">
+        <span class="d-flex justify-content-center" >Breached budget data will require Catcomm Approval</span>
+      </div>
+      <!-- Four columns with multi-selection checkboxes -->
+      <div class="row mt-3 justify-content-between"
+        style="font-size: 11px; font-weight: bold; font-size: 14px; font-weight: 400; color:#3f4143">
+        <div class="col-2"></div>
+        <div style="text-align: right;font-size: 16px;font-weight: 800;" class="col-2">
+          Small C 
+        </div>
+        <div class="col-1">
+          :
+        </div>
+        <div style="text-align: left; font-size: 16px; font-weight: 400; color:#3f4143" class="col-7">
+          {{ summaryBreachValue.join(', ') }} 
+        </div>
+      </div>
+
+      <!-- Full Approve -->
+      <div class="d-flex mt-4 justify-content-center gap-4" style="margin-bottom: 1%;">
+        <button style="width: 30%; background: #1f36c7;" type="button" class="btn btn-primary"
+          (click)="saveRevisedBudgetData()">
+          Proceed
+        </button>
+        <button style="width: 30%; background: #1f36c7;" type="button" class="btn btn-primary"
+          (click)="close1()">
+          Modify budget
+        </button>
+      </div>
+    </div>
+  </div>
+</ng-template>
+
+<ng-template #uploadingAnotherFile>
+  <div class="modal-content">
+    <!-- <div class="modal-header">
+      <h4 style="visibility: hidden" class="modal-title pull-left"></h4>
+      <span (click)="modalRef.hide()">
+        <i class="bx bx-x" style="font-size: 20px; cursor: pointer;"></i>
+      </span>
+    </div> -->
+    <div class="modal-body" style="padding-top: 0px; margin-bottom: 30px;">
+      <div class="row mt-3 justify-content-center align-items-center">
+        <img src="assets/images/icons/Warning _TTS.svg" height="50px" alt="Warning">
+      </div>
+      <div  class="row mt-3 justify-content-center" style="font-weight: 600; font-size: 16px; color: #3f4143;">
+        <span class="d-flex justify-content-center">       
+          Re-Upload
+        </span>
+      </div>
+      <div class="row mt-3 justify-content-center text-center" style="font-weight: bold;">
+        <div class="col-12">
+          This action will clear the uploaded data. You
+          <br>will have to reupload the file.
+        </div>
+        <!-- <div class="col-12">
+          as it is not signed off.
+        </div> -->
+      </div>
+      
+
+      <div class="d-flex mt-3 justify-content-center gap-4">
+        <button
+        type="button"
+        class="btn btn-primary"
+        style="width: 25%; background: #1f36c7;"
+        (click)="confirmReupload();modalRef.hide();">
+        Proceed
+      </button>
+      <button type="button" class="btn btn-primary" style="width: 25%; background: #1f36c7;" (click)="modalRef.hide()">
+        Dismiss
+      </button>
+      </div>
+    </div>
+  </div>
+</ng-template>
+
+<ng-template #ResetConfirm>
+  <div class="modal-content">
+    <!-- <div class="modal-header">
+      <h4 style="visibility: hidden" class="modal-title pull-left"></h4>
+      <span (click)="modalRef.hide()">
+        <i class="bx bx-x" style="font-size: 20px; cursor: pointer;"></i>
+      </span>
+    </div> -->
+    <div class="modal-body" style="padding-top: 0px; margin-bottom: 30px;">
+      <div class="row mt-3 justify-content-center align-items-center">
+        <img src="assets/images/icons/Warning _TTS.svg" height="50px" alt="Warning">
+      </div>
+      <div  class="row mt-3 justify-content-center" style="font-weight: 600; font-size: 16px; color: #3f4143;">
+        <span class="d-flex justify-content-center">       
+         Warning
+        </span>
+      </div>
+      <div class="row mt-3 justify-content-center text-center" style="font-weight: bold;">
+        <div class="col-12">
+          This will reset any changes made and revert to the previous approved budget.
+        </div>
+        <!-- <div class="col-12">
+          as it is not signed off.
+        </div> -->
+      </div>
+      
+
+      <div class="d-flex mt-3 justify-content-center gap-4">
+        <button
+        type="button"
+        class="btn btn-primary"
+        style="width: 25%; background: #1f36c7;"
+        (click)="confirmReSet();modalRef.hide();">
+        Confirm
+      </button>
+      <button type="button" class="btn btn-primary" style="width: 25%; background: #1f36c7;" (click)="modalRef.hide()">
+        Dismiss
+      </button>
+      </div>
+    </div>
+  </div>
+</ng-template>
+
+
+<ng-template #warningToBudgetRevisionNotAllowed>
+  <div class="modal-content">
+  
+    <div class="modal-body">
+      <!-- <div class="row mt-0 justify-content-center align-items-center">
+        <img src="assets/images/icons/Sucess.svg" height="50px" alt="Success" />
+      </div> -->
+      <div class="row mt-3 justify-content-center align-items-center">
+        <img src="assets/images/icons/Warning _TTS.svg" height="50px" alt="Warning" />
+      </div>
+     
+      <div class="row mt-3 justify-content-center" style="font-weight: 600; font-size: 12px; color: #3f4143;">
+        <span class="d-flex justify-content-center">          
+            Budget revision not allowed as promo quantity file has been uploaded but not signed off. 
+        </span>
+        <!-- <span class="d-flex justify-content-center">You can revise the budget further if required</span> -->
+      </div>
+      <div class="d-flex mt-3 justify-content-center gap-4">
+        <button style="width: 20%; background: #1f36c7" type="button" class="btn btn-primary" (click)="close();getBudgetRevisionQTRdata(data)">
+          Ok
+        </button>
+        <button style="width: 20%; background: #1f36c7" type="button" class="btn btn-primary"
+          (click)="close(); goToPromoQTYGrid()">
+          Modify Promos
+        </button>
+        
+      </div>
+    </div>
+  </div>
+</ng-template>
+
+<ng-template #warningWhileSaveToBudgetRevisionNotAllowed>
+  <div class="modal-content">
+  
+    <div class="modal-body">
+      <!-- <div class="row mt-0 justify-content-center align-items-center">
+        <img src="assets/images/icons/Sucess.svg" height="50px" alt="Success" />
+      </div> -->
+      <div class="row mt-3 justify-content-center align-items-center">
+        <img src="assets/images/icons/Warning _TTS.svg" height="50px" alt="Warning" />
+      </div>
+     
+      <div class="row mt-3 " style="font-weight: 600; font-size: 12px; color: #3f4143;">
+        <span class="" style="margin-left: 12%;margin-right: 20%;">         
+          Budget revision not allowed as promo quantity file has been uploaded but not signed off.
+        </span>
+          
+      </div>
+      <div  class="row mt-1 " style="font-weight: 600; font-size: 12px; color: #3f4143;">
+         <span style="margin-left: 30%;margin-right: 20%;">
+            Any revision done will be reverted.
+        </span>
+        
+      </div>
+      <div class="d-flex mt-3 justify-content-center gap-4">
+        <button style="width: 20%; background: #1f36c7" type="button" class="btn btn-primary" (click)="close();getBudgetRevisionQTRdata(data)">
+          Ok
+        </button>
+      </div>
+    </div>
+  </div>
+</ng-template>

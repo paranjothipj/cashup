@@ -1,0 +1,382 @@
+<div class="main-div main-div mt-3"> 
+    <div class="header-container" *ngIf="promoSolSignoff.length">
+      <div *ngFor="let header of getKeys(promoSolSignoff[0]?.promo_upload)">
+        <span style="font-size: larger; color: #1f36c7; font-weight: 600;">{{header}}</span>
+    
+        <!-- Promo Upload Status -->
+        <span
+          [matTooltip]="promoSolSignoff[0].promo_upload[header] == 0
+            ? 'Promo upload process is not completed for the BU'
+            : 'Promo upload process is completed for the BU'">
+          <img
+            class="status-icon"
+            [src]="promoSolSignoff[0].promo_upload[header] == 0
+              ? 'assets/uicons/sol/statusRed.svg'
+              : 'assets/uicons/sol/statusGreen.svg'"
+            alt="status-icon" />
+        </span>
+    
+        <!-- SOL Signoff Status -->
+        <span
+          [matTooltip]="promoSolSignoff[0].sol_signoff[header] == 0
+            ? 'SOL codes not generated for the BU'
+            : 'SOL codes generated for the BU'">
+          <img
+            class="status-icon"
+            [src]="promoSolSignoff[0].sol_signoff[header] == 0
+              ? 'assets/uicons/sol/statusRed.svg'
+              : 'assets/uicons/sol/statusGreen.svg'"
+            alt="status-icon" />
+        </span>
+      </div>
+    </div>
+    
+    <mat-tab-group #accountTabs [(selectedIndex)]="selectedTabIndex" (selectedTabChange)="onTabChange($event)"
+  >
+  <mat-tab>
+    <ng-template mat-tab-label>
+      <span class="sub-tab-header">Singles</span>
+    </ng-template>
+    <div class="container-fluid tab-main-div mt-3">
+      <div class="table-with-paginator mx-2">
+        <div class="row align-items-center mb-3 mt-3">
+          <div class="col-md-6 ps-4"></div>
+          <div class="col-md-6 d-flex justify-content-end align-items-center gap-3 p-2">
+           
+            <select style="color: #1f36c7; width: 30%;" class="form-select select" (change)="onAccountChange($event)">
+              <option *ngFor="let accounts of accountsType" [value]="accounts.customerName">
+                {{ accounts.customerName }}
+              </option>
+            </select>
+            <button type="button" class="btn btn-primary bttn" (click)="nextTab()">
+              Next
+            </button>
+            <img matTooltip="Download Template" (click)="disableUploadDownload ? null : downloadTemplate()"
+              [ngClass]="{'disabled-icon': disableUploadDownload}" src="/assets/uicons/download_1.svg" 
+              style="height: 36px; width: 40px; padding: 4px;" />
+              <img matTooltip="Upload the file" (click)="disableUploadDownload ? null : openUploadModal()"
+              [ngClass]="{'disabled-icon': disableUploadDownload}" src="/assets/uicons/upload_1.svg"
+              style="height: 36px; width: 40px; padding: 4px;" />
+            <img matTooltip="Download Report" (click)="exportToCsv()" src="/assets/uicons/export_report.svg"
+              style="height: 32px; width: 32px; cursor: pointer; padding: 4px;" />
+          </div>
+        </div>
+        
+        <div class="" *ngIf="singlesdataSource.data.length==0">
+          <h2 class="no-content promo-additon"> No Records to show</h2>
+        </div>
+        <div class="table-container" [hidden]="singlesdataSource.data.length==0">
+          <table mat-table [dataSource]="singlesdataSource" class="full-width-table mat-elevation-z8" matSort>
+            <ng-container [matColumnDef]="column" *ngFor="let column of singlesdisplayedColumns">
+              <th mat-header-cell *matHeaderCellDef>
+                <div class="d-flex flex-column align-items-start">
+                  <div class="d-flex align-items-center justify-content-between w-100">
+                    <span [matTooltip]="singlesColumns[column]">
+                      {{ truncateText(singlesColumns[column], 15) }}
+                    </span>
+                    <img src="assets/images/drop-down.svg" [matMenuTriggerFor]="columnFilterMenu"
+                      (click)="toggleSinglesColumnFilter(column)"
+                      style="height: 16px; width: 16px; cursor: pointer; margin-left: 6px;"
+                      matTooltip="Toggle filter for this column" />
+                  </div>
+
+                  <mat-menu #columnFilterMenu="matMenu" class="mat-menu-custom">
+                    <ng-template matMenuContent>
+                      <div class="px-2 py-1" *ngIf="activeSinglesFilterColumn">
+                        <input class="searchBox" matInput placeholder="Search"
+                          [(ngModel)]="singlesFilterSearch[activeSinglesFilterColumn]" (click)="$event.stopPropagation()" />
+                        <mat-checkbox color="primary" [(ngModel)]="singlesSelectAllMap[activeSinglesFilterColumn]"
+                          (click)="$event.stopPropagation()"
+                          (change)="toggleSelectAllSingles(activeSinglesFilterColumn, $event.checked)">
+                          Select All
+                        </mat-checkbox>
+                        <div class="filter-scroll" style="max-height: 300px;overflow-y: auto;overflow-x: hidden;display: flex;flex-direction: column;">
+                          <mat-checkbox color="primary" *ngFor="let val of getFilteredSinglesValues(activeSinglesFilterColumn)"
+                            [checked]="singlesSelectedValues[activeSinglesFilterColumn]?.has(val)"
+                            (click)="$event.stopPropagation()"
+                            (change)="toggleSinglesCheckbox(activeSinglesFilterColumn, val, $event.checked)">
+                              {{ val || '(Empty)' }}
+                          </mat-checkbox>
+                        </div>
+                        <button type="button" class="btn btn-primary bttn" (click)="applySinglesFilter()">Apply</button>
+                      </div>
+                    </ng-template>
+                  </mat-menu>
+                </div>
+              </th>
+              <td mat-cell *matCellDef="let element" [matTooltip]="element[column]"> {{ truncateText(element[column], 15) }}</td>
+            </ng-container>
+            <tr mat-header-row *matHeaderRowDef="singlesdisplayedColumns"></tr>
+            <tr mat-row *matRowDef="let row; columns: singlesdisplayedColumns;"></tr>
+            <tr class="mat-row text-center" *matNoDataRow>
+              <td class="mat-cell" colspan="15">No data matching the filter "{{input?.value}}" </td>
+            </tr>
+          </table>
+        </div>
+        <mat-paginator [hidden]="singlesdataSource.data.length==0" #singlesPaginator [length]="totalItems" (page)="getPaginationData($event)" [pageSizeOptions]="[25, 50, 75, 100]" showFirstLastButtons></mat-paginator>
+      </div>
+    </div>
+  </mat-tab>
+  
+  <mat-tab>
+    <ng-template mat-tab-label>
+      <span class="sub-tab-header">Combos</span>
+    </ng-template>
+    <div class="container-fluid tab-main-div mt-3">
+      <div class="table-with-paginator mx-2">
+        <div class="row align-items-center mb-3 mt-3">
+          <div class="col-md-6 ps-4"></div>
+          <div class="col-md-6 d-flex justify-content-end align-items-center gap-3 p-2">
+            <select style="color: #1f36c7; width: 30%;" class="form-select select" (change)="onAccountChange($event)">
+              <option *ngFor="let accounts of accountsType" [value]="accounts.customerName">
+                {{ accounts.customerName }}
+              </option>
+            </select>
+            <button class="btn btn-primary bttn" (click)="nextTab()">Next</button>
+            <img matTooltip="Download Template" (click)="disableUploadDownload ? null : downloadTemplate()"
+            [ngClass]="{'disabled-icon': disableUploadDownload}" src="/assets/uicons/download_1.svg" 
+            style="height: 36px; width: 40px; padding: 4px;" />
+            <img matTooltip="Upload the file" (click)="disableUploadDownload ? null : openUploadModal()"
+              [ngClass]="{'disabled-icon': disableUploadDownload}" src="/assets/uicons/upload_1.svg"
+              style="height: 36px; width: 40px; padding: 4px;" />
+            <img matTooltip="Download Report" (click)="exportToCsv()" src="/assets/uicons/export_report.svg" 
+            style="height: 32px; width: 32px; cursor: pointer; padding: 4px;" />
+
+          </div>
+        </div>
+        <div class="" *ngIf="combosdataSource.data.length==0">
+          <h2 class="no-content promo-additon"> No records to show</h2>
+        </div>
+        <div class="table-container" [hidden]="combosdataSource.data.length==0">
+          <table mat-table [dataSource]="combosdataSource" class="full-width-table mat-elevation-z8" matSort>
+            <ng-container [matColumnDef]="column" *ngFor="let column of combosdisplayedColumns">
+              <th mat-header-cell *matHeaderCellDef>
+                <div class="d-flex flex-column align-items-start">
+                  <div class="d-flex align-items-center justify-content-between w-100">
+                    <span [matTooltip]="combosColumns[column]">
+                      {{ truncateText(combosColumns[column], 15) }}
+                    </span>
+                    <img src="assets/images/drop-down.svg" [matMenuTriggerFor]="columnFilterMenu"
+                      (click)="toggleCombosColumnFilter(column)"
+                      style="height: 16px; width: 16px; cursor: pointer; margin-left: 6px;"
+                      matTooltip="Toggle filter for this column" />
+                  </div>
+
+                  <mat-menu #columnFilterMenu="matMenu" class="mat-menu-custom">
+                    <ng-template matMenuContent>
+                      <div class="px-2 py-1" *ngIf="activeCombosFilterColumn">
+                        <input class="searchBox" matInput placeholder="Search"
+                          [(ngModel)]="combosFilterSearch[activeCombosFilterColumn]" (click)="$event.stopPropagation()" />
+                        <mat-checkbox color="primary" [(ngModel)]="combosSelectAllMap[activeCombosFilterColumn]"
+                          (click)="$event.stopPropagation()"
+                          (change)="toggleSelectAllCombos(activeCombosFilterColumn, $event.checked)">
+                          Select All
+                        </mat-checkbox>
+                        <div class="filter-scroll" style="max-height: 300px;overflow-y: auto;overflow-x: hidden;display: flex;flex-direction: column;">
+                          <mat-checkbox color="primary" *ngFor="let val of getFilteredCombosValues(activeCombosFilterColumn)"
+                            [checked]="combosSelectedValues[activeCombosFilterColumn]?.has(val)"
+                            (click)="$event.stopPropagation()"
+                            (change)="toggleCombosCheckbox(activeCombosFilterColumn, val, $event.checked)">
+                              {{ val || '(Empty)' }}
+                          </mat-checkbox>
+                        </div>
+                        <button type="button" class="btn btn-primary bttn" (click)="applyCombosFilter()">Apply</button>
+                      </div>
+                    </ng-template>
+                  </mat-menu>
+                </div>
+              </th>
+              <td mat-cell *matCellDef="let element" [matTooltip]="element[column]"> {{ truncateText(element[column], 15) }} </td>
+            </ng-container>
+            <tr mat-header-row *matHeaderRowDef="combosdisplayedColumns"></tr>
+            <tr mat-row *matRowDef="let row; columns: combosdisplayedColumns;"></tr>
+            <tr class="mat-row text-center" *matNoDataRow>
+              <td class="mat-cell" colspan="15">No data matching the filter "{{input?.value}}"</td>
+            </tr>
+          </table>
+        </div>
+        <mat-paginator #combosPaginator [pageSizeOptions]="[25,50,75,100]" showFirstLastButtons></mat-paginator>
+      </div>
+    </div>
+  </mat-tab>
+  
+  <mat-tab>
+    <ng-template mat-tab-label>
+      <span class="sub-tab-header">Cart Rules</span>
+    </ng-template>
+    <div class="container-fluid tab-main-div mt-3">
+      <div class="table-with-paginator mx-2">
+        <div class="row align-items-center mb-3 mt-3">
+          <div class="col-md-6 ps-4"></div>
+          <div class="col-md-6 d-flex justify-content-end align-items-center gap-3 p-2">
+            <select style="color: #1f36c7; width: 30%;" class="form-select select" (change)="onAccountChange($event)">
+              <option *ngFor="let accounts of accountsType" [value]="accounts.customerName">
+                {{ accounts.customerName }}
+              </option>
+            </select>
+            <button class="btn btn-primary bttn" (click)="nextTab()">Next</button>
+            <img matTooltip="Download Template" (click)="disableUploadDownload ? null : downloadTemplate()"
+              [ngClass]="{'disabled-icon': disableUploadDownload}" src="/assets/uicons/download_1.svg" 
+              style="height: 36px; width: 40px; padding: 4px;" />
+            <img matTooltip="Upload the file" (click)="disableUploadDownload ? null : openUploadModal()"
+              [ngClass]="{'disabled-icon': disableUploadDownload}" src="/assets/uicons/upload_1.svg"
+              style="height: 36px; width: 40px; padding: 4px;" />
+            <img matTooltip="Download Report" (click)="exportToCsv()" src="/assets/uicons/export_report.svg" 
+            style="height: 32px; width: 32px; cursor: pointer; padding: 4px;" />
+          </div>
+        </div>
+        <div class="" *ngIf="cartRulesdataSource.data.length==0">
+          <h2 class="no-content promo-additon"> No records to show</h2>
+        </div>
+        <div class="table-container" [hidden]="cartRulesdataSource.data.length==0">
+          <table mat-table [dataSource]="cartRulesdataSource" class="full-width-table mat-elevation-z8" matSort>
+        
+            <!-- Dynamic Column Definitions -->
+            <ng-container [matColumnDef]="column" *ngFor="let column of cartRulesdisplayedColumns">
+              <th mat-header-cell *matHeaderCellDef>
+                <div class="d-flex flex-column align-items-start">
+                  <div class="d-flex align-items-center justify-content-between w-100">
+                    <span [matTooltip]="cartRulesColumns[column]">
+                      {{ truncateText(cartRulesColumns[column], 15) }}
+                    </span>
+                    <img src="assets/images/drop-down.svg" [matMenuTriggerFor]="columnFilterMenu"
+                      (click)="toggleCartRulesColumnFilter(column)"
+                      style="height: 16px; width: 16px; cursor: pointer; margin-left: 6px;"
+                      matTooltip="Toggle filter for this column" />
+                  </div>
+
+                  <mat-menu #columnFilterMenu="matMenu" class="mat-menu-custom">
+                    <ng-template matMenuContent>
+                      <div class="px-2 py-1" *ngIf="activeCartRulesFilterColumn">
+                        <input class="searchBox" matInput placeholder="Search"
+                          [(ngModel)]="cartRulesFilterSearch[activeCartRulesFilterColumn]" (click)="$event.stopPropagation()" />
+                        <mat-checkbox color="primary" [(ngModel)]="cartRulesSelectAllMap[activeCartRulesFilterColumn]"
+                          (click)="$event.stopPropagation()"
+                          (change)="toggleSelectAllCartRules(activeCartRulesFilterColumn, $event.checked)">
+                          Select All
+                        </mat-checkbox>
+                        <div class="filter-scroll" style="max-height: 300px;overflow-y: auto;overflow-x: hidden;display: flex;flex-direction: column;">
+                          <mat-checkbox color="primary" *ngFor="let val of getFilteredCartRulesValues(activeCartRulesFilterColumn)"
+                            [checked]="cartRulesSelectedValues[activeCartRulesFilterColumn]?.has(val)"
+                            (click)="$event.stopPropagation()"
+                            (change)="toggleCartRulesCheckbox(activeCartRulesFilterColumn, val, $event.checked)">
+                              {{ val || '(Empty)' }}
+                          </mat-checkbox>
+                        </div>
+                        <button type="button" class="btn btn-primary bttn" (click)="applyCartRulesFilter()">Apply</button>
+                      </div>
+                    </ng-template>
+                  </mat-menu>
+                </div>
+              </th>
+        
+              <!-- Cell content -->
+              <td mat-cell *matCellDef="let element" [matTooltip]="element[column]">
+                {{ truncateText(element[column], 15) }}
+              </td>
+            </ng-container>
+        
+            <!-- Table Rows -->
+            <tr mat-header-row *matHeaderRowDef="cartRulesdisplayedColumns"></tr>
+            <tr mat-row *matRowDef="let row; columns: cartRulesdisplayedColumns;"></tr>
+            <tr class="mat-row text-center" *matNoDataRow>
+              <td class="mat-cell" colspan="15">No data matching the filter</td>
+            </tr>
+          </table>
+        </div>
+        
+        
+        <mat-paginator [hidden]="cartRulesdataSource.data.length==0" #cartRulesPaginator [length]="totalItems" (page)="getPaginationData($event)" [pageSizeOptions]="[25, 50, 75, 100]" showFirstLastButtons></mat-paginator>
+      </div>
+    </div>
+  </mat-tab>
+  
+  <mat-tab>
+    <ng-template mat-tab-label>
+      <span class="sub-tab-header">Others</span>
+    </ng-template>
+    <div class="container-fluid tab-main-div mt-3">
+      <div class="table-with-paginator mx-2">
+        <div class="row align-items-center mb-3 mt-3">
+          <div class="col-md-6 ps-4"></div>
+          <div class="col-md-6 d-flex justify-content-end align-items-center gap-3 p-2">
+            <select style="color: #1f36c7; width: 30%;" class="form-select select" (change)="onAccountChange($event)">
+              <option *ngFor="let accounts of accountsType" [value]="accounts.customerName">
+                {{ accounts.customerName }}
+              </option>
+            </select>
+            <button class="btn btn-primary bttn" (click)="nextTab()">Next</button>
+            <img matTooltip="Download Template" (click)="disableUploadDownload ? null : downloadTemplate()"
+              [ngClass]="{'disabled-icon': disableUploadDownload}" src="/assets/uicons/download_1.svg" 
+              style="height: 36px; width: 40px; padding: 4px;" />
+            <img matTooltip="Upload the file" (click)="disableUploadDownload ? null : openUploadModal()"
+              [ngClass]="{'disabled-icon': disableUploadDownload}" src="/assets/uicons/upload_1.svg"
+              style="height: 36px; width: 40px; padding: 4px;" />
+            <img matTooltip="Download Report" (click)="exportToCsv()" src="/assets/uicons/export_report.svg" 
+            style="height: 32px; width: 32px; cursor: pointer; padding: 4px;" />
+          </div>
+        </div>
+        <div class="" *ngIf="othersdataSource.data.length==0">
+          <h2 class="no-content promo-additon"> No records to show</h2>
+        </div>
+        <div class="table-container" [hidden]="othersdataSource.data.length==0">
+          <table mat-table [dataSource]="othersdataSource" class="full-width-table mat-elevation-z8" matSort>
+            <ng-container [matColumnDef]="column" *ngFor="let column of othersdisplayedColumns">
+              <th mat-header-cell *matHeaderCellDef>
+                <div class="d-flex flex-column align-items-start">
+                  <div class="d-flex align-items-center justify-content-between w-100">
+                    <span [matTooltip]="othersColumns[column]">
+                      {{ truncateText(othersColumns[column], 15) }}
+                    </span>
+                    <img src="assets/images/drop-down.svg" [matMenuTriggerFor]="columnFilterMenu"
+                      (click)="toggleOthersColumnFilter(column)"
+                      style="height: 16px; width: 16px; cursor: pointer; margin-left: 6px;"
+                      matTooltip="Toggle filter for this column" />
+                  </div>
+
+                  <mat-menu #columnFilterMenu="matMenu" class="mat-menu-custom">
+                    <ng-template matMenuContent>
+                      <div class="px-2 py-1" *ngIf="activeOthersFilterColumn">
+                        <input class="searchBox" matInput placeholder="Search"
+                          [(ngModel)]="othersFilterSearch[activeOthersFilterColumn]" (click)="$event.stopPropagation()" />
+                        <mat-checkbox color="primary" [(ngModel)]="othersSelectAllMap[activeOthersFilterColumn]"
+                          (click)="$event.stopPropagation()"
+                          (change)="toggleSelectAllOthers(activeOthersFilterColumn, $event.checked)">
+                          Select All
+                        </mat-checkbox>
+                        <div class="filter-scroll" style="max-height: 300px;overflow-y: auto;overflow-x: hidden;display: flex;flex-direction: column;">
+                          <mat-checkbox color="primary" *ngFor="let val of getFilteredOthersValues(activeOthersFilterColumn)"
+                            [checked]="othersSelectedValues[activeOthersFilterColumn]?.has(val)"
+                            (click)="$event.stopPropagation()"
+                            (change)="toggleOthersCheckbox(activeOthersFilterColumn, val, $event.checked)">
+                              {{ val || '(Empty)' }}
+                          </mat-checkbox>
+                        </div>
+                        <button type="button" class="btn btn-primary bttn" (click)="applyOthersFilter()">Apply</button>
+                      </div>
+                    </ng-template>
+                  </mat-menu>
+                </div>
+              </th>
+              <td mat-cell *matCellDef="let element" [matTooltip]="element[column]"> {{ truncateText(element[column], 15) }}</td>
+            </ng-container>
+            <tr mat-header-row *matHeaderRowDef="othersdisplayedColumns"></tr>
+            <tr mat-row *matRowDef="let row; columns: othersdisplayedColumns;"></tr>
+            <tr class="mat-row text-center" *matNoDataRow>
+              <td class="mat-cell" colspan="15">No data matching the filter "{{input?.value}}" </td>
+            </tr>
+          </table>
+        </div>
+        <mat-paginator [hidden]="othersdataSource.data.length==0" #othersPaginator [length]="totalItems" (page)="getPaginationData($event)" [pageSizeOptions]="[25, 50, 75, 100]" showFirstLastButtons></mat-paginator>
+      </div>
+    </div>
+  </mat-tab>
+  
+  </mat-tab-group>
+  </div>
+  @if(isLoading){
+    <div  class="overlay">
+      <img src="assets/images/loadinggif/LoadingGIF.gif" alt="Loading..." class="loading-gif">
+    </div>
+  }
+  

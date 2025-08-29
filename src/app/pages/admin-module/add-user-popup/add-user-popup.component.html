@@ -1,0 +1,117 @@
+<div class="dialog-header">
+  <img class="" style= "margin-left: 10px; height:  20px; width: 20px;" src= "assets/uicons/Addicon_white_bg.svg" /><h2>Add User</h2>
+</div>
+<form [formGroup]="userForm" (ngSubmit)="onSubmit()">
+  <mat-dialog-content>
+    <div class="row">
+        <div class="col-3">
+             <mat-form-field appearance="outline" class="full-width">
+                <mat-label>First Name</mat-label>
+                <input matInput formControlName="firstName"  />
+            </mat-form-field>            
+        </div>
+         <div class="col-3">
+            <mat-form-field appearance="outline" class="full-width">
+                <mat-label>Last Name</mat-label>
+                <input matInput formControlName="lastName"  />
+            </mat-form-field>
+         </div>
+        <div class="col-3">
+           <mat-form-field appearance="outline" class="full-width">
+                <mat-label>Email</mat-label>
+                <input matInput formControlName="email" type="email"  />
+            </mat-form-field>
+        </div>
+        <div class="col-3">
+            <mat-form-field appearance="outline" class="full-width">
+                <mat-label>Role</mat-label>
+                <mat-select [(value)]="selectedRole" formControlName="role">
+                    <mat-option class="search-option" >                    
+                        <ngx-mat-select-search placeholderLabel="Search roles" [formControl]="roleMultiFilterCtrl"></ngx-mat-select-search>
+                    </mat-option>
+        
+                    <mat-option *ngFor="let role of filteredRoles" [value]="role">
+                        <div class="role-option">
+                            <span class="role-label">{{ role }}</span>
+                            <mat-radio-button
+                            class="custom-radio"
+                            [checked]="selectedRole === role"
+                            disableRipple
+                            ></mat-radio-button>
+                        </div>
+                    </mat-option>
+                </mat-select>
+            </mat-form-field>
+        </div>
+    </div>
+
+    <div class="row mt-3">
+        <div class="col-3">
+            <mat-form-field appearance="outline" class="right-align-mat-checkbox"> 
+                <mat-label>Accounts</mat-label>
+                <mat-select formControlName="accounts" placeholder="Account" panelClass="custom-panel" [multiple]="true"  #multiSelect>
+                    <mat-option>
+                        <ngx-mat-select-search placeholderLabel="Search accounts" [formControl]="accountMultiFilterCtrl"></ngx-mat-select-search>
+                    </mat-option> 
+                    <mat-option *ngFor="let account of filteredAccounts " [value]="account">
+                        {{account}}                         
+                    </mat-option>
+                </mat-select>
+            </mat-form-field>
+        </div>
+         <div class="col-3">
+            <mat-form-field appearance="outline" class="right-align-mat-checkbox"> 
+                <mat-label>Small C</mat-label>
+                <mat-select formControlName="smallc" panelClass="custom-panel" placeholder="Small C" [multiple]="true"  >
+                    <mat-option>
+                        <ngx-mat-select-search placeholderLabel="Search Small C" [formControl]="smallcMultiFilterCtrl"></ngx-mat-select-search>
+                    </mat-option> 
+                    <mat-option *ngFor="let smallC of filteredSmallc " [value]="smallC">
+                        {{smallC}}
+                    </mat-option>
+                </mat-select>
+            </mat-form-field>          
+         </div>
+        <div class="col-3">           
+            <mat-label class="mgr-label">Manager</mat-label>
+            <mat-slide-toggle formControlName="is_manager"></mat-slide-toggle>
+        </div>
+        <div class="col-3">
+           
+        </div>
+    </div>
+
+      <div class="row mt-3">
+        <div class="col-3 " [ngClass]="userForm.get('accounts').value.length>0?'selected-items':''" >
+            <ng-container *ngFor="let acc of userForm.get('accounts').value;let i=index">
+                <span class="sel-item">{{acc}} <span (click)="removeAccount(acc)" style="margin-left: 5px;">X</span></span>                
+            </ng-container>           
+        </div>
+         <div class="col-3">
+             <div class="col-3 " [ngClass]="userForm.get('smallc').value.length>0?'selected-items-smallc':''" >
+            <ng-container *ngFor="let smc of userForm.get('smallc').value;let i=index">
+                <span class="sel-item-smallc">{{smc}} <span (click)="removeSmallc(smc)" style="margin-left: 5px;">X</span></span>                
+            </ng-container>           
+        </div>
+                 
+         </div>
+        <div class="col-3">
+          
+        </div>
+        <div class="col-3">
+           
+        </div>
+    </div>
+   
+  </mat-dialog-content>
+
+  <mat-dialog-actions align="end">
+    <button type="button" class="btn btn-primary mr-10 "
+            (click)="onSubmit()">
+            Submit
+        </button>
+    <button type="button" class="btn btn-primary mr-15" (click)="close1()">
+            Cancel
+        </button>
+  </mat-dialog-actions>
+</form>

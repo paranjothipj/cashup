@@ -1,0 +1,945 @@
+<div class="row justify-content-end" style="padding-top: 10px">
+  <!-- Accounts -->
+  <div class="col-lg-2 col-md-2 col-sm-2 col-6" *ngIf="router.url === '/dashboard' || router.url === '/'">
+    <select style="color: #1f36c7; cursor: pointer;" class="form-select mr-2 select" >
+      <option [disabled]="true" selected>Account</option>
+    </select>
+  </div>
+   <!-- Small C -->
+  <div class="col-lg-2 col-md-2 col-sm-2 col-6" *ngIf="router.url === '/dashboard' || router.url === '/'">
+    <select style="color: #1f36c7; cursor: pointer;" class="form-select mr-2 select">
+      <option [disabled]="true" selected>Small C</option>
+    </select>
+  </div>
+  <div *ngIf="showCV_Message" class="d-flex justify-content-end col-lg-3 col-md-3 col-sm-3 col-6">
+    <img *ngIf="messageForCV_Revision" src="assets/uicons/sol/statusGreen.svg" class="status-icon" alt="status">
+     <label class="lable-for-cv" for="CV Revison">{{messageForCV_Revision}}</label>
+  </div>
+  <div *ngIf="ttPath=='BUDGETREVISION'&&enabledQuater==selectedQuarter" class="d-flex justify-content-end col-lg-3 col-md-3 col-sm-3 col-6">
+    <img src="assets/uicons/sol/statusGreen.svg" class="status-icon" alt="status">
+     <label class="lable-for-cv" for="CV Revison">{{enableMonthM}} revision timelines active</label>
+  </div>
+  <div *ngIf="ttPath=='BUDGET-TRANSFER'&&enabledQuater==selectedQuarter" class="d-flex justify-content-end col-lg-3 col-md-3 col-sm-3 col-6">
+    <img src="assets/uicons/sol/statusGreen.svg" class="status-icon" alt="status">
+     <label class="lable-for-cv" for="CV Revison">Transfer timelines active</label>
+  </div>
+  <div *ngIf="hideQuarter" class="col-lg-2 col-md-2 col-sm-2 col-6">
+    <select  style="color: #1f36c7; cursor: pointer;" class="form-select mr-2 select" [(ngModel)]="selectedQuarter" (change)="updateMonthOptions()">
+      <option [disabled]="true" selected>Select Quarter</option>
+      <option *ngFor="let quarter of quarters" [value]="quarter">{{ quarter }}</option>
+    </select>
+  </div>
+  <!-- @if(showSelect){   -->
+  <div *ngIf="showSelect" class="col-lg-2 col-md-2 col-sm-2 col-6">
+    <select style="color: #1f36c7; cursor: pointer;" class="form-select mr-2 select" [(ngModel)]="selectedMonth" (change)="getMonth()">
+      <option [disabled]="true" selected>Select Month</option>
+      <option *ngFor="let month of months" [value]="month">{{ month }}</option>
+    </select>
+  </div> 
+
+  <div *ngIf="showShare" class="col-lg-1 col-md-1 col-sm-1 col-6 align-content-center width-fit-content">
+    <div class="tooltip-container">
+      <img src="assets/uicons/share_icon.svg"
+     alt="Share"
+     [matTooltip]="isShareEnabled ? 'Share' : 'Permission denied'"
+     (click)="isShareEnabled ? onShareClick() : null"
+     [ngClass]="{ 'disabled-icon': !isShareEnabled }"
+     style="width: 32px; height: 32px; cursor: pointer;" />
+    </div>
+  </div>
+  <!-- } -->
+  <div *ngIf="isDownloadTemp" class="col-lg-2 col-md-2 col-sm-2 col-6 align-content-center width-fit-content">    
+    <div class="tooltip-container">
+          <img *ngIf="isDisabledicons" src="/assets/uicons/Download_Disable.svg" alt="Download Template"           
+            class="not-allowed" style="width: 32px; height: 32px;">
+          <img *ngIf="!isDisabledicons" src="/assets/uicons/download_1.svg" alt="Download Template" 
+           (click)="downloadTemplate()" style="width: 32px; height: 32px;">
+      <span class="tooltip-text">Download the file</span>
+    </div>
+  </div>  
+
+  <!-- @if(showUpload){ -->
+    <div *ngIf="isUploadFile" class="col-lg-2 col-md-2 col-sm-2 col-6 align-content-center width-fit-content">    
+      <div class="tooltip-container">
+        <img *ngIf="isDisabledicons" src="/assets/uicons/Upload_Disable.svg" alt="Upload File"              
+             class="not-allowed" style="width: 32px; height: 32px;">
+             <!-- <img [src]="isDisabledicons ?'/assets/uicons/Upload_Disable.svg':'/assets/uicons/upload_1.svg'" alt="Upload File" 
+             (click)="openUploadModal(templateforMRP)" 
+             [ngClass]="isDisabledicons?'not-allowed': 'pointer'"
+             style="width: 32px; height: 32px;"> -->
+        <img *ngIf="!isDisabledicons" src="/assets/uicons/upload_1.svg" alt="Upload File" 
+             (click)="openUploadModal(templateforMRP,$event)" (dblclick)="$event.preventDefault(); $event.stopPropagation()"
+             style="cursor: pointer; width: 32px; height: 32px;">
+        <span class="tooltip-text">Upload the file</span>
+      </div>
+    </div>  
+  <!-- } -->
+</div>
+
+
+<ng-template #templateforMRP>
+  <div class="modal-header">
+    <h4 class="modal-title pull-left" style="font-size: 15px; font-weight: 600;">Upload MRP File</h4>
+    <span (click)="close1();clearError();">
+      <i class="bx bx-x" style="font-size: 20px; cursor: pointer;"></i>
+    </span>
+  </div>
+  <div class="modal-body">
+    <div class="row p-2"> 
+      <div class="col-9">
+        <label>Select Quarter</label>
+      </div>
+      <div class="col-3 d-flex justify-content-left">
+        <input style="margin-right: 0% 0% 0% 2% !important; margin-right: 4%" type="radio" checked />
+        <label style="margin-right: 2%;">{{ quartersToUpload }}</label>
+
+      </div>
+    </div>
+    <div class="row p-2">
+      <div class="col-9">
+        <label>Select Month</label>
+      </div>
+      <div class="col-3 d-flex justify-content-left">
+        <input type="radio" style="margin-right: 2%;" checked />
+        <label style="margin-right: 2%;">{{ monthsToUpload[0] }}</label>
+      </div>
+    </div>
+    <div>
+      <input
+        value="Upload file"
+        style="width: 100%; border: 1px dotted; border-radius: 4px; padding: 1%"
+        type="file"
+        accept=".csv"
+        (change)="onFileSelected($event)"
+      />
+      <span style="position: absolute; top: 75%; right: 6%; transform: translateY(-50%);">
+        <i class="bx bx-upload" style="font-size: 23px; margin-top: 20px"></i>
+      </span>
+      <span style="display: none;">
+        <a href="assets/files/MRP_download.csv">
+          <input class="p-1 mt-2 btn btn-primary unicolor" style="border: 1px dotted; border-radius: 4px; width: 100%; text-decoration: underline;"
+          type="button" value="Click here to download error file">
+        </a>
+      </span>
+    </div>
+  </div>
+  <div class="modal-footer">   
+    <div>     
+      <span *ngIf="showerrorMessage" style="display: flex; justify-content: center; color: #ff2828">{{ errorMessage }}</span>
+    </div>
+    <button type="button" class="btn btn-primary unicolor" style="width: 25%;" (click)="close1();clearError();">
+      Cancel
+    </button>
+    <button [disabled]="!isFileSelected" type="button" style="width: 25%; background: #1f36c7;" class="btn btn-primary" (click)="uploadFile(handelError)">
+      Submit
+    </button>
+  </div>
+</ng-template>
+
+<ng-template #templateforDp>
+  <div class="modal-header">
+    <h4 class="modal-title pull-left" style="font-size: 15px; font-weight: 600;">Upload DP File</h4>
+    <span (click)="close1();clearError();">
+      <i class="bx bx-x" style="font-size: 20px; cursor: pointer;"></i>
+    </span>
+  </div>
+  <div class="modal-body">
+    <div class="row p-2">
+      <div class="col-9">
+        <label>Select Quarter</label>
+      </div>
+      <div *ngFor="let quarter of quartersToUpload" class="col-3 d-flex justify-content-left">
+        <input type="radio" name="quarterSelection" [checked]="quarter === quartersToUpload[0]" style="cursor: pointer; margin: 0% 2% 0% 2%;" />
+        <label>{{ quarter }}</label>
+      </div>
+    </div>
+    <div class="row p-2" style="display: flex; align-items: center; margin-bottom: 10px;">
+      <div *ngIf="monthsToUpload.length == 1;"  class="col-9" style="display: flex; align-items: center;">
+        <label>Select Month</label>
+      </div>
+      <div *ngIf="monthsToUpload.length > 1;" class="col-6" style="display: flex; align-items: center;">
+        <label>Select Month</label>
+      </div>
+      <div *ngFor="let month of monthsToUpload; let i = index" class="col-3 d-flex justify-content-left">
+        <ng-container *ngIf="monthsToUpload.length <= 1; else checkboxTemplate">
+        
+          <input 
+            type="radio" 
+            [checked]="i === 0" 
+            name="monthSelection" 
+            (change)="onMonthRadioChange(month)"
+            style="cursor: pointer; margin: 0% 2% 0% 2%;" 
+          /> 
+           <label >{{ month|titlecase }}</label>
+        </ng-container>
+        <ng-template #checkboxTemplate>
+         
+          <div class="col-3 d-flex align-items-center" style="display: flex; align-items: center;">
+          <input 
+            type="checkbox" 
+            [checked]="isMonthSelected(month)" 
+            (change)="onMonthChange($event, month)"
+            style="cursor: pointer; margin: 0 4% 0 2%;" 
+          /> 
+          <label style="margin-right: 2%;">{{ month }}</label>
+        </div>
+        </ng-template>
+      </div>
+    </div>
+    <div>
+      <input
+        value="Upload file"
+        style="width: 100%; border: 1px dotted; border-radius: 4px; padding: 1%"
+        type="file"
+        accept=".csv"
+        (change)="onFileSelected($event)"
+      />
+      <span style="position: absolute; top: 75%; right: 6%; transform: translateY(-50%);">
+        <i class="bx bx-upload" style="font-size: 23px; display: flex;"></i>
+      </span>
+      <span style="display: none;">
+        <a href="assets/files/MRP_download.csv">
+          <input class="p-1 mt-2 btn btn-primary unicolor" style="border: 1px dotted; border-radius: 4px; width: 100%; text-decoration: underline;"
+          type="button" value="Click here to download error file">
+        </a>
+      </span>
+    </div>
+  </div>
+  <div class="modal-footer">
+    <div>
+      <span *ngIf="showerrorMessage" style="display: flex; justify-content: center; color: #ff2828">{{ errorMessage }}</span>
+    </div>
+    <button type="button" class="btn btn-primary unicolor" style="width: 25%;" (click)="close1(); clearError();">
+      Cancel
+    </button>
+    <button [disabled]="!isFileSelected || showerrorMessage" style="width: 25%; background: #1f36c7;" type="button" class="btn btn-primary" (click)="uploadFile(handelError)">
+      Submit
+    </button>
+  </div>
+</ng-template>
+
+<ng-template #uploadedsuccessful>
+  <div class="modal-content">
+    <div class="modal-header">
+      <h4 style="visibility: hidden" class="modal-title pull-left"></h4>
+      <span (click)="modalRef.hide()">
+        <i class="bx bx-x" style="font-size: 20px; cursor: pointer;"></i>
+      </span>
+    </div>
+    <div class="modal-body" style="padding-top: 0px;">
+      <div class="row mt-3 justify-content-center align-items-center">
+        <img src="assets/images/icons/Sucess.svg" height="50px" alt="Success">
+      </div>
+      <div class="row mt-3 justify-content-center" style="font-weight: bold;">
+         {{ resMessage }}
+      </div>
+      <div class="row mt-3 justify-content-center" style="font-size: 11px; font-weight: bold">
+        Basepacks approved: {{ totalCount }}/{{ totalCount }}
+      </div>
+      <div class="d-flex mt-3 justify-content-center gap-4">
+        <button style="width: 20%; background: #1f36c7;" type="button" class="btn btn-primary" (click)="close1()">
+          Ok
+        </button>
+      </div>
+    </div>
+  </div>
+</ng-template>
+
+<ng-template #simpleErrorModal>
+  <div class="modal-content">
+    <div class="modal-header">
+      <h4 style="visibility: hidden" class="modal-title pull-left"></h4>
+      <span (click)="modalRef.hide()">
+        <i class="bx bx-x" style="font-size: 20px; cursor: pointer;"></i>
+      </span>
+    </div>
+    <div class="modal-body" style="padding-top: 0px;">
+      <div class="row mt-3 justify-content-center align-items-center">
+        <img src="assets/images/icons/Warning _TTS.svg" height="50px" alt="Warning">
+      </div>
+      @if(defaultMessage_whenUpload.length > 0){
+        <div class="row mt-3 justify-content-center" style="font-weight: bold;">
+          {{ defaultMessage_whenUpload }}
+        </div> 
+      }@else {
+          <div class="row mt-3 justify-content-center" style="font-weight: bold;">
+            {{ simpleerrorMessage }}
+          </div>    
+      }
+      <div class="d-flex mt-3 justify-content-center gap-4">
+        <button style="width: 20%; background: #1f36c7;" type="button" class="btn btn-primary" (click)="modalRef.hide()">
+          Ok
+        </button>
+      </div>
+    </div>
+  </div>
+</ng-template>
+
+<ng-template #templateforUploadSOL>
+  <div class="modal-header">
+    <h4 class="modal-title pull-left" style="font-size: 15px; font-weight: 600; margin-bottom: 8px !important;">{{solUploadPopupHead}}</h4>
+    <span (click)="close1(uploadForm);clearError();">
+      <i class="bx bx-x" style="font-size: 20px; cursor: pointer;"></i>
+    </span>
+  </div>
+  <div class="modal-body">
+    <div class="row p-2"> 
+      <div class="col-9">
+        <label>Select Quarter</label>
+      </div>
+      <div class="col-3 d-flex justify-content-left">
+        <input style="margin: 0% 4% 0% 2% !important;" type="radio" checked />
+        <label style="margin-right: 2%;">{{ quartersToUpload }}</label>
+
+      </div>
+    </div>
+    <div class="row p-2">
+      <div class="col-9">
+        <label>Select Month</label>
+      </div>
+      <div class="col-3 d-flex justify-content-left">
+          <input style="margin: 0% 4% 0% 2% !important;" type="radio" checked />
+          <label style="margin-right: 2%;">{{ monthsToUpload }}</label>
+      </div>
+    </div>
+    <div>
+      <input
+        value="Upload file"
+        style="width: 100%; border: 1px dotted; border-radius: 4px; padding: 1%"
+        type="file"
+        accept=".csv"
+        (change)="onFileSelected($event)"
+      />
+      <span style="position: absolute; top: 78%; right: 6%; transform: translateY(-50%);">
+        <i class="bx bx-upload" style="font-size: 23px; margin-top: 20px"></i>
+      </span>
+      <span style="display: none;">
+        <a href="assets/files/MRP_download.csv">
+          <input class="p-1 mt-2 btn btn-primary unicolor" style="border: 1px dotted; border-radius: 4px; width: 100%; text-decoration: underline;"
+          type="button" value="Click here to download error file">
+        </a>
+      </span>
+    </div>
+  </div>
+  <div class="modal-footer">   
+    <div>     
+      <span *ngIf="showerrorMessage" style="display: flex; justify-content: center; color: #ff2828">{{ errorMessage }}</span>
+    </div>
+    <button type="button" class="btn btn-primary unicolor" style="width: 25%;" 
+            (click)="close1(uploadForm);clearError();">
+      Cancel
+    </button>
+    <button [disabled]="!isFileSelected" type="button" style="width: 25%; background: #1f36c7;" class="btn btn-primary" 
+            (click)="uploadFile(handelError)">
+      Submit
+    </button>
+  </div>
+</ng-template>
+
+<ng-template #handelError>
+  <div class="modal-content">
+    <div class="modal-header">
+      <h4 style="visibility: hidden" class="modal-title pull-left"></h4>
+      <span (click)="close1()">
+        <i class="bx bx-x" style="font-size: 20px; cursor: pointer;"></i>
+      </span>
+    </div>
+    <div class="modal-body pt-0">
+      <div class="row mt-3 justify-content-center align-items-center">
+        <img src="assets/images/icons/Warning _TTS.svg" height="50px" alt="Warning">
+      </div>
+      <div class="row mt-3 justify-content-center" style="font-weight: 600; font-size: 20px; color: #3f4143;">
+        Uploaded file contains error.
+      </div>
+      <div class="row mt-3 justify-content-center" style="font-size: 16px; font-weight: 400; color: #3f4143;">
+        Download the file with errors highlighted for every line item. <br>
+        <span style="font-size: 16px; color: #3f4143; font-weight: 400; display: flex; justify-content: center; align-items: center;">
+          Kindly take relevant action and re-upload the file.
+        </span>
+      </div>
+      <div class="row mt-3 justify-content-center" style="font-size: 16px; font-weight: 600; color: #3f4143;">
+        Number of lines with errors: {{ errorCount }}/{{ totalCount }}
+      </div>
+      <div class="d-flex mt-3 justify-content-center gap-4" style="margin-bottom: 6%;">
+        <a [href]="errorFilelink">
+          <button style="background: #1f36c7; font-size: 16px;" (click)="downloadSuccessToast();"  type="button" class="btn btn-primary">
+            <i class="bx bx-download" style="font-size: 20px;"></i>
+            Download error file
+          </button>
+        </a>
+      </div>
+    </div>
+  </div>
+</ng-template>
+
+<ng-template #bhpfileuploadSuccessfully>
+  <div class="modal-content">
+    <div class="modal-header">
+      <h4 style="visibility: hidden" class="modal-title pull-left"></h4>
+      <span (click)="modalRef.hide()">
+        <i class="bx bx-x" style="font-size: 20px; cursor: pointer;"></i>
+      </span>
+    </div>
+    <div class="modal-body">
+      <div class="row mt-3 justify-content-center align-items-center">
+        <img src="assets/images/icons/Sucess.svg" height="50px" alt="Success">
+      </div>
+      @if(totalCount != 0){
+        <div class="row mt-3 justify-content-center" style="font-weight: bold;">
+          Your file is uploaded successfully
+        </div>
+        <div class="row mt-3 justify-content-center" style="font-size: 11px; font-weight: bold">
+          Basepacks approved: {{ totalCount }}/{{ totalCount }}
+        </div>
+        <div class="d-flex mt-3 justify-content-center gap-4">
+          <button style="width: 20%; background: #1f36c7;" type="button" class="btn btn-primary" (click)="modalRef.hide()">
+            Ok
+          </button>
+        </div>
+      }
+      @if(totalCount == 0){
+        <div class="d-flex mt-3 justify-content-center gap-4">
+          <button style="width: 20%; background: #1f36c7;" type="button" class="btn btn-primary" (click)="modalRef.hide()">
+            Done
+          </button>
+        </div>
+      }
+
+    </div>
+  </div>
+</ng-template>
+
+<ng-template #bhpDownloadHandler>
+  <div class="modal-content">
+    <div class="modal-header">
+      <h4 class="modal-title pull-left" style="margin-left: 2%;">File Type</h4>
+      <span></span>
+      <span (click)="modalRef.hide()" style="cursor: pointer;">
+        <i class="bx bx-x" style="font-size: 20px;"></i>
+      </span>
+    </div>
+    <div class="modal-body">
+      <div class="d-flex align-items-center gap-2">
+        <input type="radio" id="regularFile" name="fileType" [(ngModel)]="bhpDownloadSelectedFileType" value="regular" checked>
+        <label style="font-size: 18px; color: #8d8d8d;" for="regularFile" class="ml-2">Regular File</label>
+      </div>
+      <hr style="border: 1px solid; color: #acabab;">
+      <div class="d-flex align-items-center gap-2">
+        <input type="radio" id="exceptionFile" name="fileType" [(ngModel)]="bhpDownloadSelectedFileType" value="exception">
+        <label style="font-size: 18px; color: #8d8d8d;" for="exceptionFile" class="ml-2">Exception File</label>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button style="font-size: 18px; display: block; width: 100%; background-color: #1f36c7;" type="button" class="btn btn-primary" (click)="bhpDownloadTemplate(bhpDownloadSelectedFileType)">
+        Download
+      </button>
+    </div>
+  </div>
+</ng-template>
+
+<ng-template #shareConfirmationModal>
+  <div class="modal-content p-4" style="border-radius: 8px; text-align: center;">
+    
+    <!-- Close icon -->
+    <div class="modal-header border-0 p-0 d-flex justify-content-end">
+      <i class="bx bx-x" style="font-size: 20px; cursor: pointer;" (click)="modalRef.hide()"></i>
+    </div>
+
+    <!-- Warning icon -->
+    <div class="d-flex justify-content-center mb-3">
+      <img src="assets/images/icons/Warning _TTS.svg" height="50px" alt="Warning">
+    </div>
+
+    <!-- Form content -->
+    <div class="mx-auto" style="text-align: left;">
+
+      <!-- Account -->
+      <div class="d-flex align-items-center justify-content-between mb-3">
+        <label class="fw-bold" style="white-space: nowrap;">Account :</label>
+        <span style="flex: 1; margin-left: 8px;">{{ accounts }}</span>
+      </div>
+
+      <!-- Email ID -->
+      <div class="d-flex align-items-center justify-content-between mb-2">
+        <label class="fw-bold" style="white-space: nowrap;">Email ID :</label>
+        <input 
+          type="text"
+          class="form-control"
+          style="width: 100%; margin-left: 8px;"
+          placeholder="Enter email(s)"
+          [(ngModel)]="emailIDs"
+          (ngModelChange)="onEmailChange()"
+          (blur)="validateEmails()"
+        />
+      </div>
+
+      <!-- Error message -->
+      <div *ngIf="emailError" class="text-danger mt-1" style="font-size: 13px;">
+        {{ emailError }}
+      </div>
+
+      <!-- Buttons -->
+      <div class="d-flex justify-content-center gap-3 mt-4">
+        <button 
+          type="button"
+          class="btn btn-primary"
+          style="background-color: #1f36c7; width: 120px;"
+          (click)="validateAndShare()"
+          [disabled]="emailError">
+          Send
+        </button>
+        <button 
+          type="button"
+          class="btn btn-primary"
+          style="background-color: #1f36c7; width: 120px;"
+          (click)="modalRef.hide()">
+          Dismiss
+        </button>
+      </div>
+    </div>
+
+    <!-- Note -->
+    <div class="mt-4 text-center" style="font-size: 13px; color: black;">
+      <i class="bx bx-info-circle" style="color: #1F36C7;"></i>
+      <span>
+        Note: Combined file will be shared to account<br>
+        for each promo type<br>
+        (i.e. Singles, Virtual Combos and Cart Rules)
+      </span>
+    </div>
+  </div>
+</ng-template>
+
+
+
+
+
+<!-- <ng-template #bhpUploadHandler>
+  <div class="modal-header">
+    <h4 class="modal-title pull-left" style="font-size: 24px; color: #828384; font-weight: 600;">Upload Type</h4>
+    <span></span>
+    <span (click)="modalRef.hide()" style="cursor: pointer;">
+      <i class="bx bx-x" style="font-size: 20px;"></i>
+    </span>
+  </div>
+  <div class="modal-body">
+    <div class="d-flex align-items-center gap-2">
+      <input type="radio" id="regularFile" name="fileType" [(ngModel)]="bhpUploadSelectedFileType" value="regular" checked>
+      <label style="font-size: 18px; color: #8d8d8d;" for="regularFile" class="ml-2">Regular File</label>
+    </div>
+    <hr style="border: 1px solid; color: #acabab;">
+    <div class="d-flex align-items-center gap-2">
+      <input type="radio" id="exceptionFile" name="fileType" [(ngModel)]="bhpUploadSelectedFileType" value="exception">
+      <label style="font-size: 18px; color: #8d8d8d;" for="exceptionFile" class="ml-2">Exception File</label>
+    </div>
+  </div>
+  <div class="modal-footer">
+    <button type="button" class="btn btn-primary unicolor" (click)="modalRef.hide()" style="width: 25%;">
+      Cancel
+    </button>
+    <button [disabled]="!bhpfileselected" type="button" class="btn btn-primary" style="width: 25%; background: #1f36c7;" (click)="bhpCSVFileupload()">
+      Submit
+    </button>
+  </div>
+</ng-template> -->
+
+<!-- <ng-template #uploadBhpFile>
+  <div class="modal-header pb-0">
+    <h4 class="modal-title pull-left" style="font-size: 15px; font-weight: 600;">Upload BHP File</h4>
+    <span (click)="close1()">
+      <i class="bx bx-x" style="font-size: 20px; cursor: pointer;"></i>
+    </span>
+  </div>
+  <div class="modal-body">
+    <div class="row p-2"> 
+      <div class="col">
+        <label>File Type</label>
+      </div>
+      <div class="col d-flex justify-content-end gap-2">
+        <input type="radio" checked />
+        <label>{{ bhpUploadSelectedFileType }} File</label>
+      </div>
+    </div>
+    <div class="row p-2">
+      <div class="col">
+        <label>Select Quarter</label>
+      </div>
+      <div *ngFor="let quarter of quartersToUpload" class="col d-flex justify-content-end">
+        <input type="radio" name="quarterSelection" [checked]="quarter === quartersToUpload[0]" style="cursor: pointer; margin: 0% 4% 0% 2%;" />
+        <label>{{ quarter }}</label>
+      </div>
+    </div>
+    <div class="row p-2">
+      <div class="col">
+        <label>Select Month</label>
+      </div>
+      <div *ngFor="let month of monthsToUpload; let i = index" class="col d-flex justify-content-end">
+        <ng-container *ngIf="monthsToUpload.length <= 1; else checkboxTemplate">
+          <input 
+            type="radio" 
+            [checked]="i === 0" 
+            name="monthSelection" 
+            (change)="onMonthRadioChange(month)"
+            style="cursor: pointer; margin: 0% 4% 0% 2%;" 
+          />
+          <label>{{ month }}</label>
+        </ng-container>
+        <ng-template #checkboxTemplate>
+          <input 
+            type="checkbox" 
+            [checked]="isMonthSelected(month)" 
+            (change)="onMonthChange($event, month)"
+            style="cursor: pointer; margin: 0% 4% 0% 4%;"          />
+          <label style="margin-left: 4%;">{{ month }}</label>
+        </ng-template>
+      </div>
+    </div>
+    <div>
+      <input
+        value="Upload file"
+        style="width: 100%; border: 1px dotted; border-radius: 4px; padding: 1%"
+        type="file"
+        accept=".csv"
+        (change)="onFileSelected($event)"
+      />
+      <span style="position: absolute; top: 75%; right: 6%; transform: translateY(-50%);">
+        <i class="bx bx-upload" style="font-size: 23px; display: flex; margin-top: 16px;"></i>
+      </span>
+      <span style="display: none;">
+        <a href="assets/files/MRP_download.csv">
+          <input class="p-1 mt-2 btn btn-primary unicolor" style="border: 1px dotted; border-radius: 4px; width: 100%; text-decoration: underline;"
+          type="button" value="Click here to download error file">
+        </a>
+      </span>
+    </div>
+  </div>
+  <div class="modal-footer">
+    <div>     
+      <span *ngIf="showerrorMessage" style="display: flex; justify-content: center; color: #ff2828">{{ errorMessage }}</span>
+    </div>
+    <button type="button" class="btn btn-primary unicolor" (click)="close1()" style="width: 25%;">
+      Cancel
+    </button>
+    <button [disabled]="!bhpfileselected || showerrorMessage" type="button" class="btn btn-primary" style="width: 25%; background: #1f36c7;" (click)="bhpUpload_csv_File()">
+      Submit
+    </button>
+  </div>
+</ng-template> -->
+
+<ng-template #uploadBhpFile>
+  <div class="modal-header pb-0">
+    <h4 class="modal-title pull-left" style="font-size: 15px; font-weight: 600;">Upload BHP File</h4>
+    <span (click)="close1()">
+      <i class="bx bx-x" style="font-size: 20px; cursor: pointer;"></i>
+    </span>
+  </div>
+  <div class="modal-body">
+    <div class="row p-2 align-items-center" style="display: flex; align-items: center; margin-bottom: 10px;">
+      <div class="col-8" style="display: flex; align-items: center;">
+        <label>File Type</label>
+      </div>
+      <div class="col-4 d-flex align-items-center" style="display: flex; align-items: center;">
+        <input type="radio" checked style="cursor: pointer; margin: 0 4% 0 2%;" />
+        <label>{{ bhpUploadSelectedFileType }} File</label>
+      </div>
+    </div>
+    <div class="row p-2 align-items-center" style="display: flex; align-items: center; margin-bottom: 10px;">
+      <div class="col-8" style="display: flex; align-items: center;">
+        <label>Select Quarter</label>
+      </div>
+      <div *ngFor="let quarter of quartersToUpload" class="col-4 d-flex align-items-center" style="display: flex; align-items: center;">
+        <input type="radio" name="quarterSelection" [checked]="quarter === quartersToUpload[0]" style="cursor: pointer; margin: 0 4% 0 2%;" />
+        <label>{{ quarter }}</label>
+      </div>
+    </div>
+    <div class="row p-2" style="display: flex; align-items: center; margin-bottom: 10px;">
+      <div *ngIf="monthsToUpload.length == 1;"  class="col-8" style="display: flex; align-items: center;">
+        <label>Select Month</label>
+      </div>
+      <div *ngIf="monthsToUpload.length > 1;" class="col-4" style="display: flex; align-items: center;">
+        <label>Select Month</label>
+      </div>
+      <!-- <div class="col-6 d-flex align-items-center" style="display: flex; flex-wrap: wrap; align-items: center; "> -->
+        <ng-container *ngIf="monthsToUpload.length > 1; else singleMonthTemplate">
+          <div *ngFor="let month of monthsToUpload; let i = index" class="col-4 d-flex align-items-center" >
+            <input 
+              type="checkbox" 
+              [checked]="isMonthSelected(month)" 
+              (change)="onMonthChange($event, month)"
+              style="cursor: pointer; margin: 0 4% 0 2%;"
+            />
+            <label>{{ month }}</label>
+          </div>
+        </ng-container>
+        <ng-template #singleMonthTemplate>
+          <div class="col-4 d-flex align-items-center" style="display: flex; align-items: center;">
+            <input 
+              type="radio" 
+              [checked]="true" 
+              name="monthSelection" 
+              style="cursor: pointer; margin: 0 4% 0 2%;" 
+            />
+            <label>{{ monthsToUpload[0]|titlecase }} </label>
+          </div>
+        </ng-template>
+      <!-- </div> -->
+    </div>
+    <div class="mt-3" style="position: relative;">
+      <input
+        value="Upload file"
+        style="width: 100%; border: 1px dotted; border-radius: 4px; padding: 1%; padding-right: 40px;"
+        type="file"
+        accept=".csv"
+        (change)="onFileSelected($event)"
+      />
+      <span style="position: absolute; top: 50%; right: 10px; transform: translateY(-50%);">
+        <i class="bx bx-upload" style="font-size: 23px; cursor: pointer;"></i>
+      </span>
+    </div>
+  </div>
+  <div class="modal-footer">
+    <div>     
+      <span *ngIf="showerrorMessage" style="display: flex; justify-content: center; color: #ff2828;">{{ errorMessage }}</span>
+    </div>
+    <button type="button" class="btn btn-primary unicolor" (click)="close1()" style="width: 25%;">
+      Cancel
+    </button>
+    <button [disabled]="!bhpfileselected || showerrorMessage" type="button" class="btn btn-primary" style="width: 25%; background: #1f36c7;" (click)="bhpUpload_csv_File()">
+      Submit
+    </button>
+  </div>
+</ng-template>
+
+
+
+
+<ng-template #uploadedsuccessful_OnlyForBHP>
+  <div class="modal-content">
+    <div class="modal-header">
+      <h4 style="visibility: hidden" class="modal-title pull-left"></h4>
+      <span (click)="modalRef.hide()">
+        <i class="bx bx-x" style="font-size: 20px; cursor: pointer;"></i>
+      </span>
+    </div>
+    <div class="modal-body">
+      <div class="row justify-content-center align-items-center">
+        <img src="assets/images/icons/Sucess.svg" height="50px" alt="Success">
+      </div>
+      @if(totalCount != 0){
+        <div class="row mt-3 justify-content-center" style="padding-bottom: 2%; font-weight: 600; font-size: 20px; color: #3f4143;">
+          Your file is uploaded successfully
+        </div>
+        <!-- <div class="row mt-3 justify-content-center" style="font-weight: 400; font-size: 16px; color: #3f4143;">
+          Request Id ({{ request_id }}) sent to <a style="display: contents !important;" [href]="createMailToLink(approver_mail_id, request_id)">{{approver_mail_id}}</a> for approval
+        </div>                -->
+        <!-- <div class="col-12 row mt-3" style="font-size: 16px; font-weight: 600; color:#3f4143; margin-left: 3%;">
+          <div class="col-6">
+            Approver Name
+          </div>
+          <div class="col-2">:</div>
+          <div class="col-4" style="font-size: 16px; font-weight: 400; color:#3f4143" >
+            <p>{{ approver_name }}</p>
+          </div>
+        </div> -->
+        <div class="col-12 row mt-3 " style="font-size: 16px; font-weight: 600; color:#3f4143; margin-left: 3%; ">
+          <div class="col-6">
+            Approval Cutoff Date
+          </div>
+          <div class="col-2" >:</div>
+          <div class="col-4" style="font-size: 16px; font-weight: 400; color:#3f4143" >
+            <p>{{ cut_off_date }}</p>
+          </div>
+        </div>
+        <div class="col-12 row mt-3" style="font-size: 16px; font-weight: 600; color:#3f4143; margin-left: 3%;">
+          <div class="col-6">
+            Basepacks Sent for Approval
+          </div>
+          <div class="col-2" >:</div>
+          <div class="col-4" style="font-size: 16px; font-weight: 400; color:#3f4143" >
+            {{ totalCount }}/{{ totalCount }}
+          </div>
+        </div>
+        <div class="d-flex mt-3 justify-content-center gap-4" style="margin-bottom: 6%;">
+          <button style="width: 25%; background: #1f36c7;" type="button" class="btn btn-primary" (click)="ChangeNavigation()">
+            Track Request
+          </button>
+        </div>
+      }
+      @if(totalCount == 0){
+        <div class="row mt-3 justify-content-center" style="padding-bottom: 2%; font-weight: 600; font-size: 20px; color: #3f4143;">
+          Your file is uploaded successfully
+        </div>
+        <div class="d-flex mt-3 justify-content-center gap-4">
+          <button style="width: 20%; background: #1f36c7;" type="button" class="btn btn-primary" (click)="modalRef.hide()">
+            Done
+          </button>
+        </div>
+      }
+
+    </div>
+  </div>
+</ng-template>
+
+
+<!-- <div *ngIf="loading" class="overlay">
+  <div class="spinner-container">
+    <mat-spinner color="primary"></mat-spinner>
+  </div>
+</div> -->
+
+<!--  This popup will call only when the timelines are not active-->
+<ng-template #timelinesNotactiveModal>
+  <div class="modal-content">
+    <div class="modal-header">
+      <h4 style="visibility: hidden" class="modal-title pull-left"></h4>
+      <span (click)="modalRef.hide()">
+        <i class="bx bx-x" style="font-size: 20px; cursor: pointer;"></i>
+      </span>
+    </div>
+    <div class="modal-body" style="padding-top: 0px;">
+      <div class="row mt-3 justify-content-center align-items-center">
+        <img src="assets/images/icons/Warning _TTS.svg" height="50px" alt="Warning">
+      </div>
+        <div class="row mt-3 justify-content-center" style="font-weight: bold;">
+          Timelines are closed
+        </div> 
+      <div class="d-flex mt-3 justify-content-center gap-4">
+        <button style="width: 20%; background: #1f36c7;" type="button" class="btn btn-primary" (click)="modalRef.hide()">
+          Ok
+        </button>
+      </div>
+    </div>
+  </div>
+</ng-template>
+
+<ng-template #templateforBudgetRevision>
+  <div class="modal-header">
+    <h4 class="modal-title pull-left" style="font-size: 15px; font-weight: 600;">Upload Budget Revision File</h4>
+    <span (click)="close1();clearError();">
+      <i class="bx bx-x" style="font-size: 20px; cursor: pointer;"></i>
+    </span>
+  </div>
+  <div class="modal-body">
+    <div class="row p-2"> 
+      <div class="col-9">
+        <label>Select Quarter</label>
+      </div>
+      <div class="col-3 d-flex justify-content-left">
+        <input style="margin-right: 0% 0% 0% 2% !important; margin-right: 4%" type="radio" checked />
+        <label style="margin-right: 2%;">{{ quartersToUpload }}</label>
+
+      </div>
+    </div>
+    <div class="row p-2">
+      <div class="col-9">
+        <label>Select Month</label>
+      </div>
+      <div class="col-3 d-flex justify-content-left">
+        <input type="radio" style="margin-right: 2%;" checked />
+        <label style="margin-right: 2%;">{{ selectedMonth }}</label>
+      </div>
+    </div>
+    <div>
+      <input
+        value="Upload file"
+        style="width: 100%; border: 1px dotted; border-radius: 4px; padding: 1%"
+        type="file"
+        accept=".csv"
+        (change)="onFileSelected($event)"
+      />
+      <span style="position: absolute; top: 75%; right: 6%; transform: translateY(-50%);">
+        <i class="bx bx-upload" style="font-size: 23px; margin-top: 20px"></i>
+      </span>
+      <span style="display: none;">
+        <a href="assets/files/MRP_download.csv">
+          <input class="p-1 mt-2 btn btn-primary unicolor" style="border: 1px dotted; border-radius: 4px; width: 100%; text-decoration: underline;"
+          type="button" value="Click here to download error file">
+        </a>
+      </span>
+    </div>
+  </div>
+  <div class="modal-footer">   
+    <div>     
+      <span *ngIf="showerrorMessage" style="display: flex; justify-content: center; color: #ff2828">{{ errorMessage }}</span>
+    </div>
+    <button type="button" class="btn btn-primary unicolor" style="width: 25%;" (click)="close1();clearError();">
+      Cancel
+    </button>
+    <button [disabled]="!isFileSelected" type="button" style="width: 25%; background: #1f36c7;" class="btn btn-primary" (click)="uploadFile(handelError)">
+      Submit
+    </button>
+  </div>
+</ng-template>
+
+<ng-template #templateforUploadSolAccountComms>
+  <div class="modal-header">
+    <h4 class="modal-title pull-left" style="font-size: 15px; font-weight: 600;">Upload Account Comms File</h4>
+    <span (click)="close1();clearError();">
+      <i class="bx bx-x" style="font-size: 20px; cursor: pointer;"></i>
+    </span>
+  </div>
+  <div class="modal-body">
+    <div class="row p-2"> 
+      <div class="col-9">
+        <label>File Type</label>
+      </div>
+      <div class="col-3 d-flex justify-content-left">
+        <label>{{ accountCommsFileTypeLabel }}</label>
+      </div>
+    </div>
+    <div class="row p-2"> 
+      <div class="col-9">
+        <label>Select Quarter</label>
+      </div>
+      <div class="col-3 d-flex justify-content-left">
+        <input style="margin-right: 0% 0% 0% 2% !important; margin-right: 4%" type="radio" checked />
+        <label style="margin-right: 2%;">{{ quartersToUpload }}</label>
+
+      </div>
+    </div>
+    <div class="row p-2">
+      <div class="col-9">
+        <label>Select Month</label>
+      </div>
+      <div class="col-3 d-flex justify-content-left">
+        <input type="radio" style="margin-right: 2%;" checked />
+        <label style="margin-right: 2%;">{{ monthsToUpload[0] }}</label>
+      </div>
+    </div>
+    <div>
+      <input
+        value="Upload file"
+        style="width: 100%; border: 1px dotted; border-radius: 4px; padding: 1%"
+        type="file"
+        accept=".csv"
+        (change)="onFileSelected($event)"
+      />
+      <span style="position: absolute; top: 75%; right: 6%; transform: translateY(-50%);">
+        <i class="bx bx-upload" style="font-size: 23px; margin-top: 20px"></i>
+      </span>
+      <span style="display: none;">
+        <a href="assets/files/MRP_download.csv">
+          <input class="p-1 mt-2 btn btn-primary unicolor" style="border: 1px dotted; border-radius: 4px; width: 100%; text-decoration: underline;"
+          type="button" value="Click here to download error file">
+        </a>
+      </span>
+    </div>
+  </div>
+  <div class="modal-footer">   
+    <div>     
+      <span *ngIf="showerrorMessage" style="display: flex; justify-content: center; color: #ff2828">{{ errorMessage }}</span>
+    </div>
+    <button type="button" class="btn btn-primary unicolor" style="width: 25%;" (click)="close1();clearError();">
+      Cancel
+    </button>
+    <button [disabled]="!isFileSelected" type="button" style="width: 25%; background: #1f36c7;" class="btn btn-primary" (click)="uploadFile(handelError)">
+      Submit
+    </button>
+  </div>
+</ng-template>
+
+@if(loading){
+  <div  class="overlay">
+    <img src="assets/images/loadinggif/LoadingGIF.gif" alt="Loading..." class="loading-gif">
+  </div>
+}

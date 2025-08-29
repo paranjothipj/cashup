@@ -1,0 +1,201 @@
+  .gauge-info {
+    margin-top: 10px;
+  }
+
+  .gauge-info div {
+    font-size: 14px;
+    font-weight: bold;
+  }
+
+  .needle {
+    transform-origin: 50% 100%;
+    animation: swing 2s ease-in-out;
+  }
+
+  @keyframes swing {
+    0% {
+      transform: rotate(-90deg);
+      /* Change the starting angle here */
+    }
+
+    50% {
+      transform: rotate(calc((180 * var(--value)) / 100 - 90deg));
+    }
+
+    100% {
+      transform: rotate(-90deg);
+      /* Return to the starting angle */
+    }
+  }
+
+
+  .container-fluid {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin-bottom: 20px;
+  }
+
+  .gauges-wrapper {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 45px;
+    margin-left: 0px;
+    margin-right: 0px;
+  }
+
+  /* .gauge-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+} */
+
+  .gauge {
+    margin-bottom: 10px;
+    width: 370px;
+    margin-top: 40px;
+    height: 300px;
+  }
+
+  .divider {
+    width: 100%;
+    border: 0;
+    border-top: 1px solid #e6e6e6;
+    margin: 10px 0;
+  }
+
+  .gauge-title {
+    display: block;
+    font-size: 22px;
+    color: blue;
+    font-weight: 900;
+    font-family: 'Roboto', sans-serif;
+  }
+
+  .gauge-container {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    position: relative;
+  }
+
+  .top-right-info {
+    position: absolute;
+    top: 45px;
+    right: 10px;
+  }
+
+
+  .gauge-container span,
+  .gauge-container div {
+    font-family: 'Roboto', sans-serif;
+    font-weight: 900;
+  }
+
+  .gauge-container .divider {
+    width: 100%;
+    border: 1px solid #e6e6e6;
+    margin: 5px 0;
+  }
+
+  /* planned info */
+
+  .planned-info {
+    display: flex;
+    align-items: center;
+    margin-left: 10px;
+    line-height: normal;
+  }
+
+  .vertical-bar {
+    width: 2px;
+    height: 20px;
+    background-color: #00a99d;
+    margin-right: 5px;
+    border-radius: 10px;
+    margin-top: 5px;
+  }
+
+  .planned-text {
+    font-size: 8px;
+    margin-bottom: 2px;
+    font-weight: 900;
+    font-family: 'Roboto', sans-serif;
+  }
+
+  .planned-value-div {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    font-size: 8px;
+    white-space: nowrap;
+  }
+
+  .planned-value-cr {
+    color: #000;
+    background-color: #f0f1ff;
+    padding: 2px 5px;
+    border-radius: 5px;
+    font-weight: 900;
+    color: #1e37c7;
+    font-family: 'Roboto', sans-serif;
+    line-height: normal;
+  }
+
+  .planned-value-percentage {
+    color: #000;
+    background-color: #f0f1ff;
+    padding: 2px 5px;
+    border-radius: 5px;
+    font-weight: 900;
+    color: #1e37c7;
+    font-family: 'Roboto', sans-serif;
+    line-height: normal;
+  }
+
+  /* utilised info */
+  .vertical-bar-utilised {
+    width: 3px;
+    height: 35px;
+    background-color: #00a99d;
+    margin-right: 2px;
+    border-radius: 10px;
+    margin-top: 0px;
+  }
+
+  .utilised-text {
+    color: #00a99d;
+    font-size: 14px;
+    margin-bottom: 2px;
+    font-weight: 900;
+    font-family: 'Roboto', sans-serif;
+  }
+
+  .utilised-value-div {
+    display: flex;
+    align-items: center;
+    font-size: 14px;
+    white-space: nowrap;
+  }
+
+  .utilised-cr {
+    color: #000;
+    background-color: #f0f1ff;
+    border-radius: 10px;
+    font-weight: 900;
+    color: #1e37c7;
+    font-family: 'Roboto', sans-serif;
+    padding: 2px 5px;
+  }
+
+  .utilised-percentage {
+    color: #000;
+    background-color: #f0f1ff;
+    border-radius: 10px;
+    font-weight: 900;
+    color: #1e37c7;
+    font-family: 'Roboto', sans-serif;
+    padding: 2px 5px;
+  }

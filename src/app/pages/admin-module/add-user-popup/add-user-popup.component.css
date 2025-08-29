@@ -1,0 +1,158 @@
+.dialog-header {
+  background-color: #1F36C7;
+  height: 60px; /* or whatever height you need */
+  display: flex;
+  align-items: center;
+  padding: 0 16px;
+  color: white;
+  border-top-left-radius: 4px;
+  border-top-right-radius: 4px;
+}
+
+.dialog-header h2 {
+  margin: 0;
+  font-size: 18px;
+  margin-left: 10px;
+}
+
+.role-option {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+}
+
+.custom-radio .mat-radio-inner-circle,
+.custom-radio .mat-radio-outer-circle {
+  display: block;
+}
+
+::ng-deep .mat-select-panel .mat-option.mat-active {
+  background: inherit !important; 
+}
+
+::ng-deep .mat-select-value {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+::ng-deep .mat-mdc-option .mat-pseudo-checkbox-minimal{
+    display: none;
+}
+
+.role-label {
+  flex-grow: 1;
+  width: 130px;
+}
+
+/* Optional: shrink radio size a bit to match layout nicely */
+.custom-radio {
+  margin-left: auto;
+}
+
+
+:ng-deep .mat-select-panel.custom-select-panel .search-option {
+  pointer-events: auto !important;
+  height: auto !important;
+}
+
+.search-input {
+  width: 100%;
+  padding: 4px 8px;
+  font-size: 14px;
+  box-sizing: border-box;
+}
+
+.right-align-mat-checkbox {
+  display: flex;
+  justify-content: flex-end; /* Align the mat-select to the right */
+  width: 100%;
+}
+::ng-deep .custom-panel .mat-option {
+  text-align: right;
+}
+::ng-deep .custom-panel .mat-option .mat-pseudo-checkbox {
+  margin-left: auto;
+  margin-right: 0;
+}
+
+::ng-deep .custom-panel .mat-option {
+  display: flex !important;
+  justify-content: flex-end !important;
+  text-align: right;
+}
+
+::ng-deep .custom-panel .mat-option .mat-pseudo-checkbox {
+  order: 2; 
+  margin-left: 8px;
+  margin-right: 0;
+}
+
+::ng-deep .custom-panel .mat-option .mat-option-text {
+  order: 1;
+}
+.selected-items{
+  border: 1px solid;
+  margin: 0px 13px 0px;
+  width: 22%;
+}
+.sel-item{
+  background: aquamarine;
+  padding-left: 5px;
+  padding-right: 5px;
+  /* border-radius: 25px; */
+  margin-right: 5px;
+  margin-top: 5px;
+  white-space: nowrap;
+  display: inline-block;
+}
+
+.sel-item span {
+  margin-left: 5px;
+  cursor: pointer;
+}
+.selected-items-smallc{
+  width: 100%;
+  border: solid 1px;
+}
+.sel-item-smallc{
+  background: aquamarine;
+  padding-left: 5px;
+  padding-right: 5px;
+  /* border-radius: 25px; */
+  margin-right: 5px;
+  margin-top: 5px;
+  margin-left: 10px;
+  white-space: nowrap;
+  display: inline-block;
+}
+.sel-item-smallc span {
+  margin-left: 5px;
+  cursor: pointer;
+}
+
+.btn-primary {
+    background-color: #1F36C7;
+    color: white !important;
+    width: 120px;
+    padding: 5px 20px !important;
+    text-align: center !important;
+}
+.btn.btn-primary[disabled] {
+  background-color: #afb9fb !important;
+  color: #ffffff !important; 
+}
+.mr-10{
+  margin-right: 10px;
+}
+.mr-15{
+  margin-right: 15px;
+}
+.mat-mdc-dialog-container .mdc-dialog__container {
+    width: 1050px !important;
+    height: 500px !important;
+}
+.mgr-label{
+  font-weight: 700;
+    margin-right: 10px;
+}

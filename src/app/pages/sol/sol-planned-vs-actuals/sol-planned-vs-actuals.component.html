@@ -1,0 +1,122 @@
+<div class="page-header-val-laks">
+  <span *ngIf="dataSource && dataSource.length>0">
+    <h3 class="budget"> (Value in lakhs) </h3>
+  </span>
+</div>
+
+<div style="padding: 10px;border: 1px solid #e9efeb;border-radius: 8px;margin-top: 6px;">
+  <div class="row mb-2" *ngIf="dataSource?.length > 0">
+    <div class="col-12">
+      <div class="row d-flex justify-content-end" style="padding-top: 12px;">
+        <div class="col-2" style="text-align: end;">
+          <button *ngIf="(filterByBHPType || filterByAccount || filterBySmallC)" type="button"
+            class="btn clearbtn" (click)="removeFilter()">
+            Reset Filter
+          </button>
+        </div>
+        <div class="col-2">
+          <select style="color: #1f36c7" class="form-select select" name="selectedAccount" id="selectedAccount"
+            [(ngModel)]="selectedAccount" (change)="applyFilter2('account', $event.target.value)">
+            <option [disabled]="true" value="Select Account" selected="selected">
+              Account
+            </option>
+            <ng-container *ngFor="let account of accounts">
+              <option [value]="account">{{ account }}</option>
+            </ng-container>
+          </select>
+        </div>
+        <div class="col-2">
+          <select style="color: #1f36c7" class="form-select select" name="selectedSmallC" id="selectedSmallC"
+            [(ngModel)]="selectedSmallC" (change)="applyFilter2('smallC', $event.target.value)">
+            <option [disabled]="true" value="Select Small C" selected="selected">
+              Small C
+            </option>
+            <ng-container *ngFor="let smallc of smallC">
+              <option [value]="smallc">{{ smallc }}</option>
+            </ng-container>
+          </select>
+        </div>
+        <div class="col-2">
+          <select style="color: #1f36c7" class="form-select select" [(ngModel)]="selectedBhp" id="selectedBhp"
+            (change)="applyFilter2('bhp', $event.target.value)">
+            <option [disabled]="true" value="BHP tag" selected="selected">
+              BHP tag
+            </option>
+            <ng-container *ngFor="let bhp of bhps">
+              <option [value]="bhp">{{ bhp }}</option>
+            </ng-container>
+          </select>
+        </div>
+        <div class="col-1" style="margin-left: -17px">
+          <img src="/assets/uicons/export_report.svg" (click)="exportToCsv()"
+            style="height: 40px; width: 50px; padding-top: 2px; border: none" class="btn" />
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <table mat-table *ngIf="dataSource?.length > 0" [dataSource]="detailData" multiTemplateDataRows class="mat-elevation-z8">
+    <ng-container *ngFor="let key of keyData" [matColumnDef]="key">
+      <th mat-header-cell *matHeaderCellDef>
+        {{ keyMapping[key] || key }}
+      </th>
+      <td mat-cell (click)="$event.stopPropagation()" *matCellDef="let row" style="height: 35px;" class="custom-row-main" [matTooltip]="row[key]" [ngClass]="{'bold-text': row.bhp_tag === 'All'}">
+        <div class="cell-content" [ngStyle]="getColorForNegative(key,row[key])">
+          <!-- Expand/Collapse Button -->
+          <ng-container *ngIf="key === keyData[0]">
+            <mat-icon  (click)="toggleRow(row); $event.stopPropagation()" [attr.aria-expanded]="expandedElement === row">{{ expandedElement === row ? 'expand_less' : 'expand_more' }}</mat-icon>
+            <!-- <button mat-icon-button (click)="toggleRow(row); $event.stopPropagation()" aria-label="Expand/Collapse row"
+              [attr.aria-expanded]="expandedElement === row">
+            </button> -->
+          </ng-container>
+          <!-- Column Text -->
+          <ng-container *ngIf="['m1_budget','m2_budget','m3_budget'].includes(key); else defaultContent">
+            {{ divideByPowerOfTen(row[key])}}
+          </ng-container>
+          <ng-template #defaultContent>
+            {{ getFifftenChar(row[key]) }}
+          </ng-template>
+        </div>
+      </td>
+      
+    </ng-container>
+
+    <ng-container matColumnDef="expandedDetail">
+      <td mat-cell *matCellDef="let element" [attr.colspan]="displayedColumns.length" [ngStyle]="element === expandedElement ?{'visibility': 'visible'} : {'visibility': 'hidden'}">
+        <div class="example-element-detail" [@detailExpand]="element === expandedElement ? 'expanded' : 'collapsed'"
+          *ngIf="element === expandedElement">
+          <table mat-table [dataSource]="getSortedDetails(element.details)" class="inner-table">
+            <ng-container *ngFor="let detailKey of detailKeyData; let i = index" [matColumnDef]="detailKey">
+              <td mat-cell *matCellDef="let row" [matTooltip]="row[detailKey]" [ngStyle]="getPadding(detailKey,row[detailKey])">
+                {{ formatValue(row[detailKey],detailKey) }}
+              </td>
+            </ng-container>
+            
+            <tr class="custom-row-height" mat-row *matRowDef="let element; columns: detailKeyData"></tr>
+          </table>
+        </div>
+      </td>
+    </ng-container>
+
+    <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+    <tr   mat-row *matRowDef="let element; columns: displayedColumns;" class="example-element-row"
+      [class.example-expanded-row]="expandedElement === element"
+      (click)="expandedElement = expandedElement === element ? null : element">
+    </tr>
+    <tr [class.example-expanded-row]="expandedElement === row"  mat-row *matRowDef="let row; columns: ['expandedDetail']" class="example-detail-row"></tr>
+  </table>
+  <div *ngIf="detailData?.length == 0&&(filterByAccount||filterBySmallC||filterByBHPType)" class="no-data-overlay" style="text-align: center;">
+    No data matching the filter 
+  </div>
+
+  <div *ngIf="dataSource?.length === 0" class="full-screen-container">
+    <div class="row centered-content">
+      <div class="col-12">
+        <label class="no-rords">Sol Release Summary not available</label>
+      </div>
+    </div>
+  </div>
+</div>
+<div *ngIf="isLoading" class="overlay">
+  <img src="assets/images/loadinggif/LoadingGIF.gif" alt="Loading..." class="loading-gif" />
+</div>

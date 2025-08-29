@@ -1,0 +1,173 @@
+<div class="container-fluid p-0">
+    <div class="row g-0">
+
+        <div class="col-xl-8" style="border-right: 1px solid #ccc; ">
+            <div class=" pt-lg-5 p-4">
+                <div class="w-100">
+                    <div class=""></div>
+                    <div class="d-flex h-100 flex-column">
+
+                        <div class="p-4 mt-auto">
+                            <div class="row justify-content-center">
+                                <div class="col-lg-12" style="padding-left: 20px;color:#656769">
+                                    <h1>Welcome to CashUp</h1>
+                                        <h4>Trade Term Structure</h4>
+                                        <p>Here, we believe that building a strong professional network begins with your participation.</p>
+                                </div>
+                                <div class="col-lg-7">
+                                    <div class="text-left">                                        
+                                        <div dir="ltr" class="text-center">
+                                            <ngx-slick-carousel dir="ltr" class="owl-theme auth-review-carousel"
+                                                [config]="slideConfig">
+                                                <div class="item" ngxSlickItem style="margin-top: 1.13%;">
+                                                    <div class="py-3" >
+                                                        <img src="assets/images/clients/1.svg" alt="Slide 1"
+                                                            class="d-block w-100">
+                                                    </div>
+                                                </div>
+                                                <div class="item" ngxSlickItem style="margin-top: 1.7%;">
+                                                    <div class="py-3" >
+                                                        <img src="assets/images/clients/TTS_3_INF.svg" alt="Slide 2"
+                                                            class="d-block w-100">
+                                                    </div>
+                                                </div>
+                                                <div class="item" ngxSlickItem>
+                                                    <div class="py-3">
+                                                        <img src="assets/images/clients/3.svg" alt="Slide 3"
+                                                            class="d-block w-100">
+                                                    </div>
+                                                </div>
+                                            </ngx-slick-carousel>
+                                        </div>
+
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- end col -->
+        <!-- <span class="vertical-line"></span> -->
+
+        <div class="col-xl-4">
+            <div class="auth-full-page-content p-md-5 p-4">
+                <div class="w-100">
+
+                    <div class="d-flex flex-column h-100">
+                        <div class="mb-4 mb-md-5 align-middle justify-content-center text-center row">
+                            <div class="col-3">
+                                <a routerLink="/" class="d-block auth-logo">
+                                    <img src="assets/uicons/unilever_logo.png" alt="" height="100"> 
+                                </a>
+                            </div>
+
+                            <div class="col-6">
+                                <a routerLink="/" class="d-block auth-logo">
+                                    <img src="assets/images/logo-light.svg" alt="" height="90" class="auth-logo-dark">
+                                    <img src="assets/images/logo-light.svg" alt="" height="90" class="auth-logo-light">
+                                    
+                                </a>
+                            </div>
+                            
+                        </div>
+                        <div class="" style="margin-top: 35px;margin-bottom: 12px;">
+
+                            <div style="display: flex; justify-content: space-between;">
+                                <h3 class="" style="font-weight: 600;">Sign in</h3>
+                                <p *ngIf="isError && loginAttempt > 0" style="font-size: 13px;font-weight: 500;">Attempts Remaining : <span style="color: #B91515;">{{loginAttempt}}</span></p>
+                                <!-- <p class="text-muted">Sign in to continue to TTS.</p> -->
+                            </div>
+
+                            <div class="mt-4">
+                                <form [formGroup]="loginForm" (ngSubmit)="onSubmit()">
+
+                                    <div class="mb-3">
+                                        <!-- <label for="email">Email</label> -->
+                                        <input type="email" class="form-control" id="email" formControlName="email"
+                                            [ngClass]="{ 'is-invalid': submitted && f.email.errors }"
+                                            [class] = "isError? 'uniErrorBorder' : ''"
+                                            placeholder="Enter email">
+                                        @if(submitted && f.password.errors){
+                                        <div class="invalid-feedback">
+                                            @if(f.email.errors.required){
+                                            <div>Email is required</div>
+                                            }
+                                            @if(f.email.errors.email){
+                                            <div>Email must be a valid email address
+                                            </div>}
+                                        </div>}
+                                        <div *ngIf="isError">
+                                            <span style="color: #B91515;font-size: 10px !important;">{{errorMessageA}}</span>
+                                        </div>
+                                    </div>
+
+                                    <div class="mb-3">
+                                        
+                                        <!-- <label for="userpassword">Password</label> -->
+                                        <!-- <div class="input-group auth-pass-inputgroup">
+                                            <input type="password" class="form-control" formControlName="password"
+                                                [ngClass]="{ 'is-invalid': submitted && f.password.errors }"
+                                                placeholder="Enter password" aria-label="Password"
+                                                aria-describedby="password-addon">
+                                            <button class="btn btn-light " type="button" id="password-addon"><i
+                                                    class="mdi mdi-eye-outline"></i></button>
+                                            @if(submitted && f.password.errors){
+                                            <div class="invalid-feedback">
+                                                @if(f.password.errors.required){
+                                                <span>Password is required</span>
+                                                }
+                                            </div>}
+                                        </div> -->
+                                        <div class="input-group auth-pass-inputgroup">
+                                            <input [type]="passwordVisible ? 'text' : 'password'" class="form-control" formControlName="password"
+                                                   [ngClass]="{ 'is-invalid': submitted && f.password.errors }"
+                                                   [class] = "isError? 'uniErrorBorder' : ''"
+                                                   placeholder="Enter password" aria-label="Password"
+                                                   aria-describedby="password-addon">
+                                            <button [class] = "isError? 'uniErrorBorder' : ''" class="btn btn-light" type="button" id="password-addon" (click)="togglePasswordVisibility()">
+                                              <i [class]="passwordVisible ? 'mdi mdi-eye-off-outline' : 'mdi mdi-eye-outline'"></i>
+                                            </button>
+                                            <div *ngIf="submitted && f.password.errors && isError" class="invalid-feedback">
+                                              <span *ngIf="f.password.errors.required">Password is required</span>
+                                            </div>                                            
+                                          </div>
+                                          <div *ngIf="isError">
+                                            <span style="color: #B91515;font-size: 10px;">{{errorMessageB}}</span>
+                                          </div>
+
+                                          <div class="float-end" style="padding-top: 10px;">
+                                            <a routerLink="/auth/recoverpwd-2" style="font-weight: 600 !important;color: black;" class="text-muted"><u>Forgot password</u></a>
+                                          </div>
+                                    </div>
+
+                                    <!-- <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" id="remember-check">
+                                        <label class="form-check-label" for="remember-check">
+                                            Remember me
+                                        </label>
+                                    </div> -->
+
+                                    <div class="mt-3 d-grid text-center" style="display: block !important;">
+                                        <button class="btn btn-primary btn-block unicolor-1" style=" width: 100%; padding-top: 2%; margin-top: 5%; font-weight: 600;" type="submit" [disabled]="loginForm.invalid">Log in</button>
+                                    </div>
+
+
+                                </form>
+
+                            </div>
+                        </div>
+                        <div class="text-center" style="">
+                            <span style="color: #B91515;font-size: 13px;"><div [innerHTML]="errorMessageC"></div></span>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- end col -->
+    </div>
+    <!-- end row -->
+</div>
+<!-- end container-fluid -->

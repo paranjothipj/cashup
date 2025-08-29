@@ -1,0 +1,141 @@
+<div class="container-fluid">
+    <div class="gauges-wrapper">
+        <div class="gauge-container">
+            <svg viewBox="0 0 220 120" class="gauge" style="flex-shrink: 0;">
+                <!-- Grey background path -->
+                <path d="M20 100 A 90 90 0 0 1 200 100" stroke="#e6e6e6" stroke-width="20" fill="none"></path>
+                <!-- Green segment for BHP -->
+                <path [attr.d]="bhpArcPath" stroke="#00a99d" stroke-width="20" fill="none"></path>
+                <circle cx="110" cy="100" r="5" fill="#000"></circle>
+                <polygon id="bhpNeedle" class="needle" points="108,100 109,40 111,40 112,100" fill="#000"
+                    [style.transform]="'rotate(' + bhpValue + 'deg)'" style="transform-origin: 110px 100px;"></polygon>
+                <!-- Planned Info -->
+                <foreignObject x="120" y="85" width="100" height="100">
+                    <div class="planned-info">
+                        <div class="vertical-bar"></div>
+                        <div>
+                            <span class="planned-text" style="color: #00a99d;">Planned</span>
+                            <div class="planned-value-div">
+                                <span class="planned-value-cr">5.2 cr</span>
+                                <div style="width: 1px; height: 10px; background-color: #00a99d; margin: 0 3px;"></div>
+                                <span class="planned-value-percentage">10.4%</span>
+                            </div>
+                        </div>
+                    </div>
+                </foreignObject>
+            </svg>
+            <!-- Utilised Info -->
+            <div class="top-right-info">
+                <div style="display: flex; align-items: center;">
+                    <div class="vertical-bar-utilised"></div>
+                    <div style="margin-left: 6px;line-height: 1.5;">
+                        <span class="utilised-text">Utilised</span>
+                        <div class="utilised-value-div">
+                            <span class="utilised-cr">5.2 cr</span>
+                            <div style="width: 2px; height: 20px; background-color: #00a99d; margin: 0px 5px 0px 5px;">
+                            </div>
+                            <span class="utilised-percentage">10.4%</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <hr class="divider">
+            <div style="margin-top: 10px; text-align: center;">
+                <span class="gauge-title">BHP</span>
+                <hr class="divider">
+            </div>
+        </div>
+
+        <div class="gauge-container">
+            <svg viewBox="0 0 220 120" class="gauge" style="flex-shrink: 0;">
+                <!-- Grey background path -->
+                <path d="M20 100 A 90 90 0 0 1 200 100" stroke="#e6e6e6" stroke-width="20" fill="none"></path>
+                <!-- Orange segment for Non-BHP -->
+                <path [attr.d]="nonBhpArcPath" stroke="#ff9900" stroke-width="20" fill="none"></path>
+                <circle cx="110" cy="100" r="5" fill="#000"></circle>
+                <polygon id="nonBhpNeedle" class="needle" points="108,100 109,40 111,40 112,100" fill="#000"
+                    [style.transform]="'rotate(' + nonBhpValue + 'deg)'" style="transform-origin: 110px 100px;">
+                </polygon>
+                <!-- Planned Info -->
+                <foreignObject x="120" y="85" width="100" height="100">
+                    <div class="planned-info">
+                        <div class="vertical-bar" style="background-color: orange;"></div>
+                        <div>
+                            <span class="planned-text" style="color: orange;">Planned</span>
+                            <div class="planned-value-div">
+                                <span class="planned-value-cr">5.2 cr</span>
+                                <div style="width: 1px; height: 10px; background-color: orange; margin: 0 3px;"></div>
+                                <span class="planned-value-percentage">10.4%</span>
+                            </div>
+                        </div>
+                    </div>
+                </foreignObject>
+            </svg>
+            <!-- Utilised Info -->
+            <div class="top-right-info">
+                <div style="display: flex; align-items: center;">
+                    <div class="vertical-bar-utilised" style="background-color: orange;"></div>
+                    <div style="margin-left: 6px; line-height: 1.5;">
+                        <span class="utilised-text" style="color: orange;">Utilised</span>
+                        <div class="utilised-value-div">
+                            <span class="utilised-cr">5.2 cr</span>
+                            <div style="width: 2px; height: 20px; background-color: orange; margin: 0px 5px;"></div>
+                            <span class="utilised-percentage">10.4%</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <hr class="divider">
+            <div style="margin-top: 10px; text-align: center;">
+                <span class="gauge-title" style="color: blue;">NON-BHP</span>
+                <hr class="divider">
+            </div>
+        </div>
+
+        <div class="gauge-container">
+            <svg viewBox="0 0 220 120" class="gauge" style="flex-shrink: 0;">
+                <!-- Grey background path -->
+                <path d="M20 100 A 90 90 0 0 1 200 100" stroke="#e6e6e6" stroke-width="20" fill="none"></path>
+                <!-- Blue segment for Overall -->
+                <path [attr.d]="overallArcPath" stroke="#005eb8" stroke-width="20" fill="none"></path>
+                <circle cx="110" cy="100" r="5" fill="#000"></circle>
+                <polygon id="overallNeedle" class="needle" points="108,100 109,40 111,40 112,100" fill="#000"
+                    [style.transform]="'rotate(' + overallValue + 'deg)'" style="transform-origin: 110px 100px;">
+                </polygon>
+                <!-- Planned Info -->
+                <foreignObject x="120" y="85" width="100" height="100">
+                    <div class="planned-info">
+                        <div class="vertical-bar" style="background-color: #0003a9;"></div>
+                        <div>
+                            <span class="planned-text" style="color: #0003a9;">Planned</span>
+                            <div class="planned-value-div">
+                                <span class="planned-value-cr">5.2 cr</span>
+                                <div style="width: 1px; height: 10px; background-color: #0003a9; margin: 0 3px;"></div>
+                                <span class="planned-value-percentage">10.4%</span>
+                            </div>
+                        </div>
+                    </div>
+                </foreignObject>
+            </svg>
+            <!-- Utilised Info -->
+            <div class="top-right-info">
+                <div style="display: flex; align-items: center;">
+                    <div class="vertical-bar-utilised" style="background-color: #0003a9;"></div>
+                    <div style="margin-left: 6px; line-height: 1.5;">
+                        <span class="utilised-text" style="color: #0003a9;">Utilised</span>
+                        <div class="utilised-value-div">
+                            <span class="utilised-cr">5.2 cr</span>
+                            <div style="width: 2px; height: 20px; background-color: #0003a9; margin: 0px 5px;"></div>
+                            <span class="utilised-percentage">10.4%</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <hr class="divider">
+            <div style="margin-top: 10px; text-align: center;">
+                <span class="gauge-title" style="color: blue;">Overall</span>
+                <hr class="divider">
+            </div>
+        </div>
+
+    </div>

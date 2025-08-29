@@ -1,0 +1,28 @@
+.carousel-indicators {
+    text-align: center;
+    padding: 10px;
+  }
+  
+  .carousel-indicators span {
+    display: inline-block;
+    width: 12px;
+    height: 12px;
+    margin: 1px;
+    background-color: #ccc;
+    border-radius: 50%;
+    cursor: pointer;
+  }
+  
+  .carousel-indicators .active {
+    background-color: #000;
+  }
+  .custom-tooltip {
+    background: #fff;
+    padding: 10px;
+    border: 1px solid #ddd;
+    border-radius: 5px;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+    font-size: 14px;
+    color: #333;
+  }
+  

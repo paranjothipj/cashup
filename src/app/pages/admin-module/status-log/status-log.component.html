@@ -1,0 +1,78 @@
+<div class="container-fluid mt-2" >
+    <div class="center-container">
+        <div class="mrcenter ">
+            <form [formGroup]="DownloadForm">
+                <div class="row justify-content-center mt-4">
+                    <div class="col-1">
+                    </div>
+                    <div class="col-10">
+                        <div class="row ">
+                            <div class="col-4">
+                                <mat-form-field appearance="outline" floatLabel="always" class="small-input" style="width: 100%;">
+                                    <mat-label>Module Name</mat-label>                                        
+                                    <mat-select formControlName="ModuleName" placeholder="Module Name" (selectionChange)="getqtrs()">
+                                        <mat-option *ngFor="let modu of modules" [value]="modu.key">
+                                            <div class="custom-radio-wrapper">
+                                                <div class="custom-radio" [class.selected]="DownloadForm.get('ModuleName')?.value === modu.key"></div>
+                                                <span class="role-label">{{ modu.value }}</span>
+                                            </div>
+                                        </mat-option>
+                                    </mat-select>
+                                </mat-form-field>
+                            </div>
+                            <div class="col-4">
+                                <mat-form-field appearance="outline" floatLabel="always" class="small-input" style="width: 100%;">
+                                    <mat-label>Quarter</mat-label>                                        
+                                    <mat-select formControlName="quater" placeholder="Quarter" (selectionChange)="getMonths()">
+                                        <mat-option *ngFor="let qtr of quarters" [value]="qtr">
+                                            <div class="custom-radio-wrapper">
+                                                <div class="custom-radio" [class.selected]="DownloadForm.get('quater')?.value === qtr"></div>
+                                                <span class="role-label">{{ qtr }}</span>
+                                            </div>
+                                        </mat-option>
+                                    </mat-select>
+                                </mat-form-field>                                
+                            </div>
+                            <div class="col-4">  
+                                <!-- [ngClass]="isDisabledmonth? 'cursur-no':'' "                              -->
+                                <mat-form-field appearance="outline" floatLabel="always" class="small-input" style="width: 100%;" >
+                                    <mat-label>Month</mat-label>                                        
+                                    <mat-select formControlName="month" placeholder="Month" disabled="isDisabledmonth" [ngClass]="isDisabledmonth? 'cursur-no':'' " >
+                                        <mat-option *ngFor="let month of Months" [value]="month">
+                                            <div class="custom-radio-wrapper">
+                                                <div class="custom-radio" [class.selected]="DownloadForm.get('month')?.value === month"></div>
+                                                <span class="role-label">{{ month }}</span>
+                                            </div>
+                                        </mat-option>
+                                    </mat-select>
+                                </mat-form-field>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-1">
+                    </div>           
+                </div>
+                <div class="row justify-content-center mt-2 ">
+                    <div class="col-5">
+                        
+                    </div>
+                    <div class="col-4">
+                        <button type="button" (click)="downloadReport()" [ngClass]="getbtndisbled()? 'disabledColor':'' " class="btn btn-primary">
+                            Download Report
+                        </button>
+                        
+                    </div>
+                    <div class="col-3">
+                    </div>
+                </div>            
+            </form>
+        </div>
+    </div>
+</div>
+
+@if(isLoading){
+  <div  class="overlay">
+    <img src="assets/images/loadinggif/LoadingGIF.gif" alt="Loading..." class="loading-gif">
+  </div>
+}
+ 

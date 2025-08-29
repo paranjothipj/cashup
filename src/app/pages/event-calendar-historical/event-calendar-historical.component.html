@@ -1,0 +1,536 @@
+<div class="container-fluid mt-2" style="border: 1px solid #e9ebef; border-radius: 8px;">
+
+  <table style="cursor: pointer;" mat-tabl class="full-width-table mat-elevation-z8">
+    <div class="">
+      <div>
+        <button (click)="goBack()" mat-icon-button style="top: 5px;">
+          <li style="color: #1f36c7;" class="bx bx-left-arrow-circle"></li>
+        </button>
+        <label style="font-size: 20px;"> Quarter</label>
+        <span class="spacer"></span>
+        <input checked style="margin: 20px 10px 25px 45px;" type="radio">
+        <span class="selectedQuarter">{{selectedQuarter}}</span>
+      </div>
+      <div class="row" style="padding-bottom: 20px;">
+        <div class="col-md-9 divDropdownCustomSelect" style="display: flex; column-gap: 25px;">
+          <div class="custom-dropdown">
+            <div class="custom-select" (click)="toggleDropdown('Accounts')">
+              <!-- <span>{{ NselectedSmallC.length > 0 ? NselectedSmallC.join(', ') : 'Small C' }}</span> -->
+              <span>Accounts</span>
+              <i class="arrow"></i>
+            </div>
+            <div class="dropdown-list" [class.show]="accountsdropdownOpen">
+              @for (data of accounts; track data){
+              <label class="dropdown-option">
+                <input [disabled]="isEdit" type="checkbox" [checked]="isChecked(data,'Accounts')"
+                  (change)="toggleSelection(data,'Accounts')" />
+                {{ data }}
+              </label>
+              }
+            </div>
+          </div>
+          <!-- </div> -->
+
+
+          <div class="chip-list">
+            <mat-chip-row *ngIf="selectedAccount" style="height: 21px;" (removed)="removeAccount($event)"
+              [disabled]="disableAccountSmallc">
+              {{ selectedAccount }}
+              <mat-icon matChipRemove>cancel</mat-icon>
+            </mat-chip-row>
+          </div>
+        </div>
+        <div class="col-md-3"> </div>
+      </div>
+
+      <div class="row">
+        <div class="col-md-9 divDropdownCustomSelect" style="display: flex; column-gap: 25px;">          
+          <div class="custom-dropdown-a">
+            <div class="custom-select" (click)="toggleDropdown('SmallC')">
+              <span>Small C</span>
+              <i class="arrow"></i>
+            </div>
+            <div class="dropdown-list" [class.show]="smallcdropdownOpen">
+              @for (data of smallCOptions; track data){
+              <label class="dropdown-option">
+                <input [disabled]="isEdit" type="checkbox" [checked]="isChecked(data,'SmallC')"
+                  (change)="toggleSelection(data,'SmallC');filterData($event)" />
+                {{ data }}
+              </label>
+              }
+            </div>
+          </div>
+
+          <div class="chip-list">
+            <mat-chip-row style="height: 21px;" [disabled]="disableAccountSmallc" *ngFor="let option of selectedSmallC"
+              (removed)="removeSmallC(option)">
+              {{ option }}
+              <mat-icon matChipRemove>cancel</mat-icon>
+            </mat-chip-row>
+          </div>
+        </div>
+        <div class="col-md-3"></div>
+      </div>
+      <div *ngFor="let month of monthNames">
+        <div class=" mt-4">
+          <div class="row mb-2">
+            <div class="col-6 d-flex align-items-center">
+              <div class="col-2">
+                <h2 style="font-weight: 600;margin-top: 10px;">{{ month }}</h2>
+              </div>
+              <div class="col-10">
+                <button [disabled]="isEdit === true" class="btn btn-primary ml-3"
+                  style="height: 35px;width: 165px; background-color: #1f36c7;margin-top: -5px;margin-right: 3px; margin-left: 2%;"
+                  (click)="closeCalendar(month); openCalendar(month)">
+                  <img src="./assets/uicons/calendar_icon.svg" alt="calendar icon" class="btn-icon bs-btn-color"
+                    style="color: white !important;" />Assign Date
+                </button>
+              </div>
+
+            </div>
+            <div class="col-6 text-right modify-dates"> 
+              <a [class.disabled-link]="isModifyORExtension =='Extension'" style="color: #1F36C7;" (click)="getEventModify_Extension_enable(month,'Modify');">Modify Dates</a>
+              <!-- <a style="color: #1F36C7;" (click)="openCalendar(month,'Modify');">Modify Dates</a> -->
+              <a [class.disabled-link]="isModifyORExtension =='Modify'" style="color: #1F36C7;" (click)="getEventModify_Extension_enable(month,'Extension');">Event Extension</a>
+              <!-- [class.disabled-link]="!enableExtensionModifyRespons?.extention" -->
+            </div>
+          </div>
+        </div>
+
+        <div class="month-details">
+          <div class=" table-header bg-light p-2">
+            <div class="col-1 font-weight-bold" style="padding-left: 15px;">Month</div>
+            <div class="col-1 font-weight-bold" style="padding-left: 15px;">Event Type</div>
+            <div class="col-1 font-weight-bold" style="padding-left: 15px;">Days</div>
+            <div class="col-6 font-weight-bold" style="padding-left: 15px;">Date(s)</div>
+          </div>
+          <div class="row table-row py-2" *ngFor="let mode of modes">
+            <div class="col-1" style="padding-left: 35px;">{{ month }}</div>
+            <div *ngIf="mode!='NoEvent'" class="col-1" style="padding-left: 29px;">{{displayModes[mode]}} </div>
+            <div *ngIf="mode=='NoEvent'" class="col-1" style="padding-left: 29px;">No Event </div>
+            <div class="col-1" style="padding-left: 23px;">
+              <span class="daySpan" style="display: inline-block;width: 55px;">{{ getModeSelectedCount(mode,month)
+                }}</span>
+            </div>
+            <div class="col-6" *ngIf="monthNames.length==1">
+              <span style="display: inline-block;width: 580px;height: 33.6px;" class="daySpan">{{
+                ((this.getModeSelectedDates(mode)[month]?.join(', ') || '' ) | dateUtility) }} {{
+                ((this.getModeSelectedDates(mode)[previousMonthName]?.join(', ') || '' ) | dateUtility) }}</span>
+            </div>
+            <div class="col-6" *ngIf="monthNames.length>1">
+              <span style="display: inline-block;width: 580px;height: 33.6px;" class="daySpan">{{
+                ((this.getModeSelectedDates(mode)[month]?.join(', ') || '' ) | dateUtility) }}
+                 <!-- {{((this.getModeSelectedDatesPreMonth(mode)[previousMonthName]?.join(', ') || '' ) | dateUtility) }}  -->
+                 <!-- {{((this.getModeSelectedDatesPreMonth(mode,month)[previousMonthName]?.join(', ') || '' ) | dateUtility) }}  -->
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="sign-off" id="sign-off-div" > 
+        <button *ngIf="isModifyORExtension =='Modify'" [ngClass]="enableSignOffModify?'disabledColor': 'enableColor'" (click)="sendData()" class="save-button">Save</button>
+        <button *ngIf="isModifyORExtension =='Extension'" [ngClass]="!isChanged()? 'disabledColor': 'enableColor'" (click)="modifyedMonthEventSentPopup()" class="save-button">Save</button>
+      </div>
+    </div>
+  </table>
+</div>
+
+
+<div class="popup-container" *ngIf="showCalendar">
+  <div class="popup-content">
+    <div class="popup-header">
+      <select [(ngModel)]="selectedMode" (change)="onModeChange()" style="width: 160px; padding-left: 10px;">
+        <option *ngFor="let mode of modes" [selected]="selectedMode === mode" [value]="mode">
+          @if (mode!='NoEvent'){
+            {{ displayModes[mode] }}
+          }
+          @else{
+            No Event
+
+          }
+        </option>
+      </select>
+      <span>
+          <img (click)="modifyDatesPopup()" src="../../../assets/uicons/red_cross.svg" />
+      </span>
+    </div>
+
+    <div class="calendar" style="padding-bottom: 15px;">
+      <div class="calendar-header">      
+        <span style="font-weight: 600;">{{ allMonthName[currentMonth] }} {{ currentYear }}</span>
+        <span><img (click)="clear(selectedMode, allMonthName[currentMonth],'Clear')"
+            src="../../../assets/images/icons/reload.svg" style="position: absolute; margin-left: -17px;" /></span>
+    
+      </div>
+      <div class="calendar-body">
+        <div class="day" *ngFor="let day of weekDays">{{ day }}</div>
+        <div class="date testest" [class]="getDateColor(date)" *ngFor="let date of dates" (click)="selectDate(date)"
+          [class.disabled]="!isValidDate(date)">
+          {{ date?.getDate() }}
+        </div>
+      </div>
+    </div>
+
+    <label *ngIf="dateLengthNotMet" style="color: red;"> All dates are not selected </label>
+    <div class="row" style="padding-bottom: 15px; margin-left: 15px;">
+      <div class="col-4 marquee-label-color">
+        <span *ngIf="isModifyORExtension == 'Extension'"> {{ getModeSelectedCount('Marquee',allMonthName[currentMonth]) }} days
+          
+        </span>
+        <span *ngIf="isModifyORExtension == 'Modify'"> {{ getModeSelectedCountModify('Marquee',allMonthName[currentMonth]) }} days
+          ({{getFutureDatesCount(selectedDatesCopy['Marquee'][allMonthName[currentMonth]])}})
+        </span>
+        <br>
+        <span style="font-weight: 600;">Marquee
+          <span *ngIf="marqueeIcon!=''">
+            <img style="height: 15px; margin-left: 5px;" src="../../../assets/uicons/{{marqueeIcon}}"  />
+          </span>
+        </span>
+      </div>
+      <div class="col-4 monthly-label-color">
+        <span *ngIf="isModifyORExtension == 'Extension'">{{ getModeSelectedCount('Monthly',allMonthName[currentMonth]) }} days
+         
+        </span>
+        <span *ngIf="isModifyORExtension == 'Modify'"> {{ getModeSelectedCountModify('Monthly',allMonthName[currentMonth]) }} days
+          ({{getFutureDatesCount(selectedDatesCopy['Monthly'][allMonthName[currentMonth]])}})
+        </span>
+        <br>
+        <span style="font-weight: 600;">Monthly 
+          <span *ngIf="monthlyIcon!=''">
+            <img style="height: 15px; margin-left: 5px;" src="../../../assets/uicons/{{monthlyIcon}}"  />
+          </span>
+        </span>
+      </div>
+
+      <div class="col-4 regular-label-color">
+        <span *ngIf="isModifyORExtension == 'Extension'">{{ getModeSelectedCount('Regular',allMonthName[currentMonth]) }} days
+          
+        </span>
+        <span *ngIf="isModifyORExtension == 'Modify'"> {{ getModeSelectedCountModify('Regular',allMonthName[currentMonth]) }} days
+          ({{getFutureDatesCount(selectedDatesCopy['Regular'][allMonthName[currentMonth]])}})
+        </span>
+        <br>
+        <span style="font-weight: 600;">Regular
+          <span *ngIf="regularIcon!=''">
+            <img style="height: 15px; margin-left: 5px;"   
+            src="../../../assets/uicons/{{regularIcon}}"  />
+          </span>
+        </span>
+      </div>
+
+    </div>
+    <div class="row">
+      <div class="col-2">
+
+      </div>
+   
+      <div class="col-4 marqueeplus-label-color">
+        <span *ngIf="isModifyORExtension == 'Extension'">{{ getModeSelectedCount('MarqueePlus',allMonthName[currentMonth]) }} days
+         
+        </span>
+        <span *ngIf="isModifyORExtension == 'Modify'"> {{ getModeSelectedCountModify('MarqueePlus',allMonthName[currentMonth]) }} days
+          ({{getFutureDatesCount(selectedDatesCopy['MarqueePlus'][allMonthName[currentMonth]])}})
+        </span>
+        <br>
+        <span style="font-weight: 600;">Marquee+
+          <span *ngIf="marqueePluesIcon!=''">
+            <img style="height: 15px; margin-left: 5px;"  
+            src="../../../assets/uicons/{{marqueePluesIcon}}"  />
+          </span>
+        </span>
+      </div>
+      <div class="col-4 noevent-label-color">
+        <span *ngIf="isModifyORExtension == 'Extension'">{{ getModeSelectedCount('NoEvent',allMonthName[currentMonth]) }} days
+          
+        </span>
+        <span *ngIf="isModifyORExtension == 'Modify'"> {{ getModeSelectedCountModify('NoEvent',allMonthName[currentMonth]) }} days
+          ({{getFutureDatesCount(selectedDatesCopy['NoEvent'][allMonthName[currentMonth]])}})
+        </span>
+        <br>
+        <span style="font-weight: 600;">No Event
+          <span *ngIf="noEventIcon!=''">
+            <img style="height: 15px; margin-left: 5px;"   
+            src="../../../assets/uicons/{{noEventIcon}}"  />
+          </span>
+        </span>
+      </div>
+      <div class="col-2">
+
+      </div>
+    </div>
+    <button *ngIf="isModifyORExtension =='Modify'" (click)="completeModifySignOff(allMonthName[currentMonth])"
+      class="next-button">Next</button>
+    <!-- <button *ngIf="isModifyORExtension =='Extension'" (click)="modifyedMonthEventSentPopup()" -->
+    <button *ngIf="isModifyORExtension =='Extension'" [disabled]="disableExtenNextbtn" [ngClass]="disableExtenNextbtn? 'disabledColor': 'enableColor'" (click)="completeModifySignOff(allMonthName[currentMonth])"
+      class="next-button">Next</button>
+  </div>
+</div>
+
+<!-- code for pop_ups start -->
+<ng-template #modifyDates>
+  <div class="modal-content">
+    <div class="modal-body pt-0">
+      <div class="row mt-3 justify-content-center align-items-center">
+        <img src="assets/images/icons/Warning _TTS.svg" height="50px" alt="Success">
+      </div>
+      <div class="row mt-3 centered-text">
+        <span style="font-weight: 600; font-size: 20px; color: #3f4143;"> Changes you made will not be saved</span>
+        <!-- <span> Existing calendar for all event type for this Account and Small C will be released </span> -->
+      </div>
+    </div>
+    <div class="modal-footer">
+      <div style="margin-bottom: 6%; display: flex; width: 100%; justify-content: center;">
+        <button type="button" class="btn btn-primary"
+          style="min-width: 25%; background: #1f36c7; font-size: 14px !important; margin-left: 2%;"
+          (click)="resetAllExtensionModify()">
+          <!--Proceed (click)="clearDatesOnModify(popupMonth);openCalendar(popupMonth);"> -->
+          Ok
+        </button>
+        <button style="background: #1f36c7; font-size: 16px !important;" type="button" class="btn btn-primary"
+          style="min-width: 25%; background: #1f36c7; font-size: 14px !important; margin-left: 4%;"
+          (click)="modalRef.hide()">
+          Dismiss
+        </button>
+      </div>
+    </div>
+  </div>
+</ng-template>
+
+<ng-template #modifyedMonthEventSent>
+  <div class="modal-content">
+    <div class="modal-header">
+      <h4 style="visibility: hidden" class="modal-title pull-left"></h4>
+
+      <span class="" style="cursor: pointer;">
+        <i (click)="close()" class="bx bx-x" style="font-size: 20px;"></i></span>
+    </div>
+    <div class="modal-body">
+      <div class="row justify-content-center align-items-center">
+        <img src="assets/images/icons/Warning _TTS.svg" height="50px" alt="Success">
+      </div>
+      <div class="row mt-3 justify-content-center" style="font-weight: 600; font-size: 20px; color: #3f4143;">
+        Modified Month's Event will be sent for Approval
+      </div>
+      <!-- <div class="row mt-3 justify-content-center"
+        style="font-weight: 400; font-size: 14px; color: #3f4143; display: flex; align-items: center;">
+        Request Id (35077) Sent to xyzUnilever.com for Approval
+      </div> -->
+      <div class="row mt-3 justify-content-between"
+        style="font-size: 14px; font-weight: 400; font-size: 14px; color:#3f4143">
+        <div style="margin-left: 20%; text-align: right;" class="col-auto">
+          Quarter
+        </div>
+        <div class="col-auto" style="margin-left: 6%;">
+          :
+        </div>        
+        <div
+          style="text-align: left; display: flex; font-size: 14px; font-weight: 400; align-items: center; margin-right: 36%; font-size: 14px; font-weight: 400; color:#3f4143"
+          class="col-auto">
+          <input type="radio" style="margin-bottom: 10px;" checked>
+          <p style="margin-left: 5px;">{{selectedQuarter}}</p>
+        </div>
+      </div>
+      
+      <div class="row mt-3 justify-content-between"
+        style="font-size: 11px; font-weight: bold; font-size: 14px; font-weight: 400; color:#3f4143">
+        <div style="text-align: right; margin-left: 20%;" class="col-auto">
+          Month Modified 
+        </div>
+        <div class="col-auto" style="margin-left: -3%;">
+          :
+        </div>
+        <div style=" text-align: left;margin-right: 37%; font-size: 16px; font-weight: 400; color:#3f4143" class="col-auto">
+          {{allMonthName[currentMonth]}} 
+        </div>
+      </div>
+      <div class="row mt-3 justify-content-between"
+        style="font-size: 11px; font-weight: bold; font-size: 14px; font-weight: 400; color:#3f4143">
+        <div style="text-align: right; margin-left: 20%;" class="col-auto">
+          Monthly 
+        </div>
+        <div class="col-auto" style="margin-left: 6%;">
+          :
+        </div>
+        <div style=" text-align: left;margin-right: 30%; font-size: 16px; font-weight: 400; color:#3f4143" class="col-auto">
+          <button *ngIf="monthlyDaysChanges>0" style="background:#039f82;border-radius: 6px;  width: 100px; color: #e9ebef;height: 25px;">+{{monthlyDaysChanges}} Day</button>
+          <button *ngIf="monthlyDaysChanges==0" style="background:#039f82;border-radius: 6px;  width: 100px; color: #e9ebef;height: 25px;">No Change</button>
+          <button *ngIf="monthlyDaysChanges<0" style="background:#ff2828;border-radius: 6px;  width: 100px; color: #e9ebef;height: 25px;">{{monthlyDaysChanges}} Day</button>
+         
+        </div>
+      </div>
+
+      <div class="row mt-3 justify-content-between"
+        style="font-size: 11px; font-weight: bold; font-size: 14px; font-weight: 400; color:#3f4143">
+        <div style="text-align: right; margin-left: 20%;" class="col-auto">
+          Marquee 
+        </div>
+        <div class="col-auto" style="margin-left: 5%;">
+          :
+        </div>
+        <div style="text-align: left;margin-right:30%; font-size: 16px; font-weight: 400; color:#3f4143" class="col-auto">
+          <button *ngIf="marqueeDaysChanges > 0" style="background: #039f82;border-radius: 6px;  width: 100px; color: #e9ebef;height: 25px;">+{{marqueeDaysChanges}} Day</button>
+          <button *ngIf="marqueeDaysChanges == 0" style="background: #039f82;border-radius: 6px;  width: 100px; color: #e9ebef;height: 25px;">No Change</button>
+          <button *ngIf="marqueeDaysChanges < 0" style="background: #ff2828;;border-radius: 6px;  width: 100px; color: #e9ebef;height: 25px;">{{marqueeDaysChanges}} Day</button>      
+        </div>
+      </div>
+      <div class="row mt-3 justify-content-between"
+        style="font-size: 11px; font-weight: bold; font-size: 14px; font-weight: 400; color:#3f4143">
+        <div style="margin-left: 20%;" class="col-auto">
+          Regular 
+        </div>
+        <div class="col-auto" style="margin-left: 6%;">
+          :
+        </div>
+        <div style="margin-right: 30%; font-size: 16px; font-weight: 400; color:#3f4143" class="col-auto">
+          <button *ngIf="regularDaysChanges>0" style="background: #039f82;border-radius: 6px;  width: 100px;color: #e9ebef;height: 25px;">+{{regularDaysChanges}} Day</button>
+          <button *ngIf="regularDaysChanges == 0" style="background: #039f82;border-radius: 6px;  width: 100px; color: #e9ebef;height: 25px;">No Change</button>
+          <button *ngIf="regularDaysChanges < 0" style="background: #ff2828;;border-radius: 6px;  width: 100px;color: #e9ebef;height: 25px;">{{regularDaysChanges}} Day</button>        
+        </div>
+      </div>
+      <div class="row mt-3 justify-content-between"
+      style="font-size: 11px; font-weight: bold; font-size: 14px; font-weight: 400; color:#3f4143">
+      <div style="margin-left: 20%;" class="col-auto">
+        No Event 
+      </div>
+      <div class="col-auto" style="margin-left: 6%;">
+        :
+      </div>
+      <div style="margin-right: 30%; font-size: 16px; font-weight: 400; color:#3f4143" class="col-auto">
+        <button *ngIf="noEventDaysChanges>0" style="background: #039f82;border-radius: 6px;  width: 100px;color: #e9ebef;height: 25px;">+{{noEventDaysChanges}} Day</button>
+        <button *ngIf="noEventDaysChanges == 0" style="background: #039f82;border-radius: 6px;  width: 100px; color: #e9ebef;height: 25px;">No Change</button>
+        <button *ngIf="noEventDaysChanges < 0" style="background: #ff2828;;border-radius: 6px;  width: 100px;color: #e9ebef;height: 25px;">{{noEventDaysChanges}} Day</button>        
+      </div>
+    </div>
+
+      
+      <div class="row mt-3 justify-content-between"
+      style="font-size: 11px; font-weight: bold; font-size: 14px; font-weight: 400; color:#3f4143">
+      <div style="margin-left: 20%;" class="col-auto">
+        Marquee + 
+      </div>
+      <div class="col-auto" style="margin-left: 3%;">
+        :
+      </div>
+      <div style="margin-right: 30%; font-size: 16px; font-weight: 400; color:#3f4143" class="col-auto">
+        <button *ngIf="marqueePlusDaysChanges > 0" style="background: #039f82;border-radius: 6px;  width: 100px; color: #e9ebef;height: 25px;">+{{marqueePlusDaysChanges}} Day</button>
+        <button *ngIf="marqueePlusDaysChanges == 0" style="background: #039f82;border-radius: 6px;  width: 100px; color: #e9ebef;height: 25px;">No Change</button>
+        <button *ngIf="marqueePlusDaysChanges < 0" style="background: #ff2828;;border-radius: 6px;  width: 100px; color: #e9ebef;height: 25px;">{{marqueePlusDaysChanges}} Day</button>
+      </div>
+    </div>
+    
+      <div class="modal-footer">
+        <div style=" display: flex; width: 100%; justify-content: center;">
+          <button type="button" class="btn btn-primary" (click)="sendData()"
+            style="min-width: 25%; background: #1f36c7; font-size: 14px !important; margin-left: 2%;">
+            Proceed
+          </button>
+          <button style="background: #1f36c7; font-size: 16px !important;" type="button" class="btn btn-primary"
+            style="min-width: 25%; background: #1f36c7; font-size: 14px !important; margin-left: 4%;"
+            (click)="modalRef.hide()">
+            Dismiss
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</ng-template>
+
+
+<ng-template #requestSentForApproval>
+  <div class="modal-content">
+    <div class="modal-header">
+      <h4 style="visibility: hidden" class="modal-title pull-left"></h4>
+      <!-- <span class="" style="cursor: pointer;">
+        <i (click)="close()" class="bx bx-x" style="font-size: 20px;"></i></span> -->
+    </div>
+    <div class="modal-body">
+      <div class="row justify-content-center align-items-center">
+        <img src="assets/images/icons/Sucess.svg" height="50px" alt="Success">
+      </div>
+      <div class="row mt-3 justify-content-center" style="font-weight: 600; font-size: 20px; color: #3f4143;">
+        Request Process Successfully
+      </div>
+      <div class="row mt-3 justify-content-center"
+        style="font-weight: 400; font-size: 16px; color: #3f4143; display: flex; align-items: center;">
+        Request Id ({{extensionResponse.request_id}}) Sent {{extensionResponse.email_id}} for Approval
+      </div>
+      <div class="row mt-3 "
+        style="font-size: 11px; font-weight: bold; font-size: 14px; font-weight: 400; color:#3f4143">
+        <div class="col-2"></div>
+        <div class="col-4">
+          Approver Name <span style="margin-left: 45px;">:</span>
+        </div>
+        <div style=" text-align: start; font-size: 16px; font-weight: 400; color:#3f4143;word-wrap: break-word;" class="col-6">
+          {{extensionResponse.approver_name}} 
+        </div>
+      </div>
+      <div class="row mt-3"
+        style="font-size: 11px; font-weight: bold; font-size: 14px; font-weight: 400; color:#3f4143">
+        <div class="col-2"></div>
+        <div class="col-4">
+          Approval Cutoff Date <span style="margin-left: 12px;">:</span>
+        </div>
+        <div style=" text-align: left; font-size: 16px; font-weight: 400; color:#3f4143" class="col-6">
+          <p>{{extensionResponse.cut_off_date}}</p>
+        </div>
+      </div>
+
+      <div class="row mt-3 justify-content-between"
+        style="font-size: 11px; font-weight: bold; font-size: 16px; font-weight: 600; color:#3f4143">
+        <div style="margin-left: 5%;" class="col-auto">
+          <p style="margin-left: 70px;"><span style="font-weight: 600;">Note :</span> Event Assigned previously will continue to exist till <br>  approval for this request is done.</p>
+        </div>
+        <div style="margin-right: 5%; font-size: 16px; font-weight: 400; color:#3f4143" class="col-auto">
+
+        </div>
+      </div>
+
+      <div class="d-flex mt-3 justify-content-center gap-4" style="margin-bottom: 6%;">
+        <button style="width: 25%; background: #1f36c7;" type="button" class="btn btn-primary" (click)="trackRequest('ok')">
+          Ok
+        </button>
+        <button style="width: 25%; background: #1f36c7;" type="button" class="btn btn-primary" (click)="trackRequest('Track Request')">
+          Track Request
+        </button>
+      </div>
+    </div>
+  </div>
+</ng-template>
+
+<ng-template #changeAccountBox>
+  <div class="modal-content">
+    <div class="modal-header">
+      <h4 style="visibility: hidden" class="modal-title pull-left"></h4>
+      <span class="" style="cursor: pointer;">
+        <i (click)="close()" class="bx bx-x" style="font-size: 20px;"></i></span>
+    </div>
+    <div class="modal-body pt-0">
+      <div class="row mt-3 justify-content-center align-items-center">
+        <img src="assets/images/icons/Warning _TTS.svg" height="50px" alt="Success">
+      </div>
+      <div class="row mt-3 justify-content-center" style="font-weight: 600; font-size: 20px; color: #3f4143;">
+        On changing Account you may loose selected dates
+      </div>
+    </div>
+    <div class="modal-footer">
+      <div style="margin-bottom: 6%; display: flex; width: 100%; justify-content: center;">
+        <button type="button" class="btn btn-primary" (click)="clearDates()"
+          style="min-width: 25%; background: #1f36c7; font-size: 14px !important; margin-left: 2%;">
+          Approve
+        </button>
+        <button style="background: #1f36c7; font-size: 16px !important;" type="button" class="btn btn-primary"
+          style="min-width: 25%; background: #1f36c7; font-size: 14px !important; margin-left: 4%;"
+          (click)="modalRef.hide()">
+          Dismiss
+        </button>
+      </div>
+    </div>
+  </div>
+</ng-template>
+
+<!-- popups end here  -->
+@if(isLoading){
+  <div  class="overlay">
+    <img src="assets/images/loadinggif/LoadingGIF.gif" alt="Loading..." class="loading-gif">
+  </div>
+}

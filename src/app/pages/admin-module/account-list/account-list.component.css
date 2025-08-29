@@ -1,0 +1,947 @@
+.mat-tab-group .mat-tab-body-content {
+    padding: 16px;
+  }
+
+.full-screen-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh; 
+  border: 1px solid #e9ebef;
+  border-radius: 8px;
+}
+
+.centered-content {
+  text-align: center;
+}
+
+.button-container {
+  margin-top: 1rem;
+  height: 35px;
+  width: 165px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding-left: 40%;
+  width: 70%;
+}
+.center-container {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  min-height: 75vh;
+  font-size: 30px;
+}
+
+.text-center {
+  text-align: center;
+}
+
+.mt-3 {
+  margin-top: 1rem; /* You can adjust this value for more or less spacing */
+}
+/* css for table and button start here */
+td.mat-mdc-cell {
+    border-bottom: 1px solid #cfcfcf !important;
+    border-top: 1px solid #cfcfcf !important;
+  }
+   
+  td.mat-mdc-cell:first-child {
+    border-left: 1px solid #cfcfcf !important;
+    border-radius: 6px 0 0 6px !important;
+  }
+  table {
+    width: 100% !important;
+    border-collapse: separate ;
+  }
+  td.mat-mdc-cell:last-child {
+    border-right: 1px solid #cfcfcf !important;
+    border-radius: 0 6px 6px 0 !important;
+  }
+   
+  table {
+    border-spacing: 0 8px !important;
+  }
+   
+  .mat-elevation-z8 {
+    box-shadow: none;
+  }
+
+ ::ng-deep .mat-mdc-table thead {
+    background: #e9ebf2 !important;
+  }
+
+
+  ::ng-deep .mat-mdc-table, .mat-mdc-header-row, .mat-mdc-row, .mat-mdc-cell, .mat-mdc-header-cell{
+    font-family: aptos-normal !important;
+    }
+
+  ::ng-deep .mat-mdc-header-row{
+    font-weight: 600 !important;
+  }
+    
+  
+  
+  .mat-mdc-table {
+      /* display: block;
+      width: 100% !important;
+      overflow-x: scroll; */
+      white-space: nowrap !important;
+  } 
+
+  .table-container {
+    width: 100%;
+    min-height: 475px;
+    max-height: 475px;
+    overflow: auto;
+  }
+  
+  .full-width-table {
+    width: 100%;
+  }
+
+  .table-container {
+    width: 100%;
+    overflow: auto;
+  }
+  
+  .full-width-table {
+    width: 100%;
+  }
+
+  tr.mat-mdc-row{
+    height: 32px !important;
+  }
+
+  tr.mat-mdc-header-row{
+    height: 34px !important;
+  }
+  .btn-primary {
+    color: white !important;
+    background: #1F36C7;
+    
+  }
+  .btn-width{
+    width: 130px;
+  }
+  .clearbtn {
+    background: #1f36c7;
+    color: white;
+    width: max-content;
+    padding-bottom: 9px;
+    padding-top: 7px;
+  }
+ .applyFilterbtn {
+    background: #1f36c7;
+    color: white;
+    width: max-content;
+    padding-bottom: 7px;
+    padding-top: 7px;
+  }
+  ::ng-deep .mdc-tab__text-label{
+  color: #1f36c7 !important;
+  font-size: 15px !important;
+  font-weight: 700 !important;
+}
+
+/* multi-select-dropdown.component.css */
+
+.bootstrap-like-form-field {
+    width: 100%;
+  }
+  
+  .form-selectt {
+    border-color: #1F36C7 !important;
+    --bs-form-select-bg-img: url(data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%23343a40' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M2 5l6 6 6-6'/%3e%3c/svg%3e);
+    display: block;
+    width: 100%;
+    /* padding: 0.47rem 1.75rem 0.47rem 0.75rem; */
+    font-size: 0.8125rem;
+    font-weight: 400;
+    line-height: 1.5;
+    color: var(--bs-emphasis-color);
+    -webkit-appearance: none;
+    appearance: none;
+    background-color: var(--bs-secondary-bg);
+    background-image: var(--bs-form-select-bg-img), var(--bs-form-select-bg-icon, none);
+    background-repeat: no-repeat;
+    background-position: right 0.75rem center;
+    background-size: 16px 12px;
+    border: var(--bs-border-width) solid var(--bs-border-color-translucent);
+    border-radius: var(--bs-border-radius);
+    transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
+}
+
+select {
+    padding: 8px 15px;
+    font-size: 1.2em;
+    border-radius: 5px;
+    font-family: aptos-normal !important;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    overflow: hidden;
+    /* border: 1px solid #ccc; */
+  }
+
+ 
+  ::ng-deep .mat-form-field-underline {
+    display: none !important;
+  }
+
+ ::ng-deep mat-form-field:has(mat-select) div[matformfieldlineripple] {
+    display: none !important;
+}
+
+::ng-deep .mat-mdc-form-field-focus-overlay{
+  background-color: #fff !important;
+}
+/* ??????????????????????????????????????????????????????????????????????????????? Mat input not woriking i.e using thsse styles*/
+  ::ng-deep .mat-mdc-form-field-subscript-wrapper, .mat-mdc-form-field-bottom-align::before {
+    display: none !important;
+  }
+  ::ng-deep .mat-mdc-form-field .mdc-text-field--outlined .mdc-notched-outline--upgraded .mdc-floating-label--float-above{
+    top: 17px !important;
+  }
+  
+  .mat-form-field-label-wrapper {
+    display: inline-flex;
+    align-items: center;
+  }
+  
+  .mat-form-field-label {
+    margin-right: 8px;
+    color: #303030 !important; 
+  }
+  
+  .mat-icon {
+    float: right;
+    vertical-align: middle;
+  }
+  ::ng-deep .mat-mdc-form-field:not(.mat-form-field-disabled) .mat-mdc-floating-label.mdc-floating-label {
+    /* padding-bottom: 34px; */
+    /* font-size: 13px; */
+    padding-top: 18px !important;
+    color: #303030 !important;
+     font-family: aptos-normal !important;
+  }
+      /* line-height: var(--mat-form-field-container-text-line-height);  */
+      .mat-mdc-select-min-line {
+        font-size: 14px;
+        color: #1536c7;
+      }
+      ::ng-deep .mat-mdc-radio-button.mat-accent {
+        /* --mdc-radio-disabled-selected-icon-color: #000;
+        --mdc-radio-disabled-unselected-icon-color: #000;
+        --mdc-radio-unselected-hover-icon-color: #212121;
+        --mdc-radio-unselected-icon-color: rgba(0, 0, 0, 0.54);
+        --mdc-radio-unselected-pressed-icon-color: rgba(0, 0, 0, 0.54); */
+        --mdc-radio-selected-focus-icon-color: #1536c7 !important;
+        --mdc-radio-selected-hover-icon-color: #1536c7 !important; 
+        --mdc-radio-selected-icon-color: #1536c7 !important;
+        --mdc-radio-selected-pressed-icon-color: #1536c7 !important;
+        /* --mat-radio-ripple-color: #000;
+         /* --mat-radio-checked-ripple-color: #1536c7 !important; */
+      
+      }
+      /* ::ng-deep .mat-mdc-form-field-infix {
+        padding-top: 0px !important;
+      } */
+      ::ng-deep .mdc-text-field--filled {
+        background-color: white !important;
+    }
+      ::ng-deep .mat-mdc-standard-chip {
+        --mdc-chip-disabled-label-text-color: #212121;
+        --mdc-chip-elevated-container-color: #f0f2fa !important;
+         --mdc-chip-elevated-disabled-container-color: #f0f2fa !important; 
+      }
+
+
+
+    /* ::ng-deep .cdk-overlay-pane{
+        width: 157.667px !important;
+        top: 209.344px !important;
+        left: 1087.48px !important;
+      } */
+    
+     
+  
+      .custom-select {
+        .mat-form-field-wrapper {
+          padding-bottom: 0;
+        }
+      
+        .mat-form-field-flex {
+          border: 1px solid #2979ff; 
+          border-radius: 4px;
+        }
+      
+        .mat-form-field-outline {
+          border-color: #2979ff !important;
+        }
+      
+        .mat-select-trigger {
+          color: #2979ff; 
+          font-weight: bold;
+        }
+      
+        .mat-select-arrow {
+          color: #2979ff; 
+        }
+      
+        .mat-select-panel {
+          border: 1px solid #2979ff; 
+          box-shadow: none;
+          padding: 0;
+        }
+      
+        .mat-option {
+          display: flex;
+          align-items: center;
+          padding: 8px;
+          border-bottom: 1px solid #e0e0e0; 
+          &:last-child {
+            border-bottom: none;
+          }
+      
+          .mat-checkbox {
+            margin-right: 8px;
+          }
+      
+          .mat-checkbox-label {
+            font-weight: bold; 
+          }
+        }
+      
+        .mat-checkbox-frame, .mat-checkbox-background {
+          border-color: #2979ff !important; 
+        }
+      
+        .mat-checkbox-checked.mat-accent .mat-checkbox-background {
+          background-color: #2979ff !important; 
+        }
+      }
+  
+
+     
+   .divDropdownCustomSelect{
+
+    .custom-dropdown {
+      position: relative;
+      width: 210px;
+      /* font-family: Arial, sans-serif; */
+    }
+
+    .custom-dropdown-a {
+      position: relative;
+      width: 210px;
+      /* font-family: Arial, sans-serif; */
+    }
+    
+    .custom-select {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px;
+      border: 1px solid #1f36c7;
+      border-radius: 4px;
+      background-color: white;
+      cursor: pointer;
+      color: #1f36c7;
+      /* font-weight: bold; */
+    }
+    
+    .custom-select .arrow {
+      border: solid #1f36c7;
+      border-width: 0 2px 2px 0;
+      display: inline-block;
+      padding: 3px;
+      transform: rotate(45deg);
+      -webkit-transform: rotate(45deg);
+    }
+    
+    .dropdown-list {
+      display: none;
+      position: absolute;
+      top: 100%;
+      left: 0;
+      right: 0;
+      border: 1px solid #1f36c7;
+      border-radius: 4px;
+      background-color: white;
+      z-index: 1000;
+      overflow-y: scroll;
+      max-height: 250px;
+    }
+    
+    .dropdown-list.show {
+      display: block;
+    }
+    
+    .dropdown-option {
+      display: flex;
+      align-items: center;
+      padding: 8px;
+      border-bottom: 1px solid #e0e0e0;
+    }
+    
+    .dropdown-option:last-child {
+      border-bottom: none;
+    }
+    
+    .dropdown-option input[type="checkbox"] {
+      margin-right: 8px;
+    }
+    
+    .dropdown-option input[type="checkbox"]:checked {
+      accent-color: #1f36c7; /* Customize the checkbox color */
+    }
+    
+
+    
+   }
+   
+   .hidden-column {
+    display: none !important;
+  }
+
+  ::ng-deep .mat-mdc-raised-button:disabled {
+    background-color: grey !important; /* Lighter background color to indicate disabled state */
+    cursor: not-allowed; /* Show a not-allowed cursor */
+    opacity: 0.65; /* Reduce opacity to visually indicate disabled state */
+  }
+
+  ::ng-deep mat-paginator {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+  }
+
+  ::ng-deep mat-paginator {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }  
+  .mat-mdc-form-field {
+    display: flex;
+    align-items: center;
+    margin-right: 0px; /* Adjust margin as needed */
+  }  
+  .mat-mdc-paginator-page-size {
+    display: flex;
+    align-items: center;
+  }  
+  .mat-mdc-paginator-page-size-label {
+    margin-right: 8px; /* Adjust margin as needed */
+  }
+  
+  .mat-mdc-paginator-range-actions {
+    display: flex;
+    align-items: center;
+  }
+  .mat-mdc-paginator-container {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    padding: 0 8px;
+    flex-wrap: wrap-reverse;
+    width: 100%;
+    min-height: var(--mat-paginator-container-size);
+  }
+.pl-89px{
+  padding-left: 145px;
+}
+.pl-150px{
+  padding-left: 150px;
+}
+
+/* .mat-checkbox-frame, .mat-checkbox-background {
+          border-color: #2979ff !important; 
+        }
+      
+        .mat-checkbox-checked.mat-accent .mat-checkbox-background {
+          background-color: #2979ff !important; 
+        } */
+
+.resize-header {
+  position: relative;
+}
+
+.resize-handle {
+  position: absolute;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  width: 10px;
+  cursor:grab;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.resize-icon {
+  transform: rotate(90deg);
+}
+.truncate {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.filter-row {
+  display: flex;
+  flex-direction: row;
+  gap: 10px; 
+}
+
+.filter-dropdown {
+  width: 100%;
+}
+
+.matOption{
+color: #1f36c7;
+cursor: pointer;
+font-size: 14px;
+}
+
+:host ::ng-deep {
+  .mat-form {
+   --mdc-outlined-text-field-caret-color: #0000FF;
+   --mdc-filled-text-field-caret-color: #444444;
+   --mdc-filled-text-field-input-text-color: #2d3638;
+   --mdc-outlined-text-field-input-text-color: #2d3638;
+ 
+   --mdc-outlined-text-field-error-outline-color: #0000FF !important;
+   --mdc-outlined-text-field-error-focus-outline: #0000FF !important;
+   --mdc-outlined-text-field-error-hover-outline-color: #0000FF !important;
+   --mdc-outlined-text-field-focus-outline-color: #0000FF !important;
+   --mdc-outlined-text-field-hover-outline-color: #0000FF !important;
+   --mdc-outlined-text-field-outline-color: #0000FF !important;
+   --mdc-outlined-text-field-outline-width: 0.063rem !important;
+   --mdc-outlined-text-field-focus-outline-width: 0.063rem !important;
+   --mdc-filled-text-field-focus-active-indicator-color: #0000FF;
+   --mdc-filled-text-field-focus-active-indicator-height: 0.063rem !important;
+   .mat-mdc-form-field-error-wrapper {
+    padding: 0rem;
+   }
+ 
+   .mat-mdc-form-field-input-control.mat-mdc-form-field-input-control {
+    font-size: 10px !important;
+   }
+ 
+   .mat-mdc-text-field-wrapper {
+    height: 2rem;
+   }
+ 
+   .mat-mdc-form-field-flex {
+    align-items: center;
+    height: 2rem;
+   }
+ 
+   .mdc-text-field--filled:not(.mdc-text-field--disabled) {
+    background: none;
+    padding: 0rem;
+   }
+ 
+   .mdc-text-field--disabled {
+    background-color: #e8e8e9 !important;
+    color: #a3a6ac;
+   }
+ 
+   .mat-mdc-text-field-wrapper:hover .mat-mdc-form-field-focus-overlay {
+    opacity: 0;
+    background-color: rgb(255, 255, 255);
+   }
+ 
+   ::placeholder {
+    color: #a2a1a1 !important;
+   }
+ 
+   .mat-mdc-select-placeholder {
+    color: #0f0bf8 !important;
+    font-size: 10px !important;
+   }
+  }
+ }
+  /* isloading gif css */
+  .overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(255, 255, 255, 0.8);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 1000000;
+  }
+  
+  .loading-gif {
+    width: 400px; /* Adjust the size as needed */
+    height: auto;
+  }
+ ::ng-deep .add-user .mdc-button__label{
+    margin-left: 20px !important;
+  }
+
+  /* pop up style */
+  .dialog-header {
+  background-color: #1F36C7;
+  height: 60px; 
+  min-height: 60px;
+  display: flex;
+  align-items: center;
+  padding: 0 16px;
+  color: white;
+  margin-left: -1px;
+  margin-right: -2px;
+  margin-top: -2px;
+  border-top-left-radius: 4px;
+  border-top-right-radius: 4px;
+}
+
+.dialog-header h2 {
+  margin: 0;
+  font-size: 18px;
+  margin-left: 10px;
+  font-weight: 900;
+  font-family: 'aptos-normal' !important;
+}
+form {
+  font-family: 'aptos-normal' !important;
+}
+::ng-deep mat-label {
+  font-family: 'aptos-normal' !important;
+}
+::ng-deep input {
+  font-family: 'aptos-normal' !important;
+}
+::ng-deep mat-select{
+  font-family: 'aptos-normal' !important;
+}
+::ng-deep mat-option{
+  font-family: 'aptos-normal' !important;
+}
+
+.role-option {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+}
+
+.custom-radio .mat-radio-inner-circle,
+.custom-radio .mat-radio-outer-circle {
+  display: block;
+}
+
+::ng-deep .mat-select-panel .mat-option.mat-active {
+  background: inherit !important; 
+}
+.disabledColor{
+    background-color: #B1B1B1;  
+    color: rgb(73, 80, 87);
+    pointer-events: none;
+    font-weight: 400;
+    font-size: 14px;
+    line-height: 20px;
+    font-family: aptos-normal;
+    border: none !important;
+  }
+
+::ng-deep .mat-select-value {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+::ng-deep .mat-mdc-option .mat-pseudo-checkbox-minimal{
+    display: none;
+}
+
+.role-label {
+  flex-grow: 1;
+  width: 130px;
+}
+
+.custom-radio {
+  margin-left: auto;
+}
+
+
+:ng-deep .mat-select-panel.custom-select-panel .search-option {
+  pointer-events: auto !important;
+  height: auto !important;
+}
+
+.search-input {
+  width: 100%;
+  padding: 4px 8px;
+  font-size: 14px;
+  box-sizing: border-box;
+}
+
+.right-align-mat-checkbox {
+  display: flex;
+  justify-content: flex-end; 
+  width: 100%;
+}
+::ng-deep .custom-panel .mat-option {
+  text-align: right;
+}
+::ng-deep .custom-panel .mat-option .mat-pseudo-checkbox {
+  margin-left: auto;
+  margin-right: 0;
+}
+
+::ng-deep .custom-panel .mat-option {
+  display: flex !important;
+  justify-content: flex-end !important;
+  text-align: right;
+}
+
+::ng-deep .custom-panel .mat-option .mat-pseudo-checkbox {
+  order: 2; 
+  margin-left: 8px;
+  margin-right: 0;
+}
+
+::ng-deep .mat-form-field,
+::ng-deep .mat-form-field label,
+::ng-deep .mat-input-element {
+  font-family: 'aptos-normal' !important;
+}
+
+::ng-deep .mat-mdc-tab .mdc-tab__text-label {
+  font-family: 'aptos-normal' !important;
+}
+::ng-deep .mat-body, .mat-body-2, .mat-typography .mat-body, .mat-typography .mat-body-2, .mat-typography {
+  font-family: 'aptos-normal' !important;
+}
+
+::ng-deep .custom-panel .mat-option .mat-option-text {
+  order: 1;
+}
+
+
+
+.mr-10{
+  margin-right: 10px;
+}
+.mr-15{
+  margin-right: 15px;
+}
+
+::ng-deep .cdk-overlay-container {
+  z-index: 1195 !important; 
+}
+
+::ng-deep .custom-checkbox .mat-checkbox-background {
+  background-color: #0000FF !important; /* red */
+}
+.add_icon_with_blue{
+  margin-left: auto;
+}
+::ng-deep .modal-dialog.modal-dialog-add-account {
+  max-width: 1180px !important;
+  width: 1180px !important;
+  margin: auto !important;
+}
+
+::ng-deep .modal-dialog.modal-dialog-add-account .modal-content {
+  height: 400px !important;
+  max-height: 400px !important; 
+  font-family: aptos-normal !important;
+}
+
+/* Ensure modal itself centers vertically */
+::ng-deep .modal.show.d-block {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+:ng-deep .modal-dialog {
+  max-width: unset !important;
+  width: auto !important;
+}
+::ng-deep .cdk-overlay-container {
+  z-index: 1195 !important; 
+}
+::ng-deep .mat-mdc-form-field.mat-form-field-disabled .mdc-floating-label {
+  margin-top: 15px !important;
+  font-family: aptos-normal !important;
+  color: rgba(0, 0, 0, 0.87)!important;
+}
+::ng-deep .mat-mdc-select.mat-mdc-select-disabled .mat-mdc-select-trigger {
+   font-family: aptos-normal !important;
+  color: rgba(0, 0, 0, 0.87)!important;
+}
+
+::ng-deep input.mat-mdc-input-element:disabled {
+  color: rgba(0, 0, 0, 0.87) !important; 
+  font-family: aptos-normal !important; 
+  opacity: 1 !important; 
+}
+
+::ng-deep .mat-mdc-form-field.small-input .mat-mdc-form-field-infix {
+  padding: 0 !important;
+  min-height: 40px !important;
+  height: 40px !important;
+  display: flex;
+  align-items: center;
+}
+
+::ng-deep .mat-mdc-form-field.small-input .mat-mdc-input-element {
+  font-size: 14px !important;
+  height: 40px !important;
+  padding: 0 0px !important;
+  line-height: 20px !important;
+  margin-top: 5px
+ 
+}
+
+
+::ng-deep .mat-mdc-form-field.small-input .mdc-notched-outline {
+  height: 40px !important;
+}
+
+::ng-deep .mat-mdc-form-field.small-input .mdc-notched-outline__leading {
+  border-top-left-radius: 8px !important;
+  border-bottom-left-radius: 8px !important;
+}
+
+::ng-deep .mat-mdc-form-field.small-input .mdc-notched-outline__trailing {
+  border-top-right-radius: 8px !important;
+  border-bottom-right-radius: 8px !important;
+}
+
+::ng-deep .mat-mdc-form-field.small-input {
+  --mdc-outlined-text-field-outline-color: #1F36C7 solid !important ; 
+}
+
+::ng-deep .mat-mdc-form-field.small-input {
+  --mdc-outlined-text-field-label-text-color: #303030 !important; 
+}
+
+::ng-deep .mat-mdc-form-field.small-input { 
+  --mdc-outlined-text-field-disabled-outline-color: #c8cad3 !important; /* e.g., grey */
+}
+
+::ng-deep .mat-mdc-form-field.small-input.mat-form-field-disabled .mdc-notched-outline,
+::ng-deep .mat-mdc-form-field.small-input.mat-form-field-disabled .mdc-notched-outline__leading,
+::ng-deep .mat-mdc-form-field.small-input.mat-form-field-disabled .mdc-notched-outline__notch,
+::ng-deep .mat-mdc-form-field.small-input.mat-form-field-disabled .mdc-notched-outline__trailing {
+  border-color: #c8cad3 !important;
+}
+
+::ng-deep .mat-mdc-form-field-icon-prefix{
+  padding: 1px !important;
+  margin-left: 5px !important;
+  margin-top: 10px !important;
+  box-sizing: content-box !important;
+}
+::ng-deep .small-input .mat-form-field-label {
+  font-size: 14px !important;
+}
+
+::ng-deep .small-input .mat-select-value {
+  font-size: 14px !important;
+}
+
+::ng-deep .small-input .mat-option {
+  font-size: 14px !important;
+}
+::ng-deep .mat-form-field-appearance-outline .mat-form-field-label {
+  font-size: 14px !important;
+}
+
+::ng-deep .mdc-label{
+  margin-top: 10px !important;
+  font-family: 'aptos-normal' !important;
+  font-size: 16px !important;
+}
+
+.mr-20{
+  margin-right: 20px !important;
+}
+.add-cus-label{
+  font-size: large;
+  color:#0000FF;
+  font-weight: 800;
+  cursor: pointer;
+}
+.add-cus-label-default{
+  font-size: large;
+  color:#0000FF;
+  font-weight: 800;
+  cursor: default;
+}
+
+ .overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(255, 255, 255, 0.8);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 1000000;
+  }
+  
+  .loading-gif {
+    width: 400px; /* Adjust the size as needed */
+    height: auto;
+  }
+  .add-account-form-height{
+    max-height: 300px;
+    min-height: 250px;
+    overflow-y: auto;
+    overflow-x: hidden;
+  }
+  .add-account-btns-margin{
+    margin-left: 80px;
+    margin-right: 145px;
+  }
+
+ .field-wrapper {
+  position: relative;
+  display: inline-block;
+  width: 100%;
+}
+
+.info-icon-outside {
+  position: absolute;
+  top: -16px; 
+  right: 8px; 
+  z-index: 10;
+  cursor: pointer;
+}
+
+.custom-radio-wrapper {
+    display: flex;
+    align-items: center;
+  }
+  /* Outer circle */
+  .custom-radio {
+    width: 16px;
+    height: 16px;
+    border: 2px solid #1536c7;
+    border-radius: 50%;
+    margin-right: 10px;
+    position: relative;
+  }
+
+  /* Inner filled circle when selected */
+  .custom-radio.selected::after {
+    content: '';
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 6px;
+    height: 6px;
+    background-color: #1536c7;
+    border-radius: 50%;
+}
+
+

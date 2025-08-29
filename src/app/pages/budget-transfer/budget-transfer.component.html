@@ -1,0 +1,194 @@
+
+
+    <div style="border: 1px solid #e9ebef; border-radius: 8px; padding: 8px; margin-top: 10px;">
+      <div *ngIf="detailData?.data?.length> 0" style="padding: 10px; border: 1px solid #e9efeb; border-radius: 8px; margin-top: 6px;">
+        <div class="row align-items-center mb-2" style="margin-left: 40px;" >
+          <div class="col-3">
+            <!-- <li class="bx bx-search" style="position: absolute; margin-top: 5.5%; margin-left: 2%;"></li>
+            <input style="width: 100%; margin-top: 3%; padding-left: 8%; border: 1px solid #1F36C7" type="text" class="form-control unicolor" placeholder="Search for Flipkart, 35093,.."> -->
+          </div>
+          <div class="col-9" >
+              <div class="row align-items-center" style="padding-top: 12px;">
+                <div class="col-1 " >
+                  @if (filterByBHPType || filterByAccount || filterBySmallC) {
+                    <button type="button" class="clearbtn" style="margin-left: -112px;" (click)="removeFilter()">Clear Filter</button>             
+                  }
+                </div> 
+                <div class="col-1">
+                  <button type="button" (click)="clickSaveBtn()" [ngClass]="!isSaveEnabled?'disabledColor': 'enableColor'" class="btn btn-primary saveheight">Save</button>
+                </div>
+                <div class="col-3" >
+                  <select style="color: #1f36c7;" class="form-select select" name="selectedAccount" id="selectedAccount" [(ngModel)]="selectedAccount" (change)="applyFilter2('account',$event.target.value)">
+                    <option [disabled]="true" value="Account" selected="selected">Account</option>
+                    <ng-container *ngFor="let account of accounts">
+                      <option [value]="account">{{ account }}</option>
+                    </ng-container>
+                  </select>
+                </div>
+                <div class="col-3">
+                  <select style="color: #1f36c7;" class="form-select select" [(ngModel)]="selectedSmallC" (change)="applyFilter2('smallC',$event.target.value)">
+                    <option [disabled]="true" value="Small C">Small C</option>
+                    <ng-container *ngFor="let small of smallC">
+                      <option [value]="small">{{ small }}</option>
+                    </ng-container>
+                  </select>
+                </div>
+                <div class="col-3">
+                  <select style="color: #1f36c7;" class="form-select select" [(ngModel)]="selectedBhp" (change)="applyFilter2('bhp',$event.target.value)">
+                    <option [disabled]="true" value="BHP tag" selected="selected">BHP tag</option>
+                    <ng-container *ngFor="let bhp of bhps">
+                        <option [value]="bhp">{{ bhp }}</option>
+                    </ng-container>
+                  </select>
+                </div>
+                <div class="col-1" style="margin-left: -17px;">
+                  <img src="/assets/uicons/export_report.svg" matTooltip="Download Report" (click)="exportToCsv()" style="height: 40px; width: 50px; padding-top: 2px; border: none;" class="btn" />
+                </div>
+              </div>
+          </div>
+        </div>
+        <div class="page-header-val-laks">
+          <span *ngIf="detailData && detailData.data.length>0">
+            <h3 class="budget"> (Value in lakhs) </h3>
+          </span>
+        </div>
+        <div class="table-container" #tableContainer>
+          <table mat-table [dataSource]="detailData" style="border-collapse: collapse;" class="full-width-table mat-elevation-z8" matSort>
+            <ng-container [matColumnDef]="column" *ngFor="let column of detailedTableColumns">
+              <th mat-header-cell *matHeaderCellDef [ngClass]="{'display-none': column === 'csp_segment'}">
+                <div style="display: flex; align-items: center; justify-content: space-between;">
+                  <!-- Left Icon -->
+                  <div style="display: flex; align-items: center;">                  
+                    {{ detailColumns[column] }}
+                     <ng-container *ngIf="column=='m1_unutilised_budget'">
+                      <img style="height: 12px; width: 12px; margin-left: 4px;" src="assets/uicons/info_blue.svg"
+                        matTooltip="M1 unutilised budget transferred to M2 as per selection" matTooltipPosition="above" />
+                    </ng-container>
+                    <ng-container *ngIf="column=='m2_unutilised_budget'">
+                      <img style="height: 12px; width: 12px; margin-left: 4px;" src="assets/uicons/info_blue.svg"
+                        matTooltip="Transfer to M3 includes M1 and M2 unutilised budget as per selection" matTooltipPosition="above" />
+                    </ng-container>
+                  </div>
+                </div>
+              </th>
+              <td mat-cell *matCellDef="let element" [matTooltip]="getTooltipText(element[column],column)" [ngStyle]="getTextAlignDetails(column)" [ngClass]="{'display-none': column == 'csp_segment'}">
+                @if(column=='m1_value'){
+                  <!-- &&element[column]=='1' -->
+                  <input type="checkbox" class="checkbox-align" [disabled]="monthEnabled<1||element['disable_m1']==1"  [checked]="element[column]=='1'" (click)="transfer(element,column,$event)" >
+                <!-- <mat-checkbox class="checkbox-align" [disabled]="monthEnabled<1||element['disable_m1']==1"  [checked]="element[column]=='1'" (click)="transfer(element,column,$event)" ></mat-checkbox> -->
+                }
+                @else if(column=='m2_value'){
+                  <input type="checkbox" class="checkbox-align" [disabled]="monthEnabled<2||element['disable_m2']==1" [checked]="element[column]=='1'" (click)="transfer(element,column,$event)" >
+                  <!-- <mat-checkbox class="checkbox-align" [disabled]="monthEnabled<2||element['disable_m2']==1" [checked]="element[column]=='1'" (click)="transfer(element,column,$event)" ></mat-checkbox> -->
+                }
+                @else if((column=='m2_status' || column=='m3_status')){
+                  @if (column=='m2_status'&&showStatus&&element['disable_m1']==0){
+                   <img class="status-icon" style="height: 16px;" src="assets/uicons/Close_Icon_red_bg.svg" alt="status-icon">
+                  }  @else if (column=='m2_status'&&showStatus&&element['disable_m1']==1&&element['m3_status']==4){
+                  <img class="status-icon" style="height: 16px;" src="assets/uicons/Close_Icon_red_bg.svg" alt="status-icon">
+                  }
+                  @else if (column=='m2_status'&&showStatus&&element['disable_m1']==1&&element['m2_status']==0){
+                    <img class="status-icon" style="height: 16px;" src="assets/uicons/Close_Icon_red_bg.svg" alt="status-icon">
+                    }
+                   @else if (column=='m3_status'&&showStatus&&element['disable_m2']==0&&element['m3_status']<=2){
+                   <img class="status-icon" style="height: 16px;" src="assets/uicons/Close_Icon_red_bg.svg" alt="status-icon">
+                  }
+                  @else if (column=='m3_status'&&showStatus&&element['disable_m1']==0&&element['m1_value']==1){
+                    <img class="status-icon" style="height: 16px;" src="assets/uicons/Close_Icon_red_bg.svg" alt="status-icon">
+                   }
+                  @else if (element[column]==1 &&showStatus&&element['disable_m1']==1){
+                    <span class="status-color">
+                      M1 to M2
+                    </span>                    
+                  } @else if (element['m3_status']==2 &&showStatus&&element['disable_m2']==1){
+                    <span class="status-color">
+                      M2 to M3
+                    </span>
+                  } 
+                  @else if (column=='m3_status'&&element['m3_status']==3 &&showStatus&&element['disable_m1']==1){
+                    <span class="status-color">
+                      M1 to M3
+                    </span>
+                  } 
+                  @else if (element['m3_status']==4 &&showStatus&&element['disable_m2']==1&&element['disable_m1']==0){
+                    <span class="status-color">
+                      M2 to M3
+                    </span>
+                  } 
+                  @else if (column=='m3_status'&&element['m3_status']==4&&showStatus&&element['disable_m1']==1&&element['disable_m2']==1){
+                    <span class="status-color">
+                      M1 to M3
+                    </span>
+                    <br>
+                    <span class="status-color">
+                      M2 to M3
+                    </span>
+                  } 
+                }
+                @else{
+                  @if(column=='m1_unutilised_budget'){
+                    @if (currentMonthNameIndex>1){
+                      {{valueInLaks(element[column])}} 
+                    }
+                  } @else if(column=='m2_unutilised_budget'){
+                    @if (currentMonthNameIndex>2){
+                      {{valueInLaks(element[column])}} 
+                    }
+                  }@else {
+                    {{element[column]}}                   
+                  }
+                }
+                <!-- &&currentMonthNameIndex<=2 -->
+              </td>
+            </ng-container>          
+            <tr mat-header-row *matHeaderRowDef="detailedTableColumns;sticky: true"></tr>
+            <tr mat-row *matRowDef="let row; columns: detailedTableColumns;" ></tr>
+            <tr class="mat-row" *matNoDataRow>
+              <td class="mat-cell text-center" colspan="8">No data matching the filter "{{input?.value}}"</td>
+            </tr>
+          </table>
+       
+        </div>
+      </div>
+      <div *ngIf="detailData?.data?.length== 0" class="full-screen-container">
+        <div class="centered-content">
+          <label class="no-rords">Budget Transfer not available</label>
+        </div>
+      </div>  
+    </div>
+    <div *ngIf="isLoading" class="overlay">
+      <img src="assets/images/loadinggif/LoadingGIF.gif" alt="Loading..." class="loading-gif" />
+    </div>
+
+<ng-template #saveButtonTemplateForBudgetTransfer>
+  <div class="modal-content">
+    <div class="modal-header">
+      <h4 style="visibility: hidden" class="modal-title pull-left"></h4>
+      <span (click)="modalRef.hide()">
+        <!-- <i class="bx bx-x" style="font-size: 20px; cursor: pointer"></i> -->
+      </span>
+    </div>
+    <div class="modal-body" style="padding-top: 0px">
+      <div class="row justify-content-center align-items-center">
+        <img src="assets/images/icons/Warning _TTS.svg" height="50px" alt="Warning" />
+      </div>
+      <div class="row mt-3 justify-content-center" style="font-weight: 600; font-size: 20px; color: #3f4143">
+        Budget Transfer
+      </div>
+      <div class="row mt-3 justify-content-center" style="font-weight:400;font-size:medium; font-family: aptos-normal !important;;">
+        You are transferring budget for  {{ getMonthyr()}} .
+        <span style="margin-left: 230px; font-weight: 900; font-size: medium;">This action cannot be undone.</span>
+      
+      </div>
+      <div class="d-flex mt-3 mb-3 justify-content-center gap-4">
+        <button style="width: 20%; background: #1f36c7" type="button" class="btn btn-primary"
+          (click)="saveBudgetData()">
+          Confirm
+        </button>
+        <button style="width: 20%; background: #1f36c7" type="button" class="btn btn-primary" (click)="modalRef.hide()">
+          Dismiss
+        </button>
+      </div>
+    </div>
+  </div>
+</ng-template>

@@ -1,0 +1,448 @@
+
+
+@if(displayMessage&& displayMessage!=''){
+  <div  class="center-container container-fluid mt-2" style="border: 1px solid #e9ebef; border-radius: 8px;">
+    <div class="d-flex justify-content-center align-items-center">
+      <label for="" *ngIf="isUploadEnabled">{{displayMessage}}</label>
+      <label for="" *ngIf="!isUploadEnabled">No records to show</label>
+    </div>
+    @if(showUpload_Button && userRollId =='14'){ 
+    <!-- <div class="text-center mt-3"  >
+      <button [disabled]="isAddEvent || !CanCreate" (click)="eventCalendarPage()" mat-raised-button class="btn btn-primary" style="background-color: #1F36C7; height: 50px; width: 165px; font-size:20px;" type="button">
+        <img class="" style= "margin-right: 10px; height:  20px; width: 20px;" src= "assets/uicons/add_icon.svg" />Add Event
+      </button>
+    </div> -->
+    }
+  </div>
+} @else{
+  <mat-tab-group [(selectedIndex)]="selectedTabIndex" (selectedTabChange)="onTabChange($event)">
+    <mat-tab label="Summary"> 
+      <ng-template matTabContent>
+        <div class="container-fluid mt-2" style="border: 1px solid #e9ebef; border-radius: 8px;"> 
+          <div class="row align-items-end mt-2">
+            <div class="col-5">                
+            </div>
+            <div class="col-7">
+              <div class="row align-items-end">  
+                <div class="col-4">
+
+                </div>
+                <div class="col-2" *ngIf="!filterByAccount&&!filterBySmallC">
+                  <button type="button" class="btn clearbtn" style="visibility: hidden;">
+                    Clear Filter
+                  </button>
+                </div>              
+                <div class="col-2" *ngIf="filterByAccount||filterBySmallC">
+                  <button type="button" class="btn clearbtn" (click)="removeFilter()">
+                    Clear Filter
+                  </button>
+                </div> 
+                <div class="col-3" >
+                  <select style="color: #1f36c7;font-size: small;" class="form-select select" name="selectedAccountNew" id="selectedAccountNew" [(ngModel)]="selectedAccountNew" (change)="applyFilter2('account',$event.target.value)" >
+                    <option [disabled]="true" value="Account" selected="selected">Account</option>
+                    <ng-container *ngFor="let account of accountList">
+                      <option [value]="account">{{ account }}</option>
+                    </ng-container>
+                  </select>
+                </div>
+                <div class="col-3" >
+                  <select style="color: #1f36c7;font-size: small;" class="form-select select" name="selectedSmallCNew" id="selectedSmallCNew" [(ngModel)]="selectedSmallCNew" (change)="applyFilter2('smallC',$event.target.value)">
+                    <option [disabled]="true" value="SmallC" selected="selected">Small C</option>
+                    <ng-container *ngFor="let smallc of Nsmallc">
+                      <option [value]="smallc">{{ smallc }}</option>
+                    </ng-container>
+                  </select>
+                </div>
+              </div>
+            </div>
+          </div>
+           
+          <div [hidden]="selectedTab != 'Summary'">
+              <div class="table-container" > 
+                <table mat-table [dataSource]="dataSource" class="full-width-table mat-elevation-z8" matSort #summarySort="matSort">
+                  <ng-container matColumnDef="sub_category">
+                    <th mat-header-cell *matHeaderCellDef mat-sort-header class="resize-header" [style.width.px]="columnWidths[column]"> Small C
+                      <span class="resize-handle" (mousedown)="onResizeStart($event, column)"></span>
+                    </th>
+                    <td mat-cell *matCellDef="let row" [matTooltip]="row.sub_category"> 
+                      {{ row.sub_category.length > 15 ? row.sub_category.substring(0, 15) + '...' : row.sub_category }}               
+                    </td>
+                  </ng-container>
+                  <ng-container matColumnDef="customer_name">
+                    <th mat-header-cell *matHeaderCellDef mat-sort-header class="resize-header" [style.width.px]="columnWidths[column]"> Account
+                      <span class="resize-handle" (mousedown)="onResizeStart($event, column)"></span>
+                    </th>
+                    <td mat-cell *matCellDef="let row" [matTooltip]="row.customer_name"> 
+                      {{ row.customer_name.length > 15 ? row.customer_name.substring(0, 15) + '...' : row.customer_name }}
+                      
+                    </td>
+                  </ng-container>
+                  <ng-container matColumnDef="marquee">
+                    <th mat-header-cell *matHeaderCellDef mat-sort-header class="resize-header" [style.width.px]="columnWidths[column]"> Marquee 
+                      <span class="resize-handle" (mousedown)="onResizeStart($event, column)"></span>
+                    </th>
+                    <td mat-cell *matCellDef="let row" [matTooltip]="row.marquee"> 
+                      {{ row.marquee }}
+                    </td>
+                  </ng-container> 
+                  <ng-container matColumnDef="monthly">
+                    <th mat-header-cell *matHeaderCellDef mat-sort-header class="resize-header" [style.width.px]="columnWidths[column]"> Monthly
+                      <span class="resize-handle" (mousedown)="onResizeStart($event, column)"></span>
+                    </th>
+                    <td mat-cell *matCellDef="let row" [matTooltip]="row.monthly">
+                      {{ row.monthly }}
+                    </td>
+                  </ng-container>
+                  <ng-container matColumnDef="regular">
+                    <th mat-header-cell *matHeaderCellDef mat-sort-header class="resize-header" [style.width.px]="columnWidths[column]"> Regular 
+                      <span class="resize-handle" (mousedown)="onResizeStart($event, column)"></span>
+                    </th>
+                    <td mat-cell *matCellDef="let row" [matTooltip]="row.regular">
+                      {{ row.regular }}
+                    </td>
+                  </ng-container>
+        
+                  <ng-container matColumnDef="marqueeplus">
+                    <th mat-header-cell *matHeaderCellDef mat-sort-header class="resize-header" [style.width.px]="columnWidths[column]"> Marquee+ 
+                      <span class="resize-handle" (mousedown)="onResizeStart($event, column)"></span>
+                    </th>
+                    <td mat-cell *matCellDef="let row" [matTooltip]="row.marqueeplus">
+                      {{ row.marqueeplus }}
+                    </td>
+                  </ng-container>
+                  <ng-container matColumnDef="noevent">
+                    <th mat-header-cell *matHeaderCellDef mat-sort-header class="resize-header" [style.width.px]="columnWidths[column]"> No Event 
+                      <span class="resize-handle" (mousedown)="onResizeStart($event, column)"></span>
+                    </th>
+                    <td mat-cell *matCellDef="let row" [matTooltip]="row.noevent">
+                      {{ row.noevent }}
+                    </td>
+                  </ng-container>        
+                  <ng-container matColumnDef="edit">
+                    <th mat-header-cell *matHeaderCellDef mat-sort-header class="resize-header" [style.width.px]="columnWidths[column]"> Action
+                      <span class="resize-handle"></span>
+                    </th>
+                    <td mat-cell *matCellDef="let row" (click)="editData(row)">
+                      <i class='far fa-edit' style='font-size:12x'></i>
+                    </td>
+                  </ng-container>
+        
+                  <ng-container matColumnDef="month">            
+                    <th mat-header-cell *matHeaderCellDef mat-sort-header class="hiddenColumn resize-header" style="display: none !important;" [style.width.px]="columnWidths[column]"> Month 
+                      <span class="resize-handle" (mousedown)="onResizeStart($event, column)"></span>
+                    </th>
+                    <td mat-cell class="hiddenColumn" *matCellDef="let row" [matTooltip]="row.month" style="display: none !important;">
+                      {{ row.month }}
+                    </td>
+                  </ng-container>
+                  <ng-container matColumnDef="quarter">            
+                    <th mat-header-cell *matHeaderCellDef mat-sort-header class="hiddenColumn resize-header" style="display: none !important;" [style.width.px]="columnWidths[column]"> Quarter 
+                      <span class="resize-handle" (mousedown)="onResizeStart($event, column)"></span>
+                    </th>
+                    <td mat-cell class="hiddenColumn" *matCellDef="let row" [matTooltip]="row.quarter" style="display: none !important;">
+                      {{ row.quarter }}
+                    </td>
+                  </ng-container>
+            
+                  <tr mat-header-row *matHeaderRowDef="displayedColumns; sticky: true"></tr>
+                  <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+                  <tr class="mat-row" *matNoDataRow style="text-align: center;">
+                    <td class="mat-cell" [attr.colspan]="displayedColumns.length">No data matching the filter "{{input?.value}}"</td>
+                  </tr>
+                </table>
+              </div>
+            <mat-paginator [length]="summaryDataSourceLength" #paginator [pageSizeOptions]="[25,50,75,100]" aria-label="Select page of users"  showFirstLastButtons></mat-paginator>
+          </div>
+        </div>
+      </ng-template>
+    </mat-tab>
+    <mat-tab label="Detailed">
+      <ng-template matTabContent>
+        <div class="container-fluid mt-2" style="border: 1px solid #e9ebef; border-radius: 8px;">  
+          <div class="d-flex justify-content-end align-items-end flex-wrap gap-3 mt-2"> 
+            <!-- Clear Filter -->
+            <div *ngIf="filterByAccount || filterBySmallC">
+              <button type="button" class="btn clearbtn" (click)="removeFilter()">
+                Clear Filter
+              </button>
+            </div>
+            <!-- Account Dropdown -->
+            <div>
+              <select class="form-select select"
+                      style="color: #1f36c7; font-size: small;"
+                      name="selectedAccountNew"
+                      id="selectedAccountNew"
+                      [(ngModel)]="selectedAccountNew"
+                      (change)="applyFilterDetails('account', $event.target.value)">
+                <option [disabled]="true" value="Account" selected>Account</option>
+                <ng-container *ngFor="let account of accountList">
+                  <option [value]="account">{{ account }}</option>
+                </ng-container>
+              </select>
+            </div>
+            <!-- Small C Dropdown -->
+            <div>
+              <select class="form-select select" style="color: #1f36c7; font-size: small;"
+                      name="selectedSmallCNew" id="selectedSmallCNew" [(ngModel)]="selectedSmallCNew"
+                      (change)="applyFilterDetails('smallC', $event.target.value)">
+                <option [disabled]="true" value="SmallC" selected>Small C</option>
+                <ng-container *ngFor="let smallc of Nsmallc">
+                  <option [value]="smallc">{{ smallc }}</option>
+                </ng-container>
+              </select>
+            </div>
+            <!-- Download Icon -->
+            <div>
+              <img matTooltip="Download Report"
+                  src="/assets/uicons/export_report.svg"
+                  (click)="exportToCsv()"
+                  style="height: 40px; width: 50px; padding-top: 4px; border: none; cursor: pointer;"
+                  class="btn" />
+            </div>
+          </div>
+
+          <!-- <div [hidden]="selectedTab != 'Detailed'" #tableContainerB> -->
+          <div>
+            <div class="table-container" >
+              <table style="cursor: pointer;" mat-table [dataSource]="detailsDataSource" class="full-width-table mat-elevation-z8" matSort #detailsSort="matSort">
+              
+              <ng-container matColumnDef="event_date">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header class="resize-header" [style.width.px]="columnWidths[column]"> Date
+                  <span class="resize-handle" (mousedown)="onResizeStart($event, column)"></span>
+                </th>
+                <td mat-cell *matCellDef="let row" [matTooltip]="row.event_date"> {{row.event_date}}              
+                </td>
+              </ng-container>
+              <ng-container matColumnDef="month">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header class="resize-header" [style.width.px]="columnWidths[column]"> Month
+                  <span class="resize-handle" (mousedown)="onResizeStart($event, column)"></span>
+                </th>
+                <td mat-cell *matCellDef="let row" [matTooltip]="row.month"> {{row.month}}              
+                </td>
+              </ng-container>
+              <ng-container matColumnDef="quarter">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header class="resize-header" [style.width.px]="columnWidths[column]"> Quarter
+                  <span class="resize-handle" (mousedown)="onResizeStart($event, column)"></span>
+                </th>
+                <td mat-cell *matCellDef="let row" [matTooltip]="row.quarter">
+                  {{row.quarter}}
+                </td>
+              </ng-container>        
+              <ng-container matColumnDef="account">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header class="resize-header" [style.width.px]="columnWidths[column]"> Account
+                  <span class="resize-handle" (mousedown)="onResizeStart($event, column)"></span>
+                </th>
+                <td mat-cell *matCellDef="let row" [matTooltip]="row.account"> 
+                  {{ row.account.length > 15 ? row.account.substring(0, 15) + '...' : row.account }}
+                </td>
+              </ng-container> 
+              <ng-container matColumnDef="smallc">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header class="resize-header" [style.width.px]="columnWidths[column]"> Small C 
+                  <span class="resize-handle" (mousedown)="onResizeStart($event, column)"></span>
+                </th>
+                <td mat-cell *matCellDef="let row" [matTooltip]="row.smallc">
+                  {{ row.smallc.length > 15 ? row.smallc.substring(0, 15) + '...' : row.smallc }}
+                </td>
+              </ng-container>
+              <ng-container matColumnDef="cspSegment">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header class="resize-header" [style.width.px]="columnWidths[column]"> CSP BU Sagment
+                  <span class="resize-handle" (mousedown)="onResizeStart($event, column)"></span>
+                </th>
+                <td mat-cell *matCellDef="let row" [matTooltip]="row.csp_bu_segment">
+                  {{ row.csp_bu_segment.length > 15 ? row.csp_bu_segment.substring(0, 15) + '...' : row.csp_bu_segment }}
+                </td>
+              </ng-container>        
+              <ng-container matColumnDef="salesCategory">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header class="resize-header" [style.width.px]="columnWidths[column]"> Sales Category
+                  <span class="resize-handle" (mousedown)="onResizeStart($event, column)"></span>
+                </th>
+                <td mat-cell *matCellDef="let row" [matTooltip]="row.sales_category">
+                  {{ row.sales_category?.length > 15 ? row.sales_category.substring(0, 15) + '...' : row.sales_category }}
+                </td>
+              </ng-container>        
+              <ng-container matColumnDef="event_type">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header class="resize-header" [style.width.px]="columnWidths[column]"> Event Type
+                  <span class="resize-handle" (mousedown)="onResizeStart($event, column)"></span>
+                </th>
+                <td mat-cell *matCellDef="let row" [matTooltip]="row.event_type">
+                  @if(row.event_type =='NoEvent') {
+                    No Event
+                  } @else{
+                    {{ row.event_type }}
+                  }
+                </td>
+              </ng-container>
+              <tr mat-header-row *matHeaderRowDef="displayedColumnsB; sticky: true"></tr>
+              <tr mat-row *matRowDef="let row; columns: displayedColumnsB;"></tr>
+              <tr class="mat-row" *matNoDataRow style="text-align: center;">
+                <td class="mat-cell" [attr.colspan]="displayedColumns.length">No data matching the filter "{{input?.value}}"</td>
+              </tr>
+              </table>
+            </div>
+            <mat-paginator [length]="detailsDataSourceLength" #detailsPaginator [pageSizeOptions]="[25,50,75,100]" aria-label="Select page of users" showFirstLastButtons></mat-paginator>
+          </div>
+          <!-- </div> -->
+        </div>
+      </ng-template>
+    </mat-tab>
+    <mat-tab label="Calendar Revision">
+      <ng-template matTabContent> 
+        <div *ngIf="displayMessage_historical.length>0" class="center-container container-fluid mt-2" style="border: 1px solid #e9ebef; border-radius: 8px;">
+          <div class="d-flex justify-content-center align-items-center">
+            <label for="" >No event extension done for the month</label>
+          </div>
+        </div>       
+        <div [hidden]="displayMessage_historical.length>0" class="container-fluid mt-2" style="border: 1px solid #e9ebef; border-radius: 8px;">    
+            
+          <div class="d-flex justify-content-end align-items-end flex-wrap gap-3 mt-2"> 
+            <!-- Clear Filter -->
+            <div *ngIf="filterByAccount || filterBySmallC">
+              <button type="button" class="btn clearbtn" (click)="removeFilter()">
+                Clear Filter
+              </button>
+            </div>
+            <!-- Account Dropdown -->
+            <div>
+              <select class="form-select select"
+                      style="color: #1f36c7; font-size: small;"
+                      name="selectedAccountNew"
+                      id="selectedAccountNew"
+                      [(ngModel)]="selectedAccountNew"
+                      (change)="applyFilterCalRev('account', $event.target.value)">
+                <option [disabled]="true" value="Account" selected>Account</option>
+                <ng-container *ngFor="let account of accountList">
+                  <option [value]="account">{{ account }}</option>
+                </ng-container>
+              </select>
+            </div>
+            <!-- Small C Dropdown -->
+            <div>
+              <select class="form-select select" style="color: #1f36c7; font-size: small;"
+                      name="selectedSmallCNew" id="selectedSmallCNew" [(ngModel)]="selectedSmallCNew"
+                      (change)="applyFilterCalRev('smallC', $event.target.value)">
+                <option [disabled]="true" value="SmallC" selected>Small C</option>
+                <ng-container *ngFor="let smallc of Nsmallc">
+                  <option [value]="smallc">{{ smallc }}</option>
+                </ng-container>
+              </select>
+            </div>
+            <!-- Download Icon -->
+            <div>
+              <img matTooltip="Download Report"
+                  src="/assets/uicons/export_report.svg"
+                  (click)="calRevexportToCsv()"
+                  style="height: 40px; width: 50px; padding-top: 4px; border: none; cursor: pointer;"
+                  class="btn" />
+            </div>
+          </div>
+            <div [hidden]="selectedTab != 'Calendar Revision'" >
+            <div class="table-container" >
+              <table style="cursor: pointer;" mat-table [dataSource]="calendarRevisionDataSource" class="full-width-table mat-elevation-z8" matSort #calRevSort="matSort">
+                <ng-container matColumnDef="month_year">
+                  <th mat-header-cell *matHeaderCellDef mat-sort-header class="resize-header" [style.width.px]="columnWidths[column]"> Month-Year
+                    <span class="resize-handle" (mousedown)="onResizeStart($event, column)"></span>
+                  </th>
+                  <td mat-cell *matCellDef="let row" [matTooltip]="row.month_year"> {{row.month_year}}              
+                  </td>
+                </ng-container>
+                <ng-container matColumnDef="account">
+                  <th mat-header-cell *matHeaderCellDef mat-sort-header class="resize-header" [style.width.px]="columnWidths[column]"> Account
+                    <span class="resize-handle" (mousedown)="onResizeStart($event, column)"></span>
+                  </th>
+                  <td mat-cell *matCellDef="let row" [matTooltip]="row.account"> {{row.account}}              
+                  </td>
+                </ng-container>
+                <ng-container matColumnDef="small_c">
+                  <th mat-header-cell *matHeaderCellDef mat-sort-header class="resize-header" [style.width.px]="columnWidths[column]"> Small C
+                    <span class="resize-handle" (mousedown)="onResizeStart($event, column)"></span>
+                  </th>
+                  <td mat-cell *matCellDef="let row" [matTooltip]="row.small_c">
+                    {{row.small_c}}
+                  </td>
+                </ng-container>      
+                <ng-container matColumnDef="csp_bu_segment">
+                  <th mat-header-cell *matHeaderCellDef mat-sort-header class="resize-header" [style.width.px]="columnWidths[column]"> CSP BU Segment
+                    <span class="resize-handle" (mousedown)="onResizeStart($event, column)"></span>
+                  </th>
+                  <td mat-cell *matCellDef="let row" [matTooltip]="row.csp_bu_segment"> 
+                    {{ row.csp_bu_segment > 15 ? row.csp_bu_segment.substring(0, 15) + '...' : row.csp_bu_segment }}
+                  </td>
+                </ng-container> 
+                <ng-container matColumnDef="event_type">
+                  <th mat-header-cell *matHeaderCellDef mat-sort-header class="resize-header" [style.width.px]="columnWidths[column]"> Event name 
+                    <span class="resize-handle" (mousedown)="onResizeStart($event, column)"></span>
+                  </th>
+                  <td mat-cell *matCellDef="let row" [matTooltip]="row.event_type">
+                    @if (row.event_type=='NoEvent'){
+                      No Event
+                    } @else{
+                      {{ row.event_type.length > 15 ? row.event_type.substring(0, 15) + '...' : row.event_type }}
+                    }
+                  </td>
+                </ng-container>
+                <ng-container matColumnDef="old_duration">
+                  <th mat-header-cell *matHeaderCellDef mat-sort-header class="resize-header" [style.width.px]="columnWidths[column]"> Old Duration
+                    <span class="resize-handle" (mousedown)="onResizeStart($event, column)"></span>
+                  </th>
+                  <td mat-cell *matCellDef="let row" [matTooltip]="row.old_duration">
+                    {{ row.old_duration.length > 15 ? row.old_duration.substring(0, 15) + '...' : row.old_duration }}
+                  </td>
+                </ng-container>
+                <ng-container matColumnDef="new_duration">
+                  <th mat-header-cell *matHeaderCellDef mat-sort-header class="resize-header" [style.width.px]="columnWidths[column]"> New Duration
+                    <span class="resize-handle" (mousedown)="onResizeStart($event, column)"></span>
+                  </th>
+                  <td mat-cell *matCellDef="let row" [matTooltip]="row.new_duration">
+                    {{ row.new_duration?.length > 15 ? row.new_duration.substring(0, 15) + '...' : row.new_duration }}
+                  </td>
+                </ng-container>
+      
+                <ng-container matColumnDef="old_dates">
+                  <th mat-header-cell *matHeaderCellDef mat-sort-header class="resize-header" [style.width.px]="columnWidths[column]"> Old Dates
+                    <span class="resize-handle" (mousedown)="onResizeStart($event, column)"></span>
+                  </th>
+                  <td mat-cell *matCellDef="let row" [matTooltip]="row.old_dates">
+                    {{  row.old_dates?.length > 15 ? row.old_dates.substring(0, 15) + '...' : row.old_dates}}
+                  </td>
+                </ng-container>
+                <ng-container matColumnDef="new_dates">
+                  <th mat-header-cell *matHeaderCellDef mat-sort-header class="resize-header" [style.width.px]="columnWidths[column]"> New Dates
+                    <span class="resize-handle" (mousedown)="onResizeStart($event, column)"></span>
+                  </th>
+                  <td mat-cell *matCellDef="let row" [matTooltip]="row.new_dates">
+                    {{  row.new_dates?.length > 15 ? row.new_dates.substring(0, 15) + '...' : row.new_dates}}
+                  </td>
+                </ng-container>
+                <ng-container matColumnDef="communication_status">
+                  <th mat-header-cell *matHeaderCellDef mat-sort-header class="resize-header" [style.width.px]="columnWidths[column]">  Communication Status
+                    <span class="resize-handle" (mousedown)="onResizeStart($event, column)"></span>
+                  </th>
+                  <td mat-cell *matCellDef="let row" [matTooltip]="row.communication_status">
+                    {{  row.communication_status?.length > 15 ? row.communication_status.substring(0, 15) + '...' : row.communication_status}}
+                  </td>
+                </ng-container>
+                <tr mat-header-row *matHeaderRowDef="displayedColumnsCalRevision; sticky: true"></tr>
+                <tr mat-row *matRowDef="let row; columns: displayedColumnsCalRevision;"></tr>
+                <tr class="mat-row" *matNoDataRow style="text-align: center;">
+                  <td class="mat-cell" [attr.colspan]="displayedColumns.length">No data matching the filter "{{input?.value}}"</td>
+                </tr>
+              </table>
+            </div>
+            <mat-paginator [hidden]="displayMessage_historical.length>0" [length]="calendarRevisionDataSource?.data?.length" #revisionPaginator [pageSizeOptions]="[25,50,75,100]" aria-label="Select page of users" showFirstLastButtons></mat-paginator>
+          </div>
+        </div>
+      </ng-template>
+    </mat-tab>
+  </mat-tab-group> 
+} 
+@if(isLoading){
+    <div  class="overlay">
+      <img src="assets/images/loadinggif/LoadingGIF.gif" alt="Loading..." class="loading-gif">
+    </div>
+  }
+
+  
+  
+  
+
+  

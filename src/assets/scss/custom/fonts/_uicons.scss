@@ -1,0 +1,118 @@
+// @font-face {
+//   font-family: 'icomoon';
+//   src:  url('uicons/uicons.eot?wts4f8');
+//   src:  url('uicons/uicons.eot?wts4f8#iefix') format('embedded-opentype'),
+//     url('uicons/uicons.ttf?wts4f8') format('truetype'),
+//     url('uicons/uicons.woff?wts4f8') format('woff'),
+//     url('uicons/uicons.svg?wts4f8#icomoon') format('svg');
+//   font-weight: normal;
+//   font-style: normal;
+//   font-display: block;
+// }
+
+@font-face {
+  font-family: 'icomoon';
+  src:  url('uicons/uicons.eot?c90zpz');
+  src:  url('uicons/uicons.eot?c90zpz#iefix') format('embedded-opentype'),
+    url('uicons/uicons.ttf?c90zpz') format('truetype'),
+    url('uicons/uicons.woff?c90zpz') format('woff'),
+    url('uicons/uicons.svg?c90zpz#icomoon') format('svg');
+  font-weight: normal;
+  font-style: normal;
+  font-display: block;
+}
+
+[class^="icon-"], [class*=" icon-"] {
+  /* use !important to prevent issues with browser extensions that change fonts */
+  font-family: 'icomoon' !important;
+  speak: never;
+  font-style: normal;
+  font-weight: normal;
+  font-variant: normal;
+  text-transform: none;
+  line-height: 1;
+
+  /* Better Font Rendering =========== */
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.icon-admin:before {
+  content: "\e900";
+  // color: #1f36c7;
+}
+.icon-bhp:before {
+  content: "\e901";
+}
+.icon-budget_signoff:before {
+  content: "\e902";
+}
+.icon-download:before {
+  content: "\e903";
+}
+.icon-dp:before {
+  content: "\e904";
+}
+.icon-event_calendar:before {
+  content: "\e905";
+}
+.icon-export:before {
+  content: "\e906";
+  color: #1f36c7;
+}
+.icon-home:before {
+  content: "\e907";
+}
+.icon-info_Blue:before {
+  content: "\e908";
+  color: #1f36c7;
+}
+.icon-info_White:before {
+  content: "\e909";
+  color: #fff;
+}
+.icon-mid_month:before {
+  content: "\e90a";
+}
+.icon-mrp:before {
+  content: "\e90b";
+}
+.icon-promo_qty:before {
+  content: "\e90c";
+}
+.icon-refresh:before {
+  content: "\e90d";
+  color: #1f36c7;
+}
+.icon-sol_check:before {
+  content: "\e90e";
+  color: #1f36c7;
+}
+.icon-sol_comms:before {
+  content: "\e90f";
+}
+// .icon-summary:before {
+//   content: "\e910";
+// }
+.icon-upload:before {
+  content: "\e911";
+}
+
+.icon-promo_qty:before {
+  content: "\e90f";
+}
+// .icon-sol_comms:before {
+//   content: "\e90f";
+// }
+
+.icon-sol_checks:before {
+  content: "\e90e";
+}
+
+.icon-mid_month_4:before {
+  content: "\e910";
+  // color: #1f36c7;
+}
+
+
+
